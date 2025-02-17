@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Code Workspace ###
+pdl.code-workspace
