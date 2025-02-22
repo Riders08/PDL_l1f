@@ -17,7 +17,6 @@ import boofcv.struct.image.GrayS16;
 import boofcv.struct.image.GrayU8;
 import boofcv.io.image.ConvertBufferedImage;
 import java.io.ByteArrayInputStream;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
