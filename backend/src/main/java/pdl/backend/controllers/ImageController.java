@@ -1,4 +1,22 @@
-package pdl.backend;
+package pdl.backend.controllers;
+
+import pdl.backend.imageprocessing.Convolution;
+import pdl.backend.imageprocessing.GrayLevelProcessing;
+import pdl.backend.Image;
+import pdl.backend.ImageDao;
+
+import java.io.IOException;  
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import javax.imageio.ImageIO;
+//Convolution importation nécessaire
+import boofcv.alg.color.ColorHsv;
+import boofcv.core.image.ConvertImage;
+import boofcv.io.image.UtilImageIO;
+import boofcv.struct.image.GrayS16;
+import boofcv.struct.image.GrayU8;
+import boofcv.io.image.ConvertBufferedImage;
+import java.io.ByteArrayInputStream;
 
 import java.io.IOException;
 import java.util.List;
@@ -12,12 +30,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+// J'ai décidé de raccourcir toutes ces importations d'annotation autant tous mettre
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -86,5 +100,30 @@ public class ImageController {
     }
     return nodes;
   }
-
+  
+  @RequestMapping(value = "/images/{id}/apply-convolution", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> applyConvolution(@PathVariable("id") long id) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()) {
+      try {
+        byte[] imageData = image.get().getData();
+        BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(imageData));
+        GrayU8 grayImage = ConvertBufferedImage.convertFromSingle(bufferedImage, null, GrayU8.class);
+        GrayS16 outputImage = new GrayS16(grayImage.width, grayImage.height);
+        int[][] kernel = {
+          {-1, 0, 1},
+          {-2, 0, 2},
+          {-1, 0, 1}
+        };
+        Convolution.convolution(grayImage, outputImage, kernel);
+        BufferedImage outputBufferedImage = ConvertBufferedImage.convertTo(outputImage, null);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ImageIO.write(outputBufferedImage, "jpg", baos);          byte[] resultImageData = baos.toByteArray();
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(resultImageData);
+      } catch (IOException e) {
+        return new ResponseEntity<>("Error processing the image", HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+    return new ResponseEntity<>("Image not found", HttpStatus.NOT_FOUND);
+  } 
 }
