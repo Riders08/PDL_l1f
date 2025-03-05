@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -18,15 +19,9 @@ public class ImageDao implements Dao<Image> {
   private final Map<Long, Image> images = new HashMap<>();
 
   public ImageDao() {
-    final ClassPathResource imgFile = new ClassPathResource("test.jpg");
-    byte[] fileContent;
-    try {
-      fileContent = Files.readAllBytes(imgFile.getFile().toPath());
-      Image img = new Image("test.jpg", fileContent);
-      images.put(img.getId(), img);
-    } catch (final IOException e) {
-      e.printStackTrace();
-    }
+    File folder = new File("src/main/resources/images");
+    System.out.println(folder.getAbsolutePath());
+    create_all(folder);
   }
 
   @Override
@@ -44,6 +39,26 @@ public class ImageDao implements Dao<Image> {
     images.put(img.getId(), img);
   }
 
+  public void create_all(File folder) {
+    File[] files = folder.listFiles();
+    if (files != null) {
+      for (File file : files) {
+        ClassPathResource imgFile = new ClassPathResource("/images/"+file.getName());
+        //System.out.println(file.getAbsolutePath());
+        byte[] fileContent;
+        try {
+          fileContent = Files.readAllBytes(imgFile.getFile().toPath());
+          Image img = new Image(file.getName(), fileContent);
+          create(img);
+        } catch (final IOException e) {
+          System.err.println("image not found at " + imgFile.getPath());
+        }
+      }
+    } else {
+      System.err.println("---------------------\nERROR : files is null\n---------------------");
+    }
+  }
+
   @Override
   public void update(final Image img, final String[] params) {
     img.setName(Objects.requireNonNull(params[0], "Name cannot be null"));
@@ -55,4 +70,6 @@ public class ImageDao implements Dao<Image> {
   public void delete(final Image img) {
     images.remove(img.getId());
   }
+
+  
 }
