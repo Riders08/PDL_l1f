@@ -45,7 +45,7 @@ public class ImageControllerTests {
 	@Test
 	@Order(2)
 	public void getImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(get("/images/1")).andDo(print()).andExpect(status().isNotFound());
+		this.mockMvc.perform(get("/images/-1")).andDo(print()).andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -63,7 +63,7 @@ public class ImageControllerTests {
 	@Test
 	@Order(5)
 	public void deleteImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(delete("/images/1")).andDo(print()).andExpect(status().isNotFound());
+		this.mockMvc.perform(delete("/images/-1")).andDo(print()).andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -75,7 +75,7 @@ public class ImageControllerTests {
 	@Test
 	@Order(7)
 	public void createImageShouldReturnSuccess() throws Exception {
-		final ClassPathResource imgFile = new ClassPathResource("/images/test.jpg");
+		final ClassPathResource imgFile = new ClassPathResource("test.jpg");
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "image/jpeg", imgFile.getInputStream());
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
 				.andExpect(status().isOk());

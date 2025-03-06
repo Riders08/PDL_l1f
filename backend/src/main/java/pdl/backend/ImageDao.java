@@ -10,17 +10,31 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+
+import jakarta.annotation.PostConstruct;
+
 
 @Repository
 public class ImageDao implements Dao<Image> {
 
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
   private final Map<Long, Image> images = new HashMap<>();
 
   public ImageDao() {
+    
+  }
+
+  @PostConstruct
+  public void init() {
     File folder = new File("src/main/resources/images");
     System.out.println(folder.getAbsolutePath());
+    clearTable();
     create_all(folder);
   }
 
@@ -36,7 +50,13 @@ public class ImageDao implements Dao<Image> {
 
   @Override
   public void create(final Image img) {
-    images.put(img.getId(), img);
+    try {
+      String sql = "INSERT INTO image_repository (name, data) VALUES (?, ?)";
+      jdbcTemplate.update(sql, img.getName(), img.getData());
+    } catch (Exception e) {
+      System.err.println("Failed to insert image: " + e.getMessage());
+    }
+    
   }
 
   public void create_all(File folder) {
@@ -69,6 +89,15 @@ public class ImageDao implements Dao<Image> {
   @Override
   public void delete(final Image img) {
     images.remove(img.getId());
+  }
+
+  public void clearTable() {
+    try {
+      String sql = "TRUNCATE TABLE image_repository";
+      jdbcTemplate.execute(sql);
+    } catch (Exception e) {
+        System.err.println("Failed to clear table: " + e.getMessage());
+    }
   }
 
   
