@@ -14,7 +14,7 @@ public class ImageRepository implements InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
         try {
-            jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS image_repository (id BIGSERIAL PRIMARY KEY, name VARCHAR(255) NOT NULL, data BYTEA NOT NULL)");
+            jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS image_repository (id BIGSERIAL PRIMARY KEY, name VARCHAR(255) NOT NULL, data BYTEA NOT NULL, size TEXT NOT NULL, type TEXT NOT NULL)");
         } catch (Exception e) {
             System.err.println("Failed to initialize database: " + e.getMessage());
         }    

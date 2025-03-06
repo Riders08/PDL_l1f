@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.File;
@@ -10,6 +11,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
@@ -51,8 +56,8 @@ public class ImageDao implements Dao<Image> {
   @Override
   public void create(final Image img) {
     try {
-      String sql = "INSERT INTO image_repository (name, data) VALUES (?, ?)";
-      jdbcTemplate.update(sql, img.getName(), img.getData());
+      String sql = "INSERT INTO image_repository (name, data, size, type) VALUES (?, ?, ?, ?)";
+      jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType());
     } catch (Exception e) {
       System.err.println("Failed to insert image: " + e.getMessage());
     }
@@ -68,7 +73,7 @@ public class ImageDao implements Dao<Image> {
         byte[] fileContent;
         try {
           fileContent = Files.readAllBytes(imgFile.getFile().toPath());
-          Image img = new Image(file.getName(), fileContent);
+          Image img = new Image(file.getName(), fileContent, getImageDimensions(fileContent), "image/jpeg");
           create(img);
         } catch (final IOException e) {
           System.err.println("image not found at " + imgFile.getPath());
@@ -76,6 +81,16 @@ public class ImageDao implements Dao<Image> {
       }
     } else {
       System.err.println("---------------------\nERROR : files is null\n---------------------");
+    }
+  }
+
+  private String getImageDimensions(byte[] imageData) {
+    try {
+        BufferedImage Image = ImageIO.read(new ByteArrayInputStream(imageData));
+        return (Image.getWidth()) + "*" + (Image.getHeight());
+    } catch (IOException e) {
+        System.err.println("Failed to read image dimensions: " + e.getMessage());
+        return "NaN";
     }
   }
 
