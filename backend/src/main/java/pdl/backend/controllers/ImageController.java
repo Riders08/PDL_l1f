@@ -75,7 +75,8 @@ public class ImageController {
     }
 
     try {
-      imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
+      BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
+      imageDao.create(new Image(file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
