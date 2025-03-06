@@ -17,7 +17,6 @@ public class Image {
 
   private MediaType extractMediaType(String element) {
     String type = element.substring(element.lastIndexOf('.') + 1).toLowerCase();
-    
     switch (type) {
       case "jpg":
         return MediaType.IMAGE_JPEG;

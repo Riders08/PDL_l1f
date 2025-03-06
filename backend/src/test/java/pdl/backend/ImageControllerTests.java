@@ -80,7 +80,7 @@ public class ImageControllerTests {
 		final ClassPathResource imgFile = new ClassPathResource("images/test.jpg");
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "images/test.jpg", "image/jpeg", imgFile.getInputStream());
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
-				.andExpect(status().isOk());
+				.andExpect(status().isCreated());
 	}
 
 	@Test

@@ -58,7 +58,7 @@ public class ImageController {
       return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
-  }
+  } // curl -X GET "http://localhost:8181/images/1" --output image.jpg
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
@@ -69,22 +69,22 @@ public class ImageController {
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
+   // curl -X DELETE "http://localhost:8181/images/1" 
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
     String contentType = file.getContentType();
-    if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) &&  !(file.getContentType()
-    .equals(MediaType.IMAGE_GIF_VALUE)) &&  !(file.getContentType()
-    .equals(MediaType.IMAGE_GIF_VALUE))){/*Bien sûr le second et les suivants sont inutiles */ 
-      return new ResponseEntity<>("Only JPEG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
-    }
+    if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) &&
+        !contentType.equals(MediaType.IMAGE_PNG_VALUE)) {
+        return new ResponseEntity<>("Only JPEG | JPG | PNG file formats are supported.", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }// curl -X POST -F "file=@src/main/resources/images/mmmh.jpg" "http://localhost:8181/images"
 
     try {
       imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
-    return new ResponseEntity<>("Image uploaded", HttpStatus.OK);
+    return ResponseEntity.status(HttpStatus.CREATED).body("Image uploaded successfully.");
   }
 
   @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
@@ -105,7 +105,7 @@ public class ImageController {
       nodes.add(objectNode);
     }
     return nodes;
-  }
+  } // curl -X GET "http://localhost:8181/images" --output images.json
 
   public String size_image(Image img) throws IOException {
     try {
