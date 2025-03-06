@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.File;
 import java.nio.file.Files;
@@ -10,30 +11,31 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+
+import jakarta.annotation.PostConstruct;
+
 
 @Repository
 public class ImageDao implements Dao<Image> {
 
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
   private final Map<Long, Image> images = new HashMap<>();
   public ImageDao() {
-    try {
-      final ClassPathResource folder = new ClassPathResource("images/");
-      File src = folder.getFile();
-      if (src.exists() && src.isDirectory()) {
-        File[] files = src.listFiles((dossier, file) -> file.endsWith(".jpg") || file.endsWith(".jpeg") || file.endsWith(".png"))/*||  file.endsWith(".gif")*/;
-        if (files != null) {
-          for (File file : files) {
-            byte[] fileContent = Files.readAllBytes(file.toPath());
-            Image img = new Image(file.getName(), fileContent);
-            images.put(img.getId(), img);
-          }
-        }
-    }
-  } catch (IOException e) {
-      e.printStackTrace();
-    }
+    
+  }
+
+  @PostConstruct
+  public void init() {
+    File folder = new File("src/main/resources/images");
+    System.out.println(folder.getAbsolutePath());
+    clearTable();
+    create_all(folder);
   }
 
   @Override
@@ -48,7 +50,33 @@ public class ImageDao implements Dao<Image> {
 
   @Override
   public void create(final Image img) {
-    images.put(img.getId(), img);
+    try {
+      String sql = "INSERT INTO image_repository (name, data) VALUES (?, ?)";
+      jdbcTemplate.update(sql, img.getName(), img.getData());
+    } catch (Exception e) {
+      System.err.println("Failed to insert image: " + e.getMessage());
+    }
+    
+  }
+
+  public void create_all(File folder) {
+    File[] files = folder.listFiles();
+    if (files != null) {
+      for (File file : files) {
+        ClassPathResource imgFile = new ClassPathResource("/images/"+file.getName());
+        //System.out.println(file.getAbsolutePath());
+        byte[] fileContent;
+        try {
+          fileContent = Files.readAllBytes(imgFile.getFile().toPath());
+          Image img = new Image(file.getName(), fileContent);
+          create(img);
+        } catch (final IOException e) {
+          System.err.println("image not found at " + imgFile.getPath());
+        }
+      }
+    } else {
+      System.err.println("---------------------\nERROR : files is null\n---------------------");
+    }
   }
 
   @Override
@@ -62,4 +90,15 @@ public class ImageDao implements Dao<Image> {
   public void delete(final Image img) {
     images.remove(img.getId());
   }
+
+  public void clearTable() {
+    try {
+      String sql = "TRUNCATE TABLE image_repository";
+      jdbcTemplate.execute(sql);
+    } catch (Exception e) {
+        System.err.println("Failed to clear table: " + e.getMessage());
+    }
+  }
+
+  
 }
