@@ -5,10 +5,15 @@ import pdl.backend.imageprocessing.GrayLevelProcessing;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
 
-import java.io.IOException;  
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.Iterator;
+
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import javax.imageio.ImageIO;
 //Convolution importation nécessaire
 import boofcv.alg.color.ColorHsv;
 import boofcv.core.image.ConvertImage;
@@ -16,8 +21,7 @@ import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayS16;
 import boofcv.struct.image.GrayU8;
 import boofcv.io.image.ConvertBufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -92,11 +96,28 @@ public class ImageController {
       ObjectNode objectNode = mapper.createObjectNode();
       objectNode.put("id", image.getId());
       objectNode.put("name", image.getName());
+      objectNode.put("type", image.getType().toString());
+      try {
+        objectNode.put("size", size_image(image));
+      } catch (IOException e){
+        objectNode.put("size" , "Error recuperation size");
+      }
       nodes.add(objectNode);
     }
     return nodes;
   }
-  
+
+  public String size_image(Image img) throws IOException {
+    try {
+      byte[] imageData = img.getData();
+      BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(imageData));
+      GrayU8 grayImage = ConvertBufferedImage.convertFromSingle(bufferedImage, null, GrayU8.class);
+      return grayImage.width + "x" + grayImage.height;
+    } catch (IOException e) {
+      return "error recuperation size of this image => " + img.getName();
+    }
+  }
+
   @RequestMapping(value = "/images/{id}/apply-convolution", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> applyConvolution(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
@@ -114,7 +135,8 @@ public class ImageController {
         Convolution.convolution(grayImage, outputImage, kernel);
         BufferedImage outputBufferedImage = ConvertBufferedImage.convertTo(outputImage, null);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        ImageIO.write(outputBufferedImage, "jpg", baos);          byte[] resultImageData = baos.toByteArray();
+        ImageIO.write(outputBufferedImage, "jpg", baos);          
+        byte[] resultImageData = baos.toByteArray();
         return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(resultImageData);
       } catch (IOException e) {
         return new ResponseEntity<>("Error processing the image", HttpStatus.INTERNAL_SERVER_ERROR);

@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.hamcrest.Matchers.not;
 
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.BeforeAll;
@@ -87,6 +89,30 @@ public class ImageControllerTests {
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "text/plain", "Test".getBytes());
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
 				.andExpect(status().isUnsupportedMediaType());
+	}
+
+	@Test
+	@Order(9)
+	public void getImageListCheckTypeSuccess() throws Exception {
+		this.mockMvc.perform(get("/images"))
+			.andDo(print())
+			.andExpect(status().isOk())
+			.andExpect(content().contentType(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$[0].id").isNumber()) 
+			.andExpect(jsonPath("$[0].name").isString()) 
+			.andExpect(jsonPath("$[0].type").isString()) 
+			.andExpect(jsonPath("$[0].type").value((MediaType.IMAGE_JPEG_VALUE))); 
+	}
+
+	@Test
+	@Order(10)
+	public void getImageListCheckInvalidType() throws Exception {
+		this.mockMvc.perform(get("/images"))
+			.andDo(print())
+			.andExpect(status().isOk())
+			.andExpect(content().contentType(MediaType.APPLICATION_JSON))
+			.andExpect(jsonPath("$[0].type").isString()) 
+			.andExpect(jsonPath("$[0].type").value(not(MediaType.TEXT_PLAIN_VALUE))); 
 	}
 
 }
