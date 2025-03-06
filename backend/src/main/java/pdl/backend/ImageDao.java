@@ -40,7 +40,17 @@ public class ImageDao implements Dao<Image> {
 
   @Override
   public Optional<Image> retrieve(final long id) {
-    return Optional.ofNullable(images.get(id));
+    try {
+      String get_image_name = "SELECT name FROM image_repository WHERE id = ?";
+      String get_image_data = "SELECT data FROM image_repository WHERE id = ?";
+      String name = jdbcTemplate.queryForObject(get_image_name, String.class, id);
+      byte[] data = jdbcTemplate.queryForObject(get_image_data, byte[].class, id);
+      Image img = new Image(name, data);
+      return Optional.of(img);
+    } catch (Exception e) {
+      System.err.println("Failed to retrieve image: " + e.getMessage());
+      return Optional.empty();
+    }
   }
 
   @Override
@@ -88,7 +98,12 @@ public class ImageDao implements Dao<Image> {
 
   @Override
   public void delete(final Image img) {
-    images.remove(img.getId());
+    try {
+      String sql = "DELETE FROM image_repository WHERE id = ?";
+      jdbcTemplate.update(sql, img.getId());
+    } catch (Exception e) {
+      System.err.println("Failed to delete image: " + e.getMessage());
+    }
   }
 
   public void clearTable() {
