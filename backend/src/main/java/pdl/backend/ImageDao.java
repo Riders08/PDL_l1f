@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -13,8 +14,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
@@ -46,21 +45,36 @@ public class ImageDao implements Dao<Image> {
   @Override
   public Optional<Image> retrieve(final long id) {
     try {
-      String get_image_name = "SELECT name FROM image_repository WHERE id = ?";
-      String get_image_data = "SELECT data FROM image_repository WHERE id = ?";
-      String name = jdbcTemplate.queryForObject(get_image_name, String.class, id);
-      byte[] data = jdbcTemplate.queryForObject(get_image_data, byte[].class, id);
-      Image img = new Image(name, data);
+      String sql = "SELECT name, data, size, type FROM image_repository WHERE id = ?";
+      Image img = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
+        new Image(
+          rs.getString("name"),
+          rs.getBytes("data"),
+          rs.getString("size"),
+          rs.getString("type")
+        ), id);
       return Optional.of(img);
     } catch (Exception e) {
-      System.err.println("Failed to retrieve image: " + e.getMessage());
+      System.err.println("Failed to retrieve image: " + e.getMessage() + ", id was " + id);
       return Optional.empty();
     }
   }
 
   @Override
   public List<Image> retrieveAll() {
-    return new ArrayList<Image>(images.values());
+    try {
+      String sql = "SELECT name, data, size, type FROM image_repository";
+      return jdbcTemplate.query(sql, (rs, rowNum) ->
+          new Image(
+              rs.getString("name"),
+              rs.getBytes("data"),
+              rs.getString("size"),
+              rs.getString("type")
+          ));
+    } catch (Exception e) {
+      System.err.println("Failed to retrieve all images: " + e.getMessage());
+      return new ArrayList<>();
+    }
   }
 
   @Override
@@ -83,7 +97,9 @@ public class ImageDao implements Dao<Image> {
         byte[] fileContent;
         try {
           fileContent = Files.readAllBytes(imgFile.getFile().toPath());
-          Image img = new Image(file.getName(), fileContent, getImageDimensions(fileContent), "image/jpeg");
+          BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(fileContent));
+          String size = bImage.getWidth()+"*"+bImage.getHeight();
+          Image img = new Image(file.getName(), fileContent, size, "WIP");
           create(img);
         } catch (final IOException e) {
           System.err.println("image not found at " + imgFile.getPath());
@@ -91,16 +107,6 @@ public class ImageDao implements Dao<Image> {
       }
     } else {
       System.err.println("---------------------\nERROR : files is null\n---------------------");
-    }
-  }
-
-  private String getImageDimensions(byte[] imageData) {
-    try {
-        BufferedImage Image = ImageIO.read(new ByteArrayInputStream(imageData));
-        return (Image.getWidth()) + "*" + (Image.getHeight());
-    } catch (IOException e) {
-        System.err.println("Failed to read image dimensions: " + e.getMessage());
-        return "NaN";
     }
   }
 
@@ -113,9 +119,13 @@ public class ImageDao implements Dao<Image> {
 
   @Override
   public void delete(final Image img) {
+    delete(img.getId());
+  }
+
+  public void delete(final long id) {
     try {
       String sql = "DELETE FROM image_repository WHERE id = ?";
-      jdbcTemplate.update(sql, img.getId());
+      jdbcTemplate.update(sql, id);
     } catch (Exception e) {
       System.err.println("Failed to delete image: " + e.getMessage());
     }
@@ -123,7 +133,7 @@ public class ImageDao implements Dao<Image> {
 
   public void clearTable() {
     try {
-      String sql = "TRUNCATE TABLE image_repository";
+      String sql = "TRUNCATE TABLE image_repository RESTART IDENTITY";
       jdbcTemplate.execute(sql);
     } catch (Exception e) {
         System.err.println("Failed to clear table: " + e.getMessage());
