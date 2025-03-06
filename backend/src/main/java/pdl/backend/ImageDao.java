@@ -1,6 +1,7 @@
 package pdl.backend;
 
 import java.io.IOException;
+import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,15 +17,21 @@ import org.springframework.stereotype.Repository;
 public class ImageDao implements Dao<Image> {
 
   private final Map<Long, Image> images = new HashMap<>();
-
   public ImageDao() {
-    final ClassPathResource imgFile = new ClassPathResource("images/projet.jpg");
-    byte[] fileContent;
     try {
-      fileContent = Files.readAllBytes(imgFile.getFile().toPath());
-      Image img = new Image("projet.jpg", fileContent);
-      images.put(img.getId(), img);
-    } catch (final IOException e) {
+      final ClassPathResource folder = new ClassPathResource("images/");
+      File src = folder.getFile();
+      if (src.exists() && src.isDirectory()) {
+        File[] files = src.listFiles((dossier, file) -> file.endsWith(".jpg") || file.endsWith(".jpeg") || file.endsWith(".png"))/*||  file.endsWith(".gif")*/;
+        if (files != null) {
+          for (File file : files) {
+            byte[] fileContent = Files.readAllBytes(file.toPath());
+            Image img = new Image(file.getName(), fileContent);
+            images.put(img.getId(), img);
+          }
+        }
+    }
+  } catch (IOException e) {
       e.printStackTrace();
     }
   }

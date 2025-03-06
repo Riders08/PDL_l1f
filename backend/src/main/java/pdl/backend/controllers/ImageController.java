@@ -70,7 +70,8 @@ public class ImageController {
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
     String contentType = file.getContentType();
     if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) &&  !(file.getContentType()
-    .equals(MediaType.IMAGE_GIF_VALUE))) {
+    .equals(MediaType.IMAGE_GIF_VALUE)) &&  !(file.getContentType()
+    .equals(MediaType.IMAGE_GIF_VALUE))){/*Bien sûr le second et les suivants sont inutiles */ 
       return new ResponseEntity<>("Only JPEG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
