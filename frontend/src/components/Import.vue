@@ -27,7 +27,7 @@ function handleFileUpload(event: Event) {
 
 <template>
   <div>
-    <h3>Upload image</h3>
+    <h3>Import image</h3>
     <div>
       <input type="file" id="file" ref="file" @change="handleFileUpload" />
     </div>

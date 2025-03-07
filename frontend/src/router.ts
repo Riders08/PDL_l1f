@@ -21,9 +21,9 @@ const routes: Array<RouteRecordRaw> = [
     props: ({ params }) => ({ id: Number(params.id) || 0 })
   },
   {
-    path: "/upload",
-    name: "upload",
-    component: () => import("./components/Upload.vue"),
+    path: "/import",
+    name: "import",
+    component: () => import("./components/Import.vue"),
     props: true
   },
   {

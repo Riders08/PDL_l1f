@@ -12,7 +12,7 @@
           <router-link to="/gallery">Gallery</router-link>
         </li>
         <li>
-          <router-link to="/upload">Upload</router-link>
+          <router-link to="/import">Import</router-link>
         </li>
         <li>
           <router-link to="/save">Save</router-link>
