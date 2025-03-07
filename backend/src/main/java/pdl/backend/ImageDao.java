@@ -4,12 +4,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -29,7 +26,6 @@ public class ImageDao implements Dao<Image> {
   @Autowired
   private JdbcTemplate jdbcTemplate;
 
-  private final Map<Long, Image> images = new HashMap<>();
   public ImageDao() {
     
   }

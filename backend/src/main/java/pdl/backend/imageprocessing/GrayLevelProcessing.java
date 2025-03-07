@@ -7,7 +7,7 @@ import java.awt.image.BufferedImage;
 
 import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayU8;
-import boofcv.struct.image.Planar;
+//import boofcv.struct.image.Planar;
 
 import boofcv.struct.image.GrayF32;
 
@@ -218,7 +218,6 @@ public class GrayLevelProcessing {
 		}
 		for(int x = 0;x<input.width;x++){
 		  for(int y = 0;y<input.height;y++){
-			float h = input.getBand(0).get(x,y) ;
 			float s = input.getBand(1).get(x,y) ;
 			float v = input.getBand(2).get(x,y) ;
 	

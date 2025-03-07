@@ -1,7 +1,6 @@
 package pdl.backend.controllers;
 
 import pdl.backend.imageprocessing.Convolution;
-import pdl.backend.imageprocessing.GrayLevelProcessing;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
 
@@ -10,14 +9,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import javax.imageio.ImageIO;
 //Convolution importation nécessaire
-import boofcv.alg.color.ColorHsv;
-import boofcv.core.image.ConvertImage;
-import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayS16;
 import boofcv.struct.image.GrayU8;
 import boofcv.io.image.ConvertBufferedImage;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,7 +37,6 @@ public class ImageController {
 
   private final ImageDao imageDao;
 
-  @Autowired
   public ImageController(ImageDao imageDao) {
     this.imageDao = imageDao;
   }
@@ -90,7 +84,6 @@ public class ImageController {
     ArrayNode nodes = mapper.createArrayNode();
     for (Image image : images) {
       ObjectNode objectNode = mapper.createObjectNode();
-      String sql = "SELECT id FROM image_repository WHERE name = ?";
 
       objectNode.put("id", image.getId());
       objectNode.put("name", image.getName());
