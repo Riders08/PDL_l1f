@@ -79,6 +79,8 @@ public class ImageController {
 
     try {
       imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
+      Path path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
+      Files.copy(file.getInputStream(), path_folder_img);
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
