@@ -83,7 +83,7 @@ public class ImageDaoTests {
 	@Order(5)
 	public void createGoodImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/404.jpg", new byte[0], "flemme", "flemme"); 
+		Image img = new Image(-1, "images/404.jpg", new byte[0], "flemme", "flemme"); 
 		imageDao.create(img);
 		List<Image> new_list_images = imageDao.retrieveAll();
 		assertEquals(list_images.size() + 1, new_list_images.size(), "La taille de la liste des images n'a pas changé.");
@@ -93,7 +93,7 @@ public class ImageDaoTests {
 	@Order(6)
 	public void createBadImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/noeiovne/obvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
+		Image img = new Image(-1, "images/noeiovne/obvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
 		imageDao.create(img);
 		List<Image> new_list_images = imageDao.retrieveAll();
 		assertEquals(list_images.size(), new_list_images.size(), "La taille de la liste des images a changé malgré l'ajout d'une image invalide.");
@@ -104,7 +104,7 @@ public class ImageDaoTests {
 	@Order(7)
 	public void deleteGoodImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/404.jpg", new byte[0], "flemme", "flemme");
+		Image img = new Image(-1, "images/404.jpg", new byte[0], "flemme", "flemme");
 		imageDao.delete(img);		
 		List<Image> new_list_images = imageDao.retrieveAll();
 		assertEquals(list_images.size() - 1, new_list_images.size(), "La taille de la liste des images n'a pas changé.");
@@ -114,7 +114,7 @@ public class ImageDaoTests {
 	@Order(8)
 	public void deleteBadImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/noei/ovneobvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
+		Image img = new Image(-1, "images/noei/ovneobvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
 		Optional<Image> existingImg = imageDao.retrieve(img.getId());
 		if (!existingImg.isPresent()) {
 			imageDao.delete(img);  

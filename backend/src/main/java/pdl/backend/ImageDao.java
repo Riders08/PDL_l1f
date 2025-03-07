@@ -45,9 +45,10 @@ public class ImageDao implements Dao<Image> {
   @Override
   public Optional<Image> retrieve(final long id) {
     try {
-      String sql = "SELECT name, data, size, type FROM image_repository WHERE id = ?";
+      String sql = "SELECT id, name, data, size, type FROM image_repository WHERE id = ?";
       Image img = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
         new Image(
+          rs.getLong("id"),
           rs.getString("name"),
           rs.getBytes("data"),
           rs.getString("size"),
@@ -63,9 +64,10 @@ public class ImageDao implements Dao<Image> {
   @Override
   public List<Image> retrieveAll() {
     try {
-      String sql = "SELECT name, data, size, type FROM image_repository";
+      String sql = "SELECT id, name, data, size, type FROM image_repository";
       return jdbcTemplate.query(sql, (rs, rowNum) ->
           new Image(
+              rs.getLong("id"),
               rs.getString("name"),
               rs.getBytes("data"),
               rs.getString("size"),
@@ -99,7 +101,7 @@ public class ImageDao implements Dao<Image> {
           fileContent = Files.readAllBytes(imgFile.getFile().toPath());
           BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(fileContent));
           String size = bImage.getWidth()+"*"+bImage.getHeight();
-          Image img = new Image(file.getName(), fileContent, size, "WIP");
+          Image img = new Image(-1, file.getName(), fileContent, size, "WIP");
           create(img);
         } catch (final IOException e) {
           System.err.println("image not found at " + imgFile.getPath());
@@ -113,13 +115,14 @@ public class ImageDao implements Dao<Image> {
   @Override
   public void update(final Image img, final String[] params) {
     img.setName(Objects.requireNonNull(params[0], "Name cannot be null"));
-
-    images.put(img.getId(), img);
+    String sql = "UPDATE image_repository SET name = ? WHERE name = ?";
+    jdbcTemplate.update(sql, img.getName());
   }
 
   @Override
   public void delete(final Image img) {
-    delete(img.getId());
+    String sql = "DELETE FROM image_repository WHERE name = ?";
+    jdbcTemplate.update(sql, img.getName());
   }
 
   public void delete(final long id) {

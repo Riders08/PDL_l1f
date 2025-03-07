@@ -76,7 +76,7 @@ public class ImageController {
 
     try {
       BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
-      imageDao.create(new Image(file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
+      imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
@@ -90,6 +90,8 @@ public class ImageController {
     ArrayNode nodes = mapper.createArrayNode();
     for (Image image : images) {
       ObjectNode objectNode = mapper.createObjectNode();
+      String sql = "SELECT id FROM image_repository WHERE name = ?";
+
       objectNode.put("id", image.getId());
       objectNode.put("name", image.getName());
       nodes.add(objectNode);
