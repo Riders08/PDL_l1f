@@ -4,13 +4,13 @@ import { useRoute } from 'vue-router';
 import { api } from '../http-api';
 
 const route = useRoute();
-const imageId = ref<number>(Number(route.params.id));
+const imageId = ref<number>(Number(route.params.id)); // Recupere l'id de l'image en detail
 
-const imageSrc = ref<string | null>(null);
-const metadata = ref<any>(null);
-const similarImages = ref<{ id: number; similarity: number }[]>([]);
-const selectedDescriptor = ref<string>('default');
-const numberOfSimilarImages = ref<number>(5);
+const imageSrc = ref<string | null>(null); // Recupere les data de l'image
+const metadata = ref<any>(null); // Metadonnées
+const similarImages = ref<{ id: number; similarity: number }[]>([]); // Liste des images similaires
+const selectedDescriptor = ref<string>('default'); // description possible
+const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que l'on souhaite
 
 
   api.getImage(imageId.value)

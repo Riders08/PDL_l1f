@@ -5,6 +5,20 @@
 - Kyrian Balavoine 
 - Lucas Rivoal
 
+## Compatibilité du serveur
+
+Ce projet a été testée sur divers environnement dont :
+- Windows  >= 10
+- Debian (version du CREMI)
+
+
+## Compatibilité du cleint
+
+Ce projet a été testée sur plusieurs naviguateur WEB dont :
+- Google Chrome
+- Microsoft Edge
+- Safari
+
 ### Astuces + Information Complémentaire
 
 Lancement du serveur 

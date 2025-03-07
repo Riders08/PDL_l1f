@@ -7,6 +7,7 @@ const props = defineProps<{ id: number }>();
 
 const imageSrc = ref<string | null>(null);
 
+
 api.getImage(props.id)
   .then((data: Blob) => {
     const reader = new window.FileReader();
