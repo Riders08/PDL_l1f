@@ -121,7 +121,7 @@ const numberOfSimilarImages = ref<number>(5);
   }
 
   select {
-	background-color: #170169;
+	  background-color: #170169;
     color: #fff;
     border: 2px solid #fff;
     width: 100px;

@@ -45,6 +45,7 @@ function give_more_details(){
     <h3>Choose an image</h3>
     <div>
       <select v-model="selectedId" @change="showImage">
+        <option value="" disabled selected>Choose an Image, if you didn't understand before</option>
         <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
       </select>
     </div>
