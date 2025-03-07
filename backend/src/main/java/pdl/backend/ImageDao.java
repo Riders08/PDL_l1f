@@ -1,7 +1,6 @@
 package pdl.backend;
 
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,7 +12,6 @@ import java.util.Optional;
 import javax.imageio.ImageIO;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -32,9 +30,12 @@ public class ImageDao implements Dao<Image> {
 
   @PostConstruct
   public void init() {
-    File folder = new File("src/main/resources/images");
+    File currentDir = new File("").getAbsoluteFile();
+    File root = currentDir.getParentFile();
+    File folder = new File(root, "images");
     System.out.println(folder.getAbsolutePath());
-    clearTable();
+    System.out.println(folder.getAbsolutePath());
+    //clearTable();
     create_all(folder);
   }
 
@@ -78,8 +79,15 @@ public class ImageDao implements Dao<Image> {
   @Override
   public void create(final Image img) {
     try {
-      String sql = "INSERT INTO image_repository (name, data, size, type) VALUES (?, ?, ?, ?)";
-      jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType());
+      String sql_count = "SELECT COUNT(*) FROM image_repository WHERE name = ?";
+      int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
+      if (count > 0) {
+        String sql = "UPDATE image_repository SET data = ?, size = ?, type = ? WHERE name = ?";
+        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), img.getName());
+      } else {
+        String sql = "INSERT INTO image_repository (name, data, size, type) VALUES (?, ?, ?, ?)";
+        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType());
+      }
     } catch (Exception e) {
       System.err.println("Failed to insert image: " + e.getMessage());
     }
@@ -90,17 +98,16 @@ public class ImageDao implements Dao<Image> {
     File[] files = folder.listFiles();
     if (files != null) {
       for (File file : files) {
-        ClassPathResource imgFile = new ClassPathResource("/images/"+file.getName());
         //System.out.println(file.getAbsolutePath());
         byte[] fileContent;
         try {
-          fileContent = Files.readAllBytes(imgFile.getFile().toPath());
-          BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(fileContent));
+          fileContent = Files.readAllBytes(file.toPath());
+          BufferedImage bImage = ImageIO.read(file);
           String size = bImage.getWidth()+"*"+bImage.getHeight();
           Image img = new Image(-1, file.getName(), fileContent, size, "WIP");
           create(img);
         } catch (final IOException e) {
-          System.err.println("image not found at " + imgFile.getPath());
+          System.err.println("image not found at " + file.getName());
         }
       }
     } else {
