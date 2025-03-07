@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import router from '../router';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 
-const selectedId = ref<number | null>(null); 
+const selectedId = ref<number | null>(null);
 const imageList = ref<ImageType[]>([]);
 const imageSrc = ref<string | null>(null);
 
@@ -31,7 +32,12 @@ async function showImage() {
     }
   }
 }
+
+function give_more_details(){
+  router.push(`image/${selectedId.value}`);
+}
 </script>
+
 
 
 <template>
@@ -42,7 +48,7 @@ async function showImage() {
         <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
       </select>
     </div>
-    <div v-if="imageSrc" class="image-preview">
+    <div v-if="imageSrc" class="image-preview" @click="give_more_details">
       <img :src="imageSrc" alt="Selected Image" />
     </div>
   </div>

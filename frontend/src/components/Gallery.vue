@@ -43,7 +43,6 @@ api.getImageList()
 
   .gallery-container :deep(.image) {
     margin: 8px;
-    
     border-radius: 8px;
   }
   .galleryImage {
