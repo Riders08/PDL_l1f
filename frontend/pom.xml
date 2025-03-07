@@ -57,6 +57,7 @@
 						</goals>
 						<phase>compile</phase>
 						<configuration>
+            				<overwrite>false</overwrite>
 							<executable>npm</executable>
 							<arguments>
 								<argument>run</argument>

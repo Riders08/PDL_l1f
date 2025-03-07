@@ -16,14 +16,26 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: "/image/:id",
-    name: "image",
-    component: () => import("./components/Image.vue"),
+    name: "imageDetail",
+    component: () => import("./components/ImageDetail.vue"),
     props: ({ params }) => ({ id: Number(params.id) || 0 })
   },
   {
-    path: "/upload",
-    name: "upload",
-    component: () => import("./components/Upload.vue"),
+    path: "/import",
+    name: "import",
+    component: () => import("./components/Import.vue"),
+    props: true
+  },
+  {
+    path: "/save",
+    name: "save",
+    component: () => import("./components/Save.vue"),
+    props: true
+  },
+  {
+    path: "/delete",
+    name: "delete",
+    component: () => import("./components/Delete.vue"),
     props: true
   }
 ];

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 </script>
 
-<template>
+<template id = "body">
   <div id="app">
     <nav>
-      <ul>
+      <ul class = "Barre">
         <li>
           <router-link to="/">Home</router-link>
         </li>
@@ -12,34 +12,56 @@
           <router-link to="/gallery">Gallery</router-link>
         </li>
         <li>
-          <router-link to="/upload">Upload</router-link>
+          <router-link to="/import">Import</router-link>
+        </li>
+        <li>
+          <router-link to="/save">Save</router-link>
+        </li>
+        <li>
+          <router-link to="/delete">Delete</router-link>
         </li>
       </ul>
     </nav>
 
     <div>
-      <h1>PDL - L3</h1>
+      <h1 class="title">PDL - l1f</h1>
       <router-view />
     </div>
   </div>
 </template>
 
 <style>
-#app {
-  text-align: center;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #2c3e50;
+
+
+body, #app {
+  margin-top: 200px;
+  background-color: #474747;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  color: #fff;
+  justify-content: center;
 }
-ul {
+
+h1 {
+  font-size: 50px;
+  text-align: center;
+  margin-top: 0;
+}
+
+
+
+.Barre {
   list-style-type: none;
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #333;
+  background-color: #170169;
 }
 li {
   float: left;
 }
+
 li a {
   display: block;
   color: white;
