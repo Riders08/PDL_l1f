@@ -63,6 +63,15 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()) {
       imageDao.delete(image.get());
+      String filename = image.get().getName();
+      try{
+        Path path_img_folder = Paths.get("src/main/resources/images").resolve(filename);
+        if (Files.exists(path_img_folder)){
+          Files.delete(path_img_folder);
+        }
+      } catch (IOException e){
+        return new ResponseEntity<>("Error deleting file: " + e.getMessage(), HttpStatus.NOT_FOUND);
+      }
       return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);

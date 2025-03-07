@@ -31,6 +31,12 @@ const routes: Array<RouteRecordRaw> = [
     name: "save",
     component: () => import("./components/Save.vue"),
     props: true
+  },
+  {
+    path: "/delete",
+    name: "delete",
+    component: () => import("./components/Delete.vue"),
+    props: true
   }
 ];
 
