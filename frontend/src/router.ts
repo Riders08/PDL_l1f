@@ -25,6 +25,12 @@ const routes: Array<RouteRecordRaw> = [
     name: "upload",
     component: () => import("./components/Upload.vue"),
     props: true
+  },
+  {
+    path: "/save",
+    name: "save",
+    component: () => import("./components/Save.vue"),
+    props: true
   }
 ];
 

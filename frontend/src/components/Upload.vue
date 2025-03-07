@@ -79,4 +79,8 @@ function handleFileUpload(event: Event) {
     background-color: #224dda;
   }
 
+  button:disabled {
+    background-color: #6c6c6c;
+    cursor: not-allowed;
+  }
 </style>

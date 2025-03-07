@@ -19,3 +19,7 @@ mvn --projects backend spring-boot:run
 Mot de passe base de données:
 
 H4550UL
+
+### Information Autres 
+
+⚠️ Attention nous avons remarqué que de temps en temps lors de la compilation le frontend pouvait planter en raison du dossier static située dans le backend/src/main/ressources/public, pour le regler il suffit tout simplement du delete ce dossier et de relancer la compilation classique
