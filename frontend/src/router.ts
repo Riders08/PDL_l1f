@@ -16,8 +16,8 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: "/image/:id",
-    name: "image",
-    component: () => import("./components/Image.vue"),
+    name: "imageDetail",
+    component: () => import("./components/ImageDetail.vue"),
     props: ({ params }) => ({ id: Number(params.id) || 0 })
   },
   {
