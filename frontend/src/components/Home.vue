@@ -69,10 +69,11 @@ async function showImage() {
     color: #fff;
     border: 2px solid #fff;
     width: 250px;
+    margin-top: 20px;
   }
 
   select:hover {
-    background-color: #ff3366;
+    background-color: #3144c1;
   }
 
   .image-preview {

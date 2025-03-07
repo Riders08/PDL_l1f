@@ -29,7 +29,7 @@
 
 body, #app {
   margin-top: 200px;
-  background-color: #000;
+  background-color: #474747;
   margin: 0;
   padding: 0;
   height: 100vh;
@@ -53,7 +53,7 @@ h1 {
   background-color: #170169;
 }
 li {
-  float: right;
+  float: left;
 }
 
 li a {

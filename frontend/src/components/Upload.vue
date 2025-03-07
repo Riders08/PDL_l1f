@@ -63,17 +63,20 @@ function handleFileUpload(event: Event) {
 
   button {
     padding: 10px 20px;
-    background-color: #170169; 
+    background-color: #9499be;
     color: #fff;
     border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
     border-radius: 5px;
     cursor: pointer;
     font-size: 1em;
     transition: background-color 0.3s;
   }
 
+
   button:hover {
-    background-color: #ff3366;
+    background-color: #224dda;
   }
 
 </style>

@@ -19,7 +19,7 @@ api.getImageList()
   <div class="gallery">
     <h3 class="title">Gallery</h3>
     <div class="gallery-container">
-      <Image v-for="image in imageList" :id="image.id" :key="image.id" />
+      <Image v-for="image in imageList" :id="image.id" :key="image.id" class="galleryImage"/>
     </div>
   </div>
 </template>
@@ -36,11 +36,20 @@ api.getImageList()
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
+    justify-content: center;
+    background-color: rgb(123, 135, 145);
+    border: 5px solid rgb(79, 91, 92);
   }
 
   .gallery-container :deep(.image) {
     margin: 8px;
+    
     border-radius: 8px;
+  }
+  .galleryImage {
+    margin: 5px;
+    margin-top: 20px;
+    border: 2px solid rgb(59, 59, 59);
   }
 
 
