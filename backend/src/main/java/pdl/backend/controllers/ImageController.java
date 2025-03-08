@@ -1,8 +1,8 @@
 package pdl.backend.controllers;
 
+import pdl.backend.Image;
 import pdl.backend.imageprocessing.Convolution;
 import pdl.backend.imageprocessing.GrayLevelProcessing;
-import pdl.backend.Image;
 import pdl.backend.ImageDao;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -19,7 +19,6 @@ import boofcv.struct.image.GrayS16;
 import boofcv.struct.image.GrayU8;
 import boofcv.io.image.ConvertBufferedImage;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,10 +79,9 @@ public class ImageController {
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
     String contentType = file.getContentType();
-    if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) &&  !(file.getContentType()
-    .equals(MediaType.IMAGE_GIF_VALUE)) &&  !(file.getContentType()
-    .equals(MediaType.IMAGE_GIF_VALUE))){/*Bien sûr le second et les suivants sont inutiles */ 
-      return new ResponseEntity<>("Only JPEG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && 
+        !contentType.equals(MediaType.IMAGE_PNG.toString())){
+      return new ResponseEntity<>("Only JPEG and PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     try {

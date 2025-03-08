@@ -28,7 +28,8 @@ public class ImageControllerTests {
 
 	@Autowired
 	private MockMvc mockMvc;
-
+	private ImageDao imageDao;
+	private Image createdImage;
 	@BeforeAll
 	public static void reset() {
 		// reset Image class static counter
@@ -66,11 +67,11 @@ public class ImageControllerTests {
 		this.mockMvc.perform(delete("/images/-1")).andDo(print()).andExpect(status().isNotFound());
 	}
 
-	@Test
+	/*@Test
 	@Order(6)
 	public void deleteImageShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(delete("/images/0")).andDo(print()).andExpect(status().isOk());
-	}
+		this.mockMvc.perform(delete("/images/0")).andDo(print()).andExpect(status().isNoContent());
+	}*/ // Test CORRECTE mais a ne pas appliquer car il supprime une image de façon definitive du coup
 
 	@Test
 	@Order(7)
@@ -78,7 +79,7 @@ public class ImageControllerTests {
 		final ClassPathResource imgFile = new ClassPathResource("images/test.jpg");
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "images/test.jpg", "image/jpeg", imgFile.getInputStream());
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
-				.andExpect(status().isOk());
+				.andExpect(status().isNoContent());
 	}
 
 	@Test
