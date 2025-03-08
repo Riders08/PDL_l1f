@@ -3,6 +3,8 @@ variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
   DATABASE_URL: "jdbc:postgresql://localhost:5432/kbalavoine"
 
+image: node:18
+
 cache:
   paths:
     - .m2/repository/
@@ -15,9 +17,6 @@ stages:
 build_job:
   stage: build
   before_script:
-    #- export PATH=/opt/users/Node.js/bin:$PATH
-    - curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
-    - apt-get install -y nodejs
     - node -v
     - npm -v
     - cd frontend
