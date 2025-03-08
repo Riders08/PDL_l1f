@@ -36,6 +36,7 @@ test_job:
   stage: test
   image: node:18
   before_script:
+    - export PATH=/opt/users/Node.js/bin:$PATH
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
