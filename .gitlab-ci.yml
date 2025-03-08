@@ -11,15 +11,20 @@ build_job:
   stage: build
   before_script:
     - export PATH=/opt/users/Node.js/bin:$PATH
+    - node -v
+    - npm -v
+    - cd frontend
+    - npm install
   script:
-    - mvn $MAVEN_CLI_OPTS compile
+    - npm run build
   artifacts:
     expire_in: 10 min
     paths: 
       - target/
       - "*/target"
   tags:
-      - shell, CREMI
+      - shell
+      - CREMI
 
 test_job:
   stage: test
@@ -29,7 +34,8 @@ test_job:
     - find . -name "*.class" -exec touch {} \+
     - mvn $MAVEN_CLI_OPTS test
   tags:
-      - shell, CREMI
+      - shell
+      - CREMI
 
 ### cleanup project for security issues
 cleanup:
@@ -39,5 +45,6 @@ cleanup:
     - cd ; tree -d -L 5
   when: always
   tags:
-      - shell, CREMI
+      - shell
+      - CREMI
 
