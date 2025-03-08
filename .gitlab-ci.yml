@@ -41,7 +41,8 @@ test_job:
     - ssh -o StrictHostKeyChecking=no -N -L 5432:pgsql:5432 lrivoal@ssh.emi.u-bordeaux.fr &   # Lancer le tunnel SSH en arrière-plan
     - sleep 5  # Attendre histoire d'etre sur
   script:
-    - find . -name "*.class" -exec touch {} \+ 
+    - find . -name "*.class" -exec touch {} \+
+    - mvn clean install -Dmaven.test.failure.ignore=false
   tags:
     - shell
     - CREMI
