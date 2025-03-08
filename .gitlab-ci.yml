@@ -45,7 +45,7 @@ test_job:
     - sleep 5  # Attendre pour être sûr que le tunnel est établi
   script:
     - find . -name "*.class" -exec touch {} \+ 
-    - mvn clean install -Dmaven.test.failure.ignore=false  
+    - mvn clean install
   tags:
     - shell
     - CREMI
