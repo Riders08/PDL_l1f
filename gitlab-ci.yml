@@ -19,7 +19,7 @@ build_job:
       - target/
       - "*/target"
   tags:
-      - shell
+      - shell, CREMI
 
 test_job:
   stage: test
@@ -29,7 +29,7 @@ test_job:
     - find . -name "*.class" -exec touch {} \+
     - mvn $MAVEN_CLI_OPTS test
   tags:
-      - shell
+      - shell, CREMI
 
 ### cleanup project for security issues
 cleanup:
@@ -39,5 +39,5 @@ cleanup:
     - cd ; tree -d -L 5
   when: always
   tags:
-      - shell
+      - shell, CREMI
 
