@@ -38,10 +38,17 @@ public class ImageController {
   private ObjectMapper mapper;
 
   private final ImageDao imageDao;
+  private boolean isTestMode = false;
+
 
   public ImageController(ImageDao imageDao) {
     this.imageDao = imageDao;
   }
+
+  public void setTestMode(boolean isTestMode){
+    this.isTestMode = isTestMode;
+  }
+
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
@@ -56,15 +63,21 @@ public class ImageController {
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()) {
+      Image imageToDelete= image.get();
       imageDao.delete(image.get());
-      String filename = image.get().getName();
-      try{
-        Path path_img_folder = Paths.get("src/main/resources/images").resolve(filename);
-        if (Files.exists(path_img_folder)){
-          Files.delete(path_img_folder);
+      try {
+        BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(imageToDelete.getData()));
+        Path path_folder_img;
+        if (isTestMode) {
+            path_folder_img = Paths.get("src/main/resources/images").resolve(imageToDelete.getName());
+        } else {
+            path_folder_img = Paths.get("../images").resolve(imageToDelete.getName());
         }
-      } catch (IOException e){
-        return new ResponseEntity<>("Error deleting file: " + e.getMessage(), HttpStatus.NOT_FOUND);
+        if (Files.exists(path_folder_img)) {
+          Files.delete(path_folder_img);
+        }
+      } catch (IOException e) {
+          return new ResponseEntity<>("Error deleting file: " + e.getMessage(), HttpStatus.NOT_FOUND);
       }
       return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
     }
@@ -74,21 +87,26 @@ public class ImageController {
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
     String contentType = file.getContentType();
-    if (!contentType.equals(MediaType.IMAGE_JPEG.toString()) && 
-        !contentType.equals(MediaType.IMAGE_PNG.toString())){
+    boolean isJpeg = contentType.equals(MediaType.IMAGE_JPEG.toString());
+    boolean isPng = contentType.equals(MediaType.IMAGE_PNG.toString());
+    if (!isJpeg && !isPng){
       return new ResponseEntity<>("Only JPEG and PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     try {
       BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
-      imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
-      //imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
-      Path path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
+      Path path_folder_img;
+      if(isTestMode){
+        path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
+      }else{
+        path_folder_img = Paths.get("../images").resolve(file.getOriginalFilename());
+        imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
+      }
       Files.copy(file.getInputStream(), path_folder_img);
     } catch (IOException e) {
       return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
-    return new ResponseEntity<>("Image uploaded", HttpStatus.OK);
+    return new ResponseEntity<>("Image uploaded", HttpStatus.CREATED);
   }
 
   @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
@@ -105,30 +123,4 @@ public class ImageController {
     }
     return nodes;
   }
-  
-  @RequestMapping(value = "/images/{id}/apply-convolution", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
-  public ResponseEntity<?> applyConvolution(@PathVariable("id") long id) {
-    Optional<Image> image = imageDao.retrieve(id);
-    if (image.isPresent()) {
-      try {
-        byte[] imageData = image.get().getData();
-        BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(imageData));
-        GrayU8 grayImage = ConvertBufferedImage.convertFromSingle(bufferedImage, null, GrayU8.class);
-        GrayS16 outputImage = new GrayS16(grayImage.width, grayImage.height);
-        int[][] kernel = {
-          {-1, 0, 1},
-          {-2, 0, 2},
-          {-1, 0, 1}
-        };
-        Convolution.convolution(grayImage, outputImage, kernel);
-        BufferedImage outputBufferedImage = ConvertBufferedImage.convertTo(outputImage, null);
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        ImageIO.write(outputBufferedImage, "jpg", baos);          byte[] resultImageData = baos.toByteArray();
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(resultImageData);
-      } catch (IOException e) {
-        return new ResponseEntity<>("Error processing the image", HttpStatus.INTERNAL_SERVER_ERROR);
-      }
-    }
-    return new ResponseEntity<>("Image not found", HttpStatus.NOT_FOUND);
-  } 
 }

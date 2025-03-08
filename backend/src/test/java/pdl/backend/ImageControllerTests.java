@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
@@ -21,6 +22,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import pdl.backend.controllers.ImageController;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestMethodOrder(OrderAnnotation.class)
@@ -28,13 +31,22 @@ public class ImageControllerTests {
 
 	@Autowired
 	private MockMvc mockMvc;
-	private ImageDao imageDao;
-	private Image createdImage;
+	@Autowired
+	private ImageController imageController;
+	//private Image createdImage;
 	@BeforeAll
 	public static void reset() {
 		// reset Image class static counter
 		ReflectionTestUtils.setField(Image.class, "count", Long.valueOf(0));
 	}
+
+
+	@BeforeEach
+    public void setUp() {
+        // Met le contrôleur en mode test avant chaque test
+        ReflectionTestUtils.setField(imageController, "isTestMode", true);
+    }
+
 
 	@Test
 	@Order(1)
@@ -46,48 +58,47 @@ public class ImageControllerTests {
 	@Test
 	@Order(2)
 	public void getImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(get("/images/-1")).andDo(print()).andExpect(status().isNotFound());
+		this.mockMvc.perform(get("/images/0")).andDo(print()).andExpect(status().isNotFound());
 	}
-
+	
 	@Test
 	@Order(3)
 	public void getImageShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(get("/images/0")).andExpect(status().isOk());
+		this.mockMvc.perform(get("/images/1")).andExpect(status().isOk());
 	}
 
 	@Test
 	@Order(4)
-	public void deleteImagesShouldReturnMethodNotAllowed() throws Exception {
-	this.mockMvc.perform(delete("/images")).andDo(print()).andExpect(status().isMethodNotAllowed());
+	public void createImageShouldReturnSuccess() throws Exception {
+		final ClassPathResource imgFile = new ClassPathResource("images/test.jpg");
+		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "image/jpeg", imgFile.getInputStream());
+		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
+				.andExpect(status().isCreated());
 	}
 
 	@Test
 	@Order(5)
-	public void deleteImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(delete("/images/-1")).andDo(print()).andExpect(status().isNotFound());
-	}
-
-	/*@Test
-	@Order(6)
-	public void deleteImageShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(delete("/images/0")).andDo(print()).andExpect(status().isNoContent());
-	}*/ // Test CORRECTE mais a ne pas appliquer car il supprime une image de façon definitive du coup
-
-	@Test
-	@Order(7)
-	public void createImageShouldReturnSuccess() throws Exception {
-		final ClassPathResource imgFile = new ClassPathResource("images/test.jpg");
-		MockMultipartFile multipartFile = new MockMultipartFile("file", "images/test.jpg", "image/jpeg", imgFile.getInputStream());
-		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
-				.andExpect(status().isNoContent());
-	}
-
-	@Test
-	@Order(8)
 	public void createImageShouldReturnUnsupportedMediaType() throws Exception {
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "text/plain", "Test".getBytes());
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
 				.andExpect(status().isUnsupportedMediaType());
 	}
 
+	@Test
+	@Order(6)
+	public void deleteImagesShouldReturnMethodNotAllowed() throws Exception {
+	this.mockMvc.perform(delete("/images")).andDo(print()).andExpect(status().isMethodNotAllowed());
+	}
+
+	@Test
+	@Order(7)
+	public void deleteImageShouldReturnNotFound() throws Exception {
+		this.mockMvc.perform(delete("/images/0")).andDo(print()).andExpect(status().isNotFound());
+	}
+
+	@Test
+	@Order(8)
+	public void deleteImageShouldReturnSuccess() throws Exception {
+		this.mockMvc.perform(delete("/images/1")).andDo(print()).andExpect(status().isNoContent());
+	}// Test CORRECTE mais a ne pas appliquer car il supprime une image de façon definitive du coup
 }
