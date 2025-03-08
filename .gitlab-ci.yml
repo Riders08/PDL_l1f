@@ -8,6 +8,10 @@ cache:
     - .m2/repository/
     - frontend/node_modules/
 
+stages:
+  - build
+  - test
+
 build_job:
   stage: build
   image: node:18
@@ -25,24 +29,28 @@ build_job:
       - target/
       - "*/target"
   tags:
-      - shell
-      - CREMI
+    - shell
+    - CREMI
 
 test_job:
   stage: test
+  image: maven:3.8.4-jdk-11  
   before_script:
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh -o StrictHostKeyChecking=no -N -L 5432:pgsql:5432 lrivoal@ssh.emi.u-bordeaux.fr &
-  script:
-    - find . -name "*.class" -exec touch {} \+
-    - mvn $MAVEN_CLI_OPTS test
-  tags:
-      - shell
-      - CREMI
+    - sleep 5  # Au cas ou mais a voir si c'est reellement utile
+  
+    - psql -h localhost -U kbalavoine -d kbalavoine -c '\dt' || exit 1
 
-### cleanup project for security issues
+  script:
+    - mvn $MAVEN_CLI_OPTS test
+
+  tags:
+    - shell
+    - CREMI
+
 cleanup:
   stage: .post
   script:
@@ -50,6 +58,5 @@ cleanup:
     - cd ; tree -d -L 5
   when: always
   tags:
-      - shell
-      - CREMI
-
+    - shell
+    - CREMI
