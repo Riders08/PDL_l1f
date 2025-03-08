@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import pdl.backend.Image;
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Order;

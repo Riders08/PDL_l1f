@@ -1,11 +1,14 @@
 package pdl.backend;
 
 public class Image {
+  private static long count = 0;
+
   private Long id;
   private String name;
   private byte[] data;
   private String size;
   private String type;
+
 
   public Image(final long id, final String name, final byte[] data, final String size, final String type) {
     this.id = id;
@@ -13,6 +16,11 @@ public class Image {
     this.data = data;
     this.size = size;
     this.type = type;
+    count++;
+  }
+
+  public long getCount(){
+    return count;
   }
 
 
