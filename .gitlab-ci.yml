@@ -3,7 +3,6 @@ variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
   DATABASE_URL: "jdbc:postgresql://localhost:5432/kbalavoine"
 
-
 cache:
   paths:
     - .m2/repository/
@@ -16,7 +15,10 @@ stages:
 build_job:
   stage: build
   before_script:
-    - export PATH=/opt/users/Node.js/bin:$PATH
+    - curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.2/install.sh | bash
+    - source ~/.nvm/nvm.sh
+    - nvm install 18
+    - nvm use 18
     - node -v
     - npm -v
     - cd frontend
@@ -36,15 +38,14 @@ test_job:
   stage: test
   image: node:18
   before_script:
-    - export PATH=/opt/users/Node.js/bin:$PATH
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
-    - ssh -o StrictHostKeyChecking=no -N -L 5432:pgsql:5432 lrivoal@ssh.emi.u-bordeaux.fr &   # Lancer le tunnel SSH en arrière-plan
-    - sleep 5  # Attendre histoire d'etre sur
+    - ssh -o StrictHostKeyChecking=no -N -L 5432:pgsql:5432 lrivoal@ssh.emi.u-bordeaux.fr &  # Lancement du tunnel SSH
+    - sleep 5  # Attendre pour être sûr que le tunnel est établi
   script:
-    - find . -name "*.class" -exec touch {} \+
-    - mvn clean install -Dmaven.test.failure.ignore=false
+    - find . -name "*.class" -exec touch {} \+ 
+    - mvn clean install -Dmaven.test.failure.ignore=false  
   tags:
     - shell
     - CREMI
