@@ -10,26 +10,21 @@ cache:
 
 build_job:
   stage: build
+  image: node:18
   before_script:
-    - export PATH=/opt/users/Node.js/bin:$PATH
-    - curl -sL https://deb.nodesource.com/setup_18.x | bash -
-    - source ~/.bashrc 
-    - nvm install 18
-    - nvm use 18
-    - node -v
-    - npm install -g npm@latest 
     - cd frontend
     - npm install
   script:
     - npm run build
   artifacts:
     expire_in: 10 min
-    paths:
+    paths: 
       - target/
       - "*/target"
   tags:
       - shell
       - CREMI
+
 
 test_job:
   stage: test
