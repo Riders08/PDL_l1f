@@ -82,7 +82,7 @@ public class ImageController {
     try {
       BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
       imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
-      imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
+      //imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
       Path path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
       Files.copy(file.getInputStream(), path_folder_img);
     } catch (IOException e) {
