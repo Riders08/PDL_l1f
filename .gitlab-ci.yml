@@ -12,7 +12,7 @@ build_job:
   stage: build
   image: node:18
   before_script:
-    - export PATH=$(dirname $(which node)):$PATH
+    - export PATH=/opt/users/Node.js/bin:$PATH
     - node -v
     - npm -v
     - cd frontend
