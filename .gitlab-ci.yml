@@ -32,6 +32,12 @@ test_job:
   stage: test
   before_script:
     - export PATH=/opt/users/Node.js/bin:$PATH
+    - mkdir -p ~/.ssh
+    - echo -e "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - nohup ssh -o StrictHostKeyChecking=no -N -L 5432:pgsql:5432 lrivoal@ssh.emi.u-bordeaux.fr > ssh_tunnel.log 2>&1 &
+    - export DATABASE_URL="jdbc:postgresql://localhost:5432/kbalavoine"
+
   script:
     - find . -name "*.class" -exec touch {} \+
     - mvn $MAVEN_CLI_OPTS test
