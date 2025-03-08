@@ -11,8 +11,10 @@ build_job:
   stage: build
   before_script:
     - export PATH=/opt/users/Node.js/bin:$PATH
+    - curl -sL https://deb.nodesource.com/setup_18.x | bash -
+    - apt-get install -y nodejs
     - node -v
-    - npm -v
+    - npm install -g npm@latest 
     - cd frontend
     - npm install
   script:
