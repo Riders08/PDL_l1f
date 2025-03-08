@@ -7,24 +7,25 @@ cache:
     - .m2/repository/
     - frontend/node_modules/
 
-
 build_job:
   stage: build
   image: node:18
   before_script:
+    - export PATH=/opt/users/Node.js/bin:$PATH
     - cd frontend
+    - node -v
+    - npm -v
     - npm install
   script:
     - npm run build
   artifacts:
     expire_in: 10 min
-    paths: 
+    paths:
       - target/
       - "*/target"
   tags:
       - shell
       - CREMI
-
 
 test_job:
   stage: test
