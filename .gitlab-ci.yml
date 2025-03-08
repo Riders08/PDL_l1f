@@ -7,12 +7,15 @@ cache:
     - .m2/repository/
     - frontend/node_modules/
 
+
 build_job:
   stage: build
   before_script:
     - export PATH=/opt/users/Node.js/bin:$PATH
     - curl -sL https://deb.nodesource.com/setup_18.x | bash -
-    - apt-get install -y nodejs
+    - source ~/.bashrc 
+    - nvm install 18
+    - nvm use 18
     - node -v
     - npm install -g npm@latest 
     - cd frontend
@@ -21,7 +24,7 @@ build_job:
     - npm run build
   artifacts:
     expire_in: 10 min
-    paths: 
+    paths:
       - target/
       - "*/target"
   tags:

@@ -18,6 +18,7 @@ Ce projet a été testée sur plusieurs naviguateur WEB dont :
 - Google Chrome
 - Microsoft Edge
 - Safari
+- Firefox
 
 ### Astuces + Information Complémentaire
 
