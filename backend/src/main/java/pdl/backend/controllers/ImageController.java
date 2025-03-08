@@ -2,7 +2,6 @@ package pdl.backend.controllers;
 
 import pdl.backend.Image;
 import pdl.backend.imageprocessing.Convolution;
-import pdl.backend.imageprocessing.GrayLevelProcessing;
 import pdl.backend.ImageDao;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,9 +11,6 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import javax.imageio.ImageIO;
 //Convolution importation nécessaire
-import boofcv.alg.color.ColorHsv;
-import boofcv.core.image.ConvertImage;
-import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayS16;
 import boofcv.struct.image.GrayU8;
 import boofcv.io.image.ConvertBufferedImage;
@@ -43,7 +39,6 @@ public class ImageController {
 
   private final ImageDao imageDao;
 
-  @Autowired
   public ImageController(ImageDao imageDao) {
     this.imageDao = imageDao;
   }
@@ -85,6 +80,8 @@ public class ImageController {
     }
 
     try {
+      BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
+      imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
       imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
       Path path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
       Files.copy(file.getInputStream(), path_folder_img);
@@ -101,6 +98,7 @@ public class ImageController {
     ArrayNode nodes = mapper.createArrayNode();
     for (Image image : images) {
       ObjectNode objectNode = mapper.createObjectNode();
+
       objectNode.put("id", image.getId());
       objectNode.put("name", image.getName());
       nodes.add(objectNode);

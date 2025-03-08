@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import pdl.backend.Image;
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Order;
@@ -10,25 +11,11 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -83,7 +70,7 @@ public class ImageDaoTests {
 	@Order(5)
 	public void createGoodImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/404.jpg", new byte[0]); 
+		Image img = new Image(-1, "images/404.jpg", new byte[0], "flemme", "flemme"); 
 		imageDao.create(img);
 		List<Image> new_list_images = imageDao.retrieveAll();
 		assertEquals(list_images.size() + 1, new_list_images.size(), "La taille de la liste des images n'a pas changé.");
@@ -93,7 +80,7 @@ public class ImageDaoTests {
 	@Order(6)
 	public void createBadImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/noeiovne/obvoebruvbeob.jpg", new byte[0]);
+		Image img = new Image(-1, "images/noeiovne/obvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
 		imageDao.create(img);
 		List<Image> new_list_images = imageDao.retrieveAll();
 		assertEquals(list_images.size(), new_list_images.size(), "La taille de la liste des images a changé malgré l'ajout d'une image invalide.");
@@ -104,7 +91,7 @@ public class ImageDaoTests {
 	@Order(7)
 	public void deleteGoodImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/404.jpg", new byte[0]);
+		Image img = new Image(-1, "images/404.jpg", new byte[0], "flemme", "flemme");
 		imageDao.delete(img);		
 		List<Image> new_list_images = imageDao.retrieveAll();
 		assertEquals(list_images.size() - 1, new_list_images.size(), "La taille de la liste des images n'a pas changé.");
@@ -114,7 +101,7 @@ public class ImageDaoTests {
 	@Order(8)
 	public void deleteBadImage() {
 		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image("images/noei/ovneobvoebruvbeob.jpg", new byte[0]);
+		Image img = new Image(-1, "images/noei/ovneobvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
 		Optional<Image> existingImg = imageDao.retrieve(img.getId());
 		if (!existingImg.isPresent()) {
 			imageDao.delete(img);  

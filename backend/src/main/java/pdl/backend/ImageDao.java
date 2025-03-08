@@ -1,65 +1,150 @@
 package pdl.backend;
 
-import java.io.IOException;
+import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-import org.springframework.core.io.ClassPathResource;
+import javax.imageio.ImageIO;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+
+import jakarta.annotation.PostConstruct;
+
 
 @Repository
 public class ImageDao implements Dao<Image> {
 
-  private final Map<Long, Image> images = new HashMap<>();
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
   public ImageDao() {
-    try {
-      final ClassPathResource folder = new ClassPathResource("images/");
-      File src = folder.getFile();
-      if (src.exists() && src.isDirectory()) {
-        File[] files = src.listFiles((dossier, file) -> file.endsWith(".jpg") || file.endsWith(".jpeg") || file.endsWith(".png"))/*||  file.endsWith(".gif")*/;
-        if (files != null) {
-          for (File file : files) {
-            byte[] fileContent = Files.readAllBytes(file.toPath());
-            Image img = new Image(file.getName(), fileContent);
-            images.put(img.getId(), img);
-          }
-        }
-    }
-  } catch (IOException e) {
-      e.printStackTrace();
-    }
+    
+  }
+
+  @PostConstruct
+  public void init() {
+    File currentDir = new File("").getAbsoluteFile();
+    File root = currentDir.getParentFile();
+    File folder = new File(root, "images");
+    System.out.println(folder.getAbsolutePath());
+    System.out.println(folder.getAbsolutePath());
+    //clearTable();
+    create_all(folder);
   }
 
   @Override
   public Optional<Image> retrieve(final long id) {
-    return Optional.ofNullable(images.get(id));
+    try {
+      String sql = "SELECT id, name, data, size, type FROM image_repository WHERE id = ?";
+      Image img = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
+        new Image(
+          rs.getLong("id"),
+          rs.getString("name"),
+          rs.getBytes("data"),
+          rs.getString("size"),
+          rs.getString("type")
+        ), id);
+      return Optional.of(img);
+    } catch (Exception e) {
+      System.err.println("Failed to retrieve image: " + e.getMessage() + ", id was " + id);
+      return Optional.empty();
+    }
   }
 
   @Override
   public List<Image> retrieveAll() {
-    return new ArrayList<Image>(images.values());
+    try {
+      String sql = "SELECT id, name, data, size, type FROM image_repository";
+      return jdbcTemplate.query(sql, (rs, rowNum) ->
+          new Image(
+              rs.getLong("id"),
+              rs.getString("name"),
+              rs.getBytes("data"),
+              rs.getString("size"),
+              rs.getString("type")
+          ));
+    } catch (Exception e) {
+      System.err.println("Failed to retrieve all images: " + e.getMessage());
+      return new ArrayList<>();
+    }
   }
 
   @Override
   public void create(final Image img) {
-    images.put(img.getId(), img);
+    try {
+      String sql_count = "SELECT COUNT(*) FROM image_repository WHERE name = ?";
+      int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
+      if (count > 0) {
+        String sql = "UPDATE image_repository SET data = ?, size = ?, type = ? WHERE name = ?";
+        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), img.getName());
+      } else {
+        String sql = "INSERT INTO image_repository (name, data, size, type) VALUES (?, ?, ?, ?)";
+        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType());
+      }
+    } catch (Exception e) {
+      System.err.println("Failed to insert image: " + e.getMessage());
+    }
+    
+  }
+
+  public void create_all(File folder) {
+    File[] files = folder.listFiles();
+    if (files != null) {
+      for (File file : files) {
+        //System.out.println(file.getAbsolutePath());
+        byte[] fileContent;
+        try {
+          fileContent = Files.readAllBytes(file.toPath());
+          BufferedImage bImage = ImageIO.read(file);
+          String size = bImage.getWidth()+"*"+bImage.getHeight();
+          Image img = new Image(-1, file.getName(), fileContent, size, "WIP");
+          create(img);
+        } catch (final IOException e) {
+          System.err.println("image not found at " + file.getName());
+        }
+      }
+    } else {
+      System.err.println("---------------------\nERROR : files is null\n---------------------");
+    }
   }
 
   @Override
   public void update(final Image img, final String[] params) {
     img.setName(Objects.requireNonNull(params[0], "Name cannot be null"));
-
-    images.put(img.getId(), img);
+    String sql = "UPDATE image_repository SET name = ? WHERE name = ?";
+    jdbcTemplate.update(sql, img.getName());
   }
 
   @Override
   public void delete(final Image img) {
-    images.remove(img.getId());
+    String sql = "DELETE FROM image_repository WHERE name = ?";
+    jdbcTemplate.update(sql, img.getName());
   }
+
+  public void delete(final long id) {
+    try {
+      String sql = "DELETE FROM image_repository WHERE id = ?";
+      jdbcTemplate.update(sql, id);
+    } catch (Exception e) {
+      System.err.println("Failed to delete image: " + e.getMessage());
+    }
+  }
+
+  public void clearTable() {
+    try {
+      String sql = "TRUNCATE TABLE image_repository RESTART IDENTITY";
+      jdbcTemplate.execute(sql);
+    } catch (Exception e) {
+        System.err.println("Failed to clear table: " + e.getMessage());
+    }
+  }
+
+  
 }
