@@ -1,15 +1,43 @@
-stages:
-  - build
-  - test
+variables:
+  MAVEN_CLI_OPTS: "--batch-mode"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
-build:
+cache:
+  paths:
+    - .m2/repository/
+    - frontend/node_modules/
+
+build_job:
   stage: build
+  before_script:
+    - export PATH=/opt/users/Node.js/bin:$PATH
   script:
-    - echo "Building the project"
-    - mvn clean install
+    - mvn $MAVEN_CLI_OPTS compile
+  artifacts:
+    expire_in: 10 min
+    paths: 
+      - target/
+      - "*/target"
+  tags:
+      - shell, CREMI
 
-test:
+test_job:
   stage: test
+  before_script:
+    - export PATH=/opt/users/Node.js/bin:$PATH
   script:
-    - echo "Running tests"
-    - mvn test
+    - find . -name "*.class" -exec touch {} \+
+    - mvn $MAVEN_CLI_OPTS test
+  tags:
+      - shell, CREMI
+
+### cleanup project for security issues
+cleanup:
+  stage: .post
+  script:
+    - MYDIR=$(pwd) ; rm -rf $MYDIR ; mkdir $MYDIR
+    - cd ; tree -d -L 5
+  when: always
+  tags:
+      - shell, CREMI
+
