@@ -22,6 +22,12 @@ Ce projet a été testée sur plusieurs naviguateur WEB dont :
 
 ### Astuces + Information Complémentaire
 
+Soucis connection SSH
+
+```bash
+sudo kill -9 $(sudo lsof -t -i:5432)
+```
+
 Lancement du serveur 
 
 ```bash
