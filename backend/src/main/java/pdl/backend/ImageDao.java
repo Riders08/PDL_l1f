@@ -87,7 +87,7 @@ public class ImageDao implements Dao<Image> {
       String sql_count = "SELECT COUNT(*) FROM " + TABLE_NAME + " WHERE name = ?";
       int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
       if (count > 0) {
-        String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, histogram_2d, histogram_3d WHERE name = ?";
+        String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
         jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), img.getName(), HistogramProcessing.HueAndSaturationHistogram(img.getData()), HistogramProcessing.RGBHistogram(img.getData()));
       } else {
         String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?)";
