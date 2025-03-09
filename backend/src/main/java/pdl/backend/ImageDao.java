@@ -22,6 +22,8 @@ import jakarta.annotation.PostConstruct;
 import pdl.backend.imageprocessing.HistogramProcessing;
 
 
+
+
 @Repository
 public class ImageDao implements Dao<Image> {
 
@@ -91,10 +93,11 @@ public class ImageDao implements Dao<Image> {
       int[][][] hist3d = HistogramProcessing.RGBHistogram(img.getData());
       if (count > 0) {
         String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
-        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), hist2d, hist3d, img.getName());
+        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType().toString(), hist2d, hist3d, img.getName());
+        //System.err.println("Image already exists in database");
       } else {
         String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?)";
-        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType(), hist2d, hist3d);
+        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType().toString(), hist2d, hist3d);
       }
     } catch (Exception e) {
       System.err.println("Failed to insert image: " + e.getMessage());
