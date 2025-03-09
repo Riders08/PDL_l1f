@@ -25,11 +25,6 @@ public class ImageDaoTests {
 	@Autowired
 	private ImageDao imageDao;
 
-	@BeforeAll
-	public static void reset() {
-		// reset Image class static counter
-		ReflectionTestUtils.setField(Image.class, "count", Long.valueOf(0));
-	}
 
 	@Test
 	@Order(1)
