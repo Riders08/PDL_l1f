@@ -67,7 +67,7 @@ mvn clean compile
 Si vous voulez exécuter essentiellement les tests dans ce cas :
 
 ```bash
-mvn clean compile
+mvn clean test
 ```
 
 Et pour nettoyer, on peut bien sûr : 
@@ -78,7 +78,7 @@ mvn clean
 
 Une fois le serveur lancé, il suffit de se rendre sur l'adresse suivante :
 
-http://localhost:8181
+##  http://localhost:8181
 
 ### Information Autres 
 
