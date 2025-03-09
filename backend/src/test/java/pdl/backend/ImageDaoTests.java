@@ -21,7 +21,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 @AutoConfigureMockMvc
 @TestMethodOrder(OrderAnnotation.class)
 public class ImageDaoTests {
-/*
+
 	@Autowired
 	private ImageDao imageDao;
 
@@ -38,13 +38,13 @@ public class ImageDaoTests {
         assertNotNull(images);
         assertFalse(images.isEmpty(), "La liste des images ne doit pas être vide");
     }
-
+/*
 	@Test
 	@Order(2)
 	void ListImageBadType() {
 		List<Image> images = imageDao.retrieveAll();
 		for( Image image : images){
-			if (!(image.getName().endsWith(".jpg") || image.getName().endsWith(".jpeg") || image.getName().endsWith(".png")) ){
+			if (!(image.getName().endsWith(".jpg") || image.getName().endsWith(".jpeg") || image.getName().endsWith(".png") || image.getName().endsWith(".gif")) ){
 				fail("Image " + image.getId() + " n'est pas de type JPEG");
 			}
 		}
@@ -55,7 +55,7 @@ public class ImageDaoTests {
 	public void retrievegoodID() {
 		Optional<Image> img = imageDao.retrieve(1);
 		assertTrue(img.isPresent(), "L'image doit exister.");
-		assertEquals("comment_ça.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page 404.");
+		assertEquals("mmmh.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page 404.");
 	}
 
 	@Test
@@ -85,8 +85,8 @@ public class ImageDaoTests {
 		List<Image> new_list_images = imageDao.retrieveAll();
 		assertEquals(list_images.size(), new_list_images.size(), "La taille de la liste des images a changé malgré l'ajout d'une image invalide.");
 	}
-
-
+*/
+/* 
 	@Test
 	@Order(7)
 	public void deleteGoodImage() {

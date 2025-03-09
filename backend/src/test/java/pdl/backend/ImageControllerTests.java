@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
@@ -15,13 +16,14 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import pdl.backend.controllers.ImageController;
 
 @SpringBootTest
@@ -33,7 +35,7 @@ public class ImageControllerTests {
 	private MockMvc mockMvc;
 	@Autowired
 	private ImageController imageController;
-	//private Image createdImage;
+
 	@BeforeAll
 	public static void reset() {
 		// reset Image class static counter
@@ -70,8 +72,9 @@ public class ImageControllerTests {
 	@Test
 	@Order(4)
 	public void createImageShouldReturnSuccess() throws Exception {
-		final ClassPathResource imgFile = new ClassPathResource("images/test.jpg");
-		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "image/jpeg", imgFile.getInputStream());
+		Path imagePath = Paths.get("../images", "test.jpg").normalize();
+    	byte[] imageBytes = Files.readAllBytes(imagePath);
+    	MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "image/jpeg", imageBytes);
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
 				.andExpect(status().isCreated());
 	}
@@ -96,9 +99,22 @@ public class ImageControllerTests {
 		this.mockMvc.perform(delete("/images/0")).andDo(print()).andExpect(status().isNotFound());
 	}
 
-	@Test
+	/*@Test
 	@Order(8)
 	public void deleteImageShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(delete("/images/1")).andDo(print()).andExpect(status().isNoContent());
-	}// Test CORRECTE mais a ne pas appliquer car il supprime une image de façon definitive du coup
+		this.mockMvc.perform(delete("/images/1")).andDo(print()).andExpect(status().isOk());
+	}*/// Test CORRECTE mais a ne pas appliquer car il supprime une image de façon definitive du coup
+
+	@AfterEach
+	public void cleanup() throws Exception {
+		// Suppression de l'image après chaque test
+		Path pathToDelete = Paths.get("src/main/resources/images", "test.jpg").normalize(); 
+		if (Files.exists(pathToDelete)) {
+			Files.delete(pathToDelete);
+			System.out.println("Deleted image at path: " + pathToDelete);
+		} else {
+			System.out.println("Image not found at path: " + pathToDelete);
+		}
+	}
+
 }

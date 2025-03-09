@@ -1,27 +1,19 @@
 package pdl.backend.controllers;
 
 import pdl.backend.Image;
-import pdl.backend.imageprocessing.Convolution;
 import pdl.backend.ImageDao;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import javax.imageio.ImageIO;
-//Convolution importation nécessaire
-import boofcv.struct.image.GrayS16;
-import boofcv.struct.image.GrayU8;
-import boofcv.io.image.ConvertBufferedImage;
 import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.Optional;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -66,7 +58,7 @@ public class ImageController {
       Image imageToDelete= image.get();
       imageDao.delete(image.get());
       try {
-        BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(imageToDelete.getData()));
+        //BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(imageToDelete.getData()));
         Path path_folder_img;
         if (isTestMode) {
             path_folder_img = Paths.get("src/main/resources/images").resolve(imageToDelete.getName());
@@ -77,7 +69,8 @@ public class ImageController {
           Files.delete(path_folder_img);
         }
       } catch (IOException e) {
-          return new ResponseEntity<>("Error deleting file: " + e.getMessage(), HttpStatus.NOT_FOUND);
+        e.printStackTrace();
+        return new ResponseEntity<>("Error deleting file: " + e.getMessage(), HttpStatus.NOT_FOUND);
       }
       return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
     }
