@@ -10,6 +10,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 import javax.imageio.ImageIO;
+import org.springframework.http.MediaType;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -49,7 +51,7 @@ public class ImageDao implements Dao<Image> {
           rs.getString("name"),
           rs.getBytes("data"),
           rs.getString("size"),
-          rs.getString("type")
+          MediaType.valueOf(rs.getString("type"))
         ), id);
       return Optional.of(img);
     } catch (Exception e) {
@@ -68,7 +70,7 @@ public class ImageDao implements Dao<Image> {
               rs.getString("name"),
               rs.getBytes("data"),
               rs.getString("size"),
-              rs.getString("type")
+              MediaType.valueOf(rs.getString("type"))
           ));
     } catch (Exception e) {
       System.err.println("Failed to retrieve all images: " + e.getMessage());
@@ -80,13 +82,16 @@ public class ImageDao implements Dao<Image> {
   public void create(final Image img) {
     try {
       String sql_count = "SELECT COUNT(*) FROM image_repository WHERE name = ?";
-      int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
+      Integer count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
+      if(count == null){
+        count = 0;
+      }
       if (count > 0) {
         String sql = "UPDATE image_repository SET data = ?, size = ?, type = ? WHERE name = ?";
-        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), img.getName());
+        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType().toString(), img.getName());
       } else {
         String sql = "INSERT INTO image_repository (name, data, size, type) VALUES (?, ?, ?, ?)";
-        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType());
+        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType().toString());
       }
     } catch (Exception e) {
       System.err.println("Failed to insert image: " + e.getMessage());
@@ -99,16 +104,21 @@ public class ImageDao implements Dao<Image> {
     if (files != null) {
       for (File file : files) {
         //System.out.println(file.getAbsolutePath());
-        byte[] fileContent;
-        try {
+        String fileName = file.getName().toLowerCase();
+        if (fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")){          byte[] fileContent;
+          try {
           fileContent = Files.readAllBytes(file.toPath());
           BufferedImage bImage = ImageIO.read(file);
           String size = bImage.getWidth()+"*"+bImage.getHeight();
-          Image img = new Image(-1, file.getName(), fileContent, size, "WIP");
+          // Image temporaire pour recuperer le type
+          Image tempImage = new Image(-1, file.getName(), fileContent, size, MediaType.APPLICATION_OCTET_STREAM);
+          MediaType mediaType = tempImage.extractMediaType(file.getName());
+          Image img = new Image(-1, file.getName(), fileContent, size, mediaType);
           create(img);
         } catch (final IOException e) {
           System.err.println("image not found at " + file.getName());
         }
+      }
       }
     } else {
       System.err.println("---------------------\nERROR : files is null\n---------------------");

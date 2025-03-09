@@ -1,11 +1,21 @@
 package pdl.backend.controllers;
 
+import boofcv.struct.image.GrayU8;
+import boofcv.io.image.ConvertBufferedImage;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.Iterator;
+
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
@@ -49,7 +59,7 @@ public class ImageController {
       return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
-  }
+  } // curl -X GET "http://localhost:8181/images/1" --output image.jpg
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
@@ -76,6 +86,7 @@ public class ImageController {
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
+   // curl -X DELETE "http://localhost:8181/images/1" 
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
@@ -93,7 +104,10 @@ public class ImageController {
         path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
       }else{
         path_folder_img = Paths.get("../images").resolve(file.getOriginalFilename());
-        imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), file.getContentType()));
+        // Image temporaire pour recuperer le type
+        Image tempImage = new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), MediaType.APPLICATION_OCTET_STREAM);
+        MediaType mediaType = tempImage.extractMediaType(file.getName());
+        imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), mediaType));
       }
       Files.copy(file.getInputStream(), path_folder_img);
     } catch (IOException e) {
@@ -112,8 +126,26 @@ public class ImageController {
 
       objectNode.put("id", image.getId());
       objectNode.put("name", image.getName());
+      objectNode.put("type", image.getType().toString());
+      try {
+        objectNode.put("size", size_image(image));
+      } catch (IOException e){
+        objectNode.put("size" , "Error recuperation size");
+      }
       nodes.add(objectNode);
     }
     return nodes;
+  } // curl -X GET "http://localhost:8181/images" --output images.json
+
+  public String size_image(Image img) throws IOException {
+    try {
+      byte[] imageData = img.getData();
+      BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(imageData));
+      GrayU8 grayImage = ConvertBufferedImage.convertFromSingle(bufferedImage, null, GrayU8.class);
+      return grayImage.width + "x" + grayImage.height;
+    } catch (IOException e) {
+      return "error recuperation size of this image => " + img.getName();
+    }
   }
+   
 }
