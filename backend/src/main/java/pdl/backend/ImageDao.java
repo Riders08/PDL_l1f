@@ -17,7 +17,6 @@ import org.springframework.stereotype.Repository;
 
 import jakarta.annotation.PostConstruct;
 
-import pdl.backend.Image;
 import pdl.backend.imageprocessing.HistogramProcessing;
 
 
