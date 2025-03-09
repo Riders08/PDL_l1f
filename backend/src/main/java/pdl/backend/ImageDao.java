@@ -19,12 +19,16 @@ import org.springframework.stereotype.Repository;
 
 import jakarta.annotation.PostConstruct;
 
+import pdl.backend.imageprocessing.HistogramProcessing;
+
 
 @Repository
 public class ImageDao implements Dao<Image> {
 
   @Autowired
   private JdbcTemplate jdbcTemplate;
+
+  static final String TABLE_NAME = "image_repository";
 
   public ImageDao() {
     
@@ -44,7 +48,7 @@ public class ImageDao implements Dao<Image> {
   @Override
   public Optional<Image> retrieve(final long id) {
     try {
-      String sql = "SELECT id, name, data, size, type FROM image_repository WHERE id = ?";
+      String sql = "SELECT id, name, data, size, type FROM " + TABLE_NAME + " WHERE id = ?";
       Image img = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
         new Image(
           rs.getLong("id"),
@@ -63,7 +67,7 @@ public class ImageDao implements Dao<Image> {
   @Override
   public List<Image> retrieveAll() {
     try {
-      String sql = "SELECT id, name, data, size, type FROM image_repository";
+      String sql = "SELECT id, name, data, size, type FROM " + TABLE_NAME;
       return jdbcTemplate.query(sql, (rs, rowNum) ->
           new Image(
               rs.getLong("id"),
@@ -81,17 +85,16 @@ public class ImageDao implements Dao<Image> {
   @Override
   public void create(final Image img) {
     try {
-      String sql_count = "SELECT COUNT(*) FROM image_repository WHERE name = ?";
-      Integer count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
-      if(count == null){
-        count = 0;
-      }
+      String sql_count = "SELECT COUNT(*) FROM " + TABLE_NAME + " WHERE name = ?";
+      int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
+      int[][] hist2d = HistogramProcessing.HueAndSaturationHistogram(img.getData());
+      int[][][] hist3d = HistogramProcessing.RGBHistogram(img.getData());
       if (count > 0) {
-        String sql = "UPDATE image_repository SET data = ?, size = ?, type = ? WHERE name = ?";
-        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType().toString(), img.getName());
+        String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
+        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), hist2d, hist3d, img.getName());
       } else {
-        String sql = "INSERT INTO image_repository (name, data, size, type) VALUES (?, ?, ?, ?)";
-        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType().toString());
+        String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?)";
+        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType(), hist2d, hist3d);
       }
     } catch (Exception e) {
       System.err.println("Failed to insert image: " + e.getMessage());
@@ -126,21 +129,21 @@ public class ImageDao implements Dao<Image> {
   }
 
   @Override
-  public void update(final Image img, final String[] params) {
-    img.setName(Objects.requireNonNull(params[0], "Name cannot be null"));
-    String sql = "UPDATE image_repository SET name = ? WHERE name = ?";
-    jdbcTemplate.update(sql, img.getName());
-  }
+public void update(final Image img, final String[] params) {
+    String newName = Objects.requireNonNull(params[0], "Name cannot be null");
+    String sql = "UPDATE " + TABLE_NAME + " SET name = ? WHERE name = ?";
+    jdbcTemplate.update(sql, newName, img.getName());
+}
 
   @Override
   public void delete(final Image img) {
-    String sql = "DELETE FROM image_repository WHERE name = ?";
+    String sql = "DELETE FROM " + TABLE_NAME + " WHERE name = ?";
     jdbcTemplate.update(sql, img.getName());
   }
 
   public void delete(final long id) {
     try {
-      String sql = "DELETE FROM image_repository WHERE id = ?";
+      String sql = "DELETE FROM " + TABLE_NAME + " WHERE id = ?";
       jdbcTemplate.update(sql, id);
     } catch (Exception e) {
       System.err.println("Failed to delete image: " + e.getMessage());
@@ -149,7 +152,7 @@ public class ImageDao implements Dao<Image> {
 
   public void clearTable() {
     try {
-      String sql = "TRUNCATE TABLE image_repository RESTART IDENTITY";
+      String sql = "TRUNCATE TABLE " + TABLE_NAME + " RESTART IDENTITY";
       jdbcTemplate.execute(sql);
     } catch (Exception e) {
         System.err.println("Failed to clear table: " + e.getMessage());

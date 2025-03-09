@@ -2,8 +2,6 @@ package pdl.backend;
 import org.springframework.http.MediaType;
 
 public class Image {
-  private static long count = 0;
-
   private Long id;
   private String name;
   private byte[] data;
@@ -17,7 +15,6 @@ public class Image {
     this.data = data;
     this.size = size;
     this.type = extractMediaType(name);
-    count++;
   }
 
   public MediaType extractMediaType(String element) {
@@ -32,10 +29,6 @@ public class Image {
       default:
         return MediaType.APPLICATION_OCTET_STREAM;
     }
-  }
-
-  public long getCount(){
-    return count;
   }
 
 
