@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import jakarta.annotation.PostConstruct;
 
+import pdl.backend.Image;
 import pdl.backend.imageprocessing.HistogramProcessing;
 
 
@@ -26,7 +27,7 @@ public class ImageDao implements Dao<Image> {
   @Autowired
   private JdbcTemplate jdbcTemplate;
 
-  static final String TABLE_NAME = "image_repository_test";
+  static final String TABLE_NAME = "image_repository";
 
   public ImageDao() {
     
