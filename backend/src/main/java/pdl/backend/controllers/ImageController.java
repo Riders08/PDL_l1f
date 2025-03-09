@@ -49,6 +49,11 @@ public class ImageController {
 
   public void setTestMode(boolean isTestMode){
     this.isTestMode = isTestMode;
+    this.imageDao.setTestMode(isTestMode);
+  }
+
+  public boolean isTestMode(){
+    return this.isTestMode;
   }
 
 

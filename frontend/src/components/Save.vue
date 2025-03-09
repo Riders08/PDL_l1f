@@ -23,7 +23,7 @@ function getImageToSave(id: number) {
       imageUrl.value = URL.createObjectURL(blob);
     })
     .catch((error) => {
-      console.error('Erreur lors du téléchargement de l\'image:', error);
+      console.error('Erreur lors du téléchargement de l image:', error);
     });
 } // Recupere l'image exacte à save + créer une URL pour le telechargement
 

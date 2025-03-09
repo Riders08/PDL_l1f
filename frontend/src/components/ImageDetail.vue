@@ -23,14 +23,14 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
     }).catch(e => console.log(e.message));
 
 
-  /*api.getImageMetadata(imageId.value)
+  /*api.getImageMetadata(imageId.value) // fictif meme si on peux pas vraiment faire autrement
     .then(data => {
       metadata.value = data;
     })
     .catch(e => console.log(e.message));*/
 
 
-  /*api.getSimilarImages(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value)
+  /*api.getSimilarImages(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value) // fictif a voir
     .then(data => {
       similarImages.value = data;
     })
@@ -56,8 +56,6 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
       <label>Descriptor:
         <select v-model="selectedDescriptor" >
           <option value="default">Default</option>
-          <option value="color">Color</option>
-          <option value="texture">Texture</option>
         </select>
       </label>
 

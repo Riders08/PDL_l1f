@@ -29,7 +29,7 @@ function getImageToDelete(id: number) {
 	  }
     })
     .catch((error) => {
-      console.error('Erreur lors du téléchargement de l\'image:', error);
+      console.error('Erreur lors du téléchargement de l image:', error);
     });
 } // Recupere l'image exacte delete cette derniere
 

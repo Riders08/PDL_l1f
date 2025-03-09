@@ -1,13 +1,19 @@
 package pdl.backend;
 
-import pdl.backend.Image;
+import pdl.backend.*;
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import static org.junit.jupiter.api.Assertions.*;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
 
 @SpringBootTest
@@ -25,7 +32,13 @@ public class ImageDaoTests {
 	@Autowired
 	private ImageDao imageDao;
 
-
+	private static final String TEST_IMG_PATH = "src/main/resources/test.jpg";
+/*
+	@BeforeEach
+    public void setup() {
+        imageDao.clearTable(); 
+    }
+*/
 	@Test
 	@Order(1)
 	void RetrieveAllImages() {
@@ -33,7 +46,7 @@ public class ImageDaoTests {
         assertNotNull(images);
         assertFalse(images.isEmpty(), "La liste des images ne doit pas être vide");
     }
-/*
+
 	@Test
 	@Order(2)
 	void ListImageBadType() {
@@ -56,7 +69,7 @@ public class ImageDaoTests {
 	@Test
 	@Order(4)
 	public void retrievebadID() {
-		Optional<Image> img = imageDao.retrieve(-1);
+		Optional<Image> img = imageDao.retrieve(0);
 		assertFalse(img.isPresent(), "L'image ne doit pas exister.");
 	}
 
@@ -64,83 +77,129 @@ public class ImageDaoTests {
 	@Test
 	@Order(5)
 	public void createGoodImage() {
-		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image(-1, "images/404.jpg", new byte[0], "flemme", "flemme"); 
-		imageDao.create(img);
-		List<Image> new_list_images = imageDao.retrieveAll();
-		assertEquals(list_images.size() + 1, new_list_images.size(), "La taille de la liste des images n'a pas changé.");
+		try{
+			File testDir = new File("src/main/resources/images");
+			if (!testDir.exists()) {
+				testDir.mkdirs(); 
+			}
+			File[] fileslength = testDir.listFiles();
+			int initialFileCount;
+			if (fileslength != null){
+				initialFileCount=fileslength.length;
+			}else{
+				initialFileCount= 0;
+			}
+			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
+			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG);
+			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
+			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType);
+			imageDao.create(img);
+			File[] filesAfter = testDir.listFiles();
+			int newFileCount; 
+			if (filesAfter != null) {
+				newFileCount = filesAfter.length;
+			} else{
+				newFileCount = 0;
+			}
+			assertEquals(initialFileCount + 1, newFileCount, "La taille de la liste des images n'a pas changé.");
+		} catch(IOException e){
+			fail("erreur execution test createdGoodImage");
+		}
 	}
-
+ 
 	@Test
 	@Order(6)
 	public void createBadImage() {
-		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image(-1, "images/noeiovne/obvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
-		imageDao.create(img);
-		List<Image> new_list_images = imageDao.retrieveAll();
-		assertEquals(list_images.size(), new_list_images.size(), "La taille de la liste des images a changé malgré l'ajout d'une image invalide.");
+		try{
+			File testDir = new File("src/main/resources/images");
+			if (!testDir.exists()) {
+				testDir.mkdirs(); 
+			}
+			File[] fileslength = testDir.listFiles();
+			int initialFileCount;
+			if (fileslength != null){
+				initialFileCount=fileslength.length;
+			}else{
+				initialFileCount= 0;
+			}
+			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
+			Image tempImage = new Image(0, "test_to_create_bad.gif", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM);
+			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
+			Image img = new Image(-1, "test_to_create_bad.gif", imageData, tempImage.getSize(), mediaType);
+			imageDao.create(img);
+			File[] filesAfter = testDir.listFiles();
+			int newFileCount;
+			if (filesAfter != null) {
+				newFileCount = filesAfter.length;
+			} else{
+				newFileCount = 0;
+			}
+			assertEquals(initialFileCount , newFileCount, "La taille de la liste des images a changé malgré l'ajout d'une image invalide.");
+		} catch(IOException e){
+			fail("erreur execution test createdBadImage");
+		}
 	}
-*/
-/* 
-	@Test
+
+	/*@Test
 	@Order(7)
-	public void deleteGoodImage() {
-		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image(-1, "images/404.jpg", new byte[0], "flemme", "flemme");
-		imageDao.delete(img);		
-		List<Image> new_list_images = imageDao.retrieveAll();
-		assertEquals(list_images.size() - 1, new_list_images.size(), "La taille de la liste des images n'a pas changé.");
-	}
+	public void deleteImage() {
+		try {
+
+			File testDir = new File("src/main/resources/images");
+			if (!testDir.exists()) {
+				testDir.mkdirs();
+			}
+			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
+			Image img = new Image(-1, "test_to_delete.jpg", imageData, "flemme", MediaType.IMAGE_JPEG);
+			imageDao.create(img);
+			List<Image> imagesBefore = imageDao.retrieveAll();
+			Image imageToDelete = imagesBefore.get(imagesBefore.size() - 1);
+			File[] filesBefore = testDir.listFiles();
+			int initialFileCount;
+			if (filesBefore != null){
+				initialFileCount=filesBefore.length;
+			}else{
+				initialFileCount= 0;
+			}
+			imageDao.delete(imageToDelete);
+			File[] filesAfter = testDir.listFiles();
+			int newFileCount;
+			if (filesAfter != null) {
+				newFileCount = filesAfter.length;
+			} else{
+				newFileCount = 0;
+			}
+			assertEquals(initialFileCount - 1, newFileCount, "La taille de la liste des fichiers n'a pas diminué après suppression");
+		} catch (Exception e) {
+			fail("Erreur lors de l'exécution du test deleteImage : " + e.getMessage());
+		}
+	}*/
+	
 
 	@Test
 	@Order(8)
-	public void deleteBadImage() {
-		List<Image> list_images = imageDao.retrieveAll();
-		Image img = new Image(-1, "images/noei/ovneobvoebruvbeob.jpg", new byte[0], "flemme", "flemme");
-		Optional<Image> existingImg = imageDao.retrieve(img.getId());
-		if (!existingImg.isPresent()) {
-			imageDao.delete(img);  
-		}
-		List<Image> new_list_images = imageDao.retrieveAll();
-		assertEquals(list_images.size(), new_list_images.size(), "La taille de la liste des images a changé malgré la suppression d'une image inexistante.");
-	}
-
-	@Test
-	@Order(9)
 	void TestImagesWithBadExtensions() {
 		List<Image> images = imageDao.retrieveAll();
 		int expectedImageCount = 0;
+		System.out.println(images.size());
 		for (Image img : images) {
 			if (img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg") || img.getName().endsWith(".png")) {
 				expectedImageCount++;
+			} else {
+				fail("Il y a une image avec une mauvaise extension dans la base de données");
 			}
 		}
-		File src;
-		try {
-			src = new ClassPathResource("images/").getFile();
-			File[] files = src.listFiles((dir, name) -> name.endsWith(".jpg") || name.endsWith(".jpeg") || name.endsWith(".png"));
-			assertEquals(expectedImageCount, files.length, "Le nombre d'images dans le dossier ne correspond pas au nombre de fichiers correct dans le dossier");
-		} catch (IOException e) {
-			fail("Erreur lors de l'accès au dossier des images : " + e.getMessage());
-		}
+		assertEquals(expectedImageCount, images.size(), "Le nombre d'images dans le dossier ne correspond pas au nombre de fichiers correct dans le dossier");
 	}
 
-	@Test
-	@Order(10)
-	void testMissingImagesDirectory() {
-        File folder = new File("images");
-        if (folder.exists()) {
-            folder.delete();
-        }
 
-        try {
-            File imagesFolder = new File("images");
-			if (!imagesFolder.exists() || !imagesFolder.isDirectory()) {
-				throw new IOException("Le dossier images n'existe pas");
+	@AfterEach
+	public void cleanUp() {
+		File testDir = new File("src/main/resources/images");
+		if (testDir.exists()) {
+			for (File file : testDir.listFiles()) {
+				file.delete();
 			}
-            fail("Une exception aurait dû être lancée car le dossier images est absent");
-        } catch (IOException e) {
-            assertEquals("Le dossier images n'existe pas", e.getMessage());
-        }
-    }*/
+		}
+	}
 }

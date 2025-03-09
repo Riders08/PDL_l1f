@@ -8,20 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-
 import javax.imageio.ImageIO;
 import org.springframework.http.MediaType;
-
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-
 import jakarta.annotation.PostConstruct;
-
 import pdl.backend.imageprocessing.HistogramProcessing;
-
-
 
 
 @Repository
@@ -31,9 +24,15 @@ public class ImageDao implements Dao<Image> {
   private JdbcTemplate jdbcTemplate;
 
   static final String TABLE_NAME = "image_repository";
+  private boolean isTestMode = false;
+  private static final String TEST_FOLDER = "src/main/resources/images";
 
   public ImageDao() {
     
+  }
+
+  public void setTestMode(boolean testMode) {
+    this.isTestMode = testMode;
   }
 
   @PostConstruct
@@ -87,17 +86,30 @@ public class ImageDao implements Dao<Image> {
   @Override
   public void create(final Image img) {
     try {
-      String sql_count = "SELECT COUNT(*) FROM " + TABLE_NAME + " WHERE name = ?";
-      int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
-      int[][] hist2d = HistogramProcessing.HueAndSaturationHistogram(img.getData());
-      int[][][] hist3d = HistogramProcessing.RGBHistogram(img.getData());
-      if (count > 0) {
-        String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
-        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType().toString(), hist2d, hist3d, img.getName());
-        //System.err.println("Image already exists in database");
-      } else {
-        String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?)";
-        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType().toString(), hist2d, hist3d);
+      if (img.getName().endsWith(".png") || img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg")){
+        if (isTestMode) {
+          // Sauvegarde l'image dans un dossier de test au lieu de la BDD
+          File testDir = new File(TEST_FOLDER);
+          if (!testDir.exists()) {
+              testDir.mkdirs();
+          }
+          File imageFile = new File(testDir, img.getName());
+          Files.write(imageFile.toPath(), img.getData());
+          System.out.println("Image sauvegardée dans le dossier de test : " + imageFile.getAbsolutePath());
+        } else {
+          String sql_count = "SELECT COUNT(*) FROM " + TABLE_NAME + " WHERE name = ?";
+          int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
+          int[][] hist2d = HistogramProcessing.HueAndSaturationHistogram(img.getData());
+          int[][][] hist3d = HistogramProcessing.RGBHistogram(img.getData());
+          if (count > 0) {
+            String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
+            jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType().toString(), hist2d, hist3d, img.getName());
+            //System.err.println("Image already exists in database");
+          } else {
+            String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType().toString(), hist2d, hist3d);
+          }
+        }
       }
     } catch (Exception e) {
       System.err.println("Failed to insert image: " + e.getMessage());
@@ -111,7 +123,8 @@ public class ImageDao implements Dao<Image> {
       for (File file : files) {
         //System.out.println(file.getAbsolutePath());
         String fileName = file.getName().toLowerCase();
-        if (fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")){          byte[] fileContent;
+        if (fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")){          
+          byte[] fileContent;
           try {
           fileContent = Files.readAllBytes(file.toPath());
           BufferedImage bImage = ImageIO.read(file);
@@ -140,8 +153,20 @@ public void update(final Image img, final String[] params) {
 
   @Override
   public void delete(final Image img) {
-    String sql = "DELETE FROM " + TABLE_NAME + " WHERE name = ?";
-    jdbcTemplate.update(sql, img.getName());
+    try {
+      if (isTestMode) {
+        File testImage = new File(TEST_FOLDER, img.getName());
+        if (testImage.exists()) {
+            testImage.delete();
+            System.out.println("Image de test supprimée : " + testImage.getAbsolutePath());
+        }
+      } else {
+        String sql = "DELETE FROM " + TABLE_NAME + " WHERE name = ?";
+        jdbcTemplate.update(sql, img.getName());
+      }
+    } catch(Exception e){
+      System.err.println("Echec de la suppression de l'image => "+img.getName() + e.getMessage());
+    }
   }
 
   public void delete(final long id) {
