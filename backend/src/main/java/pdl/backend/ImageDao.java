@@ -86,12 +86,14 @@ public class ImageDao implements Dao<Image> {
     try {
       String sql_count = "SELECT COUNT(*) FROM " + TABLE_NAME + " WHERE name = ?";
       int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
+      int[][] hist2d = HistogramProcessing.HueAndSaturationHistogram(img.getData());
+      int[][][] hist3d = HistogramProcessing.RGBHistogram(img.getData());
       if (count > 0) {
         String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
-        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), img.getName(), HistogramProcessing.HueAndSaturationHistogram(img.getData()), HistogramProcessing.RGBHistogram(img.getData()));
+        jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType(), hist2d, hist3d, img.getName());
       } else {
         String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?)";
-        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType(), HistogramProcessing.HueAndSaturationHistogram(img.getData()), HistogramProcessing.RGBHistogram(img.getData()));
+        jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType(), hist2d, hist3d);
       }
     } catch (Exception e) {
       System.err.println("Failed to insert image: " + e.getMessage());
