@@ -95,11 +95,12 @@
 				<version>3.0.0</version>
 				<executions>
 					<execution>
-						<phase>prepare-package</phase>
+						<phase>clean</phase>
 						<goals>
 							<goal>run</goal>
 						</goals>
 						<configuration>
+                        	<overwrite>false</overwrite> <!-- Evite d'écraser les fichiers existants -->
 							<target>
 								<delete dir="src/main/resources/public/static" />
 							</target>
