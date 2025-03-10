@@ -46,7 +46,7 @@ public class ImageDao implements Dao<Image> {
     System.out.println(folder.getAbsolutePath());
     //clearTable();
     create_all(folder);
-    //syncTable(folder);
+    syncTable(folder);
     /*String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
     int[][] hist2d = jdbcTemplate.queryForObject(sql, int[][].class, "projet.jpg");
     String[] best_match = HistogramMatching.Matching2dHistogram(hist2d, 5);
