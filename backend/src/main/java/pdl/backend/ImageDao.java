@@ -92,12 +92,9 @@ public class ImageDao implements Dao<Image> {
 
   @Override
   public void create(final Image img) {
-    System.out.print("IL SE PASSE DES CHOSES\n");
     try {
       if (img.getName().endsWith(".png") || img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg")){
-        System.out.print("PITIE l'extension est bon là!!! \n");
         if (isTestMode) {
-          System.out.print("JE RENTRE dans la phase tests normalement \n");
           // Sauvegarde l'image dans un dossier de test au lieu de la BDD
           File testDir = new File(TEST_FOLDER);
           if (!testDir.exists()) {

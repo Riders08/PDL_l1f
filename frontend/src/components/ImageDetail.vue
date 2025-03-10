@@ -55,7 +55,9 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
       <h3>Images Similaires</h3>
       <label>Descriptor:
         <select v-model="selectedDescriptor" >
-          <option value="default">Default</option>
+          <option value="default">None</option>
+          <option value="default">2D</option>
+          <option value="default">3D</option>
         </select>
       </label>
 
