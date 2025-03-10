@@ -1,8 +1,11 @@
 package pdl.backend;
 
 import pdl.backend.*;
+import pdl.backend.controllers.ImageController;
+
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
@@ -27,12 +30,16 @@ public class ImageDaoTests {
 	private ImageDao imageDao;
 
 	private static final String TEST_IMG_PATH = "src/main/resources/test.jpg";
-/*
+	@Autowired
+	private ImageController imageController;
+
+
 	@BeforeEach
-    public void setup() {
-        imageDao.clearTable(); 
-    }
-*/
+	public void setUp() {
+		// Met le contrôleur en mode test avant chaque test
+		imageController.setTestMode(true);
+	}
+
 	@Test
 	@Order(1)
 	void RetrieveAllImages() {
@@ -87,7 +94,9 @@ public class ImageDaoTests {
 			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
 			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType);
+			System.out.print(fileslength.length);
 			imageDao.create(img);
+			System.out.print(fileslength.length);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount; 
 			if (filesAfter != null) {
@@ -117,7 +126,7 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(0, "test_to_create_bad.gif", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM);
+			Image tempImage = new Image(-1, "test_to_create_bad.gif", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
 			Image img = new Image(-1, "test_to_create_bad.gif", imageData, tempImage.getSize(), mediaType);
 			imageDao.create(img);
