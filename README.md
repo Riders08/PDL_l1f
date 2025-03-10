@@ -49,6 +49,10 @@ Si vous cherchez à créer un tunnel SSH classique nous vous recommandons très 
 ```bash
 sudo kill -9 $(sudo lsof -t -i:5432)
 ```
+ou si au cremi
+```bash
+kill -9 $(lsof -t -i:8181)
+```
 
 ⚠️ Le Serveur de notre projet se lance en port 8181, le fichier application.properties du dossier backend a été ajustée en conséquence.
 

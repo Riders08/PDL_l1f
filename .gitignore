@@ -34,3 +34,8 @@ build/
 
 ### Code Workspace ###
 pdl.code-workspace
+
+### images ###
+*.png
+*.jpg
+*.jpeg
