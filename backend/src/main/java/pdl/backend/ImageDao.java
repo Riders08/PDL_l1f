@@ -45,12 +45,13 @@ public class ImageDao implements Dao<Image> {
     System.out.println(folder.getAbsolutePath());
     //clearTable();
     create_all(folder);
-    String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
+    //syncTable(folder);
+    /*String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
     int[][] hist2d = jdbcTemplate.queryForObject(sql, int[][].class, "projet.jpg");
     String[] best_match = HistogramMatching.Matching2dHistogram(hist2d, 5);
     for (String match : best_match) {
       System.out.println(match);
-    }
+    }*/
   }
 
   @Override
@@ -194,5 +195,19 @@ public void update(final Image img, final String[] params) {
     }
   }
 
-  
+  private void syncTable(File folder) {
+    try {
+      List<Image> images = retrieveAll();
+      for (Image img : images) {
+        File file = new File(folder, img.getName());
+        if (!file.exists()) {
+          Files.write(file.toPath(), img.getData());
+          System.out.println("Image synchronisée : " + file.getAbsolutePath());
+        }
+      }
+    } catch (Exception e) {
+      System.err.println("Failed to sync table: " + e.getMessage());
+    }
+  }
+
 }
