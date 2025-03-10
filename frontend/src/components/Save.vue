@@ -16,7 +16,6 @@ api.getImageList()
     console.error('Erreur lors de la récupération des images:', error);
   }); // Recuperation des images via GetImagesList
 
-
 function getImageToSave(id: number) {
   api.getImage(id)
     .then((blob) => {
@@ -50,7 +49,6 @@ function selectImage() {
 function give_more_details(){
   router.push(`image/${selectedImageId.value}`);
 }
-
 </script>
 
 <template>

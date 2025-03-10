@@ -74,7 +74,6 @@ function handleFileUpload(event: Event) {
     transition: background-color 0.3s;
   }
 
-
   button:hover {
     background-color: #224dda;
   }

@@ -31,8 +31,6 @@
 </template>
 
 <style>
-
-
 body, #app {
   margin-top: 200px;
   background-color: #474747;
@@ -48,8 +46,6 @@ h1 {
   text-align: center;
   margin-top: 0;
 }
-
-
 
 .Barre {
   list-style-type: none;
