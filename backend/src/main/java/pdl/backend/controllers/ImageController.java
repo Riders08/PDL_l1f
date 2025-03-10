@@ -148,8 +148,7 @@ public class ImageController {
   }
 
   @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
-  @ResponseBody
-  public ArrayNode getSimilarImage(@PathVariable("id") long id , @RequestParam("number")int N, @RequestParam("descriptor") String DESCR) {
+  public ResponseEntity<?> getSimilarImage(@PathVariable("id") long id , @RequestParam("number")int N, @RequestParam("descriptor") String DESCR) {
     List<Image> images = imageDao.retrieveAll();
     ArrayNode nodes = mapper.createArrayNode();
     String[] resultHisto =null;
@@ -161,28 +160,21 @@ public class ImageController {
       }
     }
     if (targetImage == null) {
-      throw new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+      return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
     }
-
     if (DESCR.equals("3D")){
-      String sql_count = "SELECT histogram_3d FROM " + TABLE_NAME + " WHERE id = ?";
-      int[][][] sql = jdbcTemplate.queryForObject(sql_count, (rs, rowNum) -> {
-          Array array = rs.getArray(1);
-          return (int[][][]) array.getArray();
-      }, targetImage.getId());
+      System.out.println("SLURP...");
+      int[][][] sql = imageDao.getHisto3D(targetImage.getId());
       resultHisto = HistogramMatching.Matching3dHistogram(sql,N);
       } else if (DESCR.equals("2D")){
-        String sql_count = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE id = ?";
-        int[][] sql = jdbcTemplate.queryForObject(sql_count,  (rs, rowNum) -> {
-          Array array = rs.getArray(1);
-          return (int[][]) array.getArray();
-        }, targetImage.getId());
+        int[][] sql = imageDao.getHisto2D(targetImage.getId());
         resultHisto = HistogramMatching.Matching2dHistogram(sql, N); 
       } else {
         return new ResponseEntity<>("Erreur descriptor, bad request", HttpStatus.BAD_REQUEST);
       }
-
       for(String name : resultHisto){
+        System.out.println("SLURP...");
+        System.out.println(name);
         for(Image img : images){
           if( img.getName().equals(name)){
             ObjectNode objectNode = mapper.createObjectNode();
@@ -198,6 +190,25 @@ public class ImageController {
           }
         }
       } 
+      return new ResponseEntity<>(nodes, HttpStatus.OK);
+    }
+
+    @RequestMapping(value = "/images/{id}/metadonnees", method = RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<?> getMetadonnees(@PathVariable("id") long id) {
+
+      ArrayNode nodes = mapper.createArrayNode();
+      Optional<Image> image = imageDao.retrieve(id);
+
+      ObjectNode objectNode = mapper.createObjectNode();
+      objectNode.put("id", image.get().getId());
+      objectNode.put("name", image.get().getName());
+      objectNode.put("type", image.get().getType().toString());
+      try {
+        objectNode.put("size", size_image(image.get()));
+      } catch (IOException e) {
+        objectNode.put("size", "Error recuperation size");
+      }
+      nodes.add(objectNode);
       return new ResponseEntity<>(nodes, HttpStatus.OK);
     }
 }

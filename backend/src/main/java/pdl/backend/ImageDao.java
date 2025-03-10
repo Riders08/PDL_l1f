@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import javax.imageio.ImageIO;
+import java.sql.Array;
 import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -45,12 +46,12 @@ public class ImageDao implements Dao<Image> {
     System.out.println(folder.getAbsolutePath());
     //clearTable();
     create_all(folder);
-    String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
+    /*String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
     int[][] hist2d = jdbcTemplate.queryForObject(sql, int[][].class, "projet.jpg");
     String[] best_match = HistogramMatching.Matching2dHistogram(hist2d, 5);
     for (String match : best_match) {
       System.out.println(match);
-    }
+    }*/
   }
 
   @Override
@@ -194,5 +195,22 @@ public void update(final Image img, final String[] params) {
     }
   }
 
+  public int[][][] getHisto3D(long id ){
+    String sql_count = "SELECT histogram_3d FROM " + TABLE_NAME + " WHERE id = ?";
+    int[][][] sql = jdbcTemplate.queryForObject(sql_count, (rs, rowNum) -> {
+      Array array = rs.getArray(1);
+      return (int[][][]) array.getArray();
+    }, id);
+    return sql;
+  }
   
+  public int[][] getHisto2D(long id) {
+    String sql_count = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE id = ?";
+    int[][] sql = jdbcTemplate.queryForObject(sql_count, (rs, rowNum) -> {
+      Array array = rs.getArray(1);
+      return (int[][]) array.getArray();
+    }, id);
+    return sql;
+  }
+   
 }

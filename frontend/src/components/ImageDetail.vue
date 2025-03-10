@@ -8,7 +8,7 @@ const imageId = ref<number>(Number(route.params.id)); // Recupere l'id de l'imag
 
 const imageSrc = ref<string | null>(null); // Recupere les data de l'image
 const metadata = ref<any>(null); // Metadonnées
-const similarImages = ref<{ id: number; similarity: number }[]>([]); // Liste des images similaires
+const similarImages = ref<{ id: number; similarity: number; descriptor: string}[]>([]); // Liste des images similaires
 const selectedDescriptor = ref<string>('default'); // description possible
 const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que l'on souhaite
 
@@ -22,19 +22,19 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
       };
     }).catch(e => console.log(e.message));
 
-
-  /*api.getImageMetadata(imageId.value) // fictif meme si on peux pas vraiment faire autrement
+  function showMetadonnees(){
+    api.getMetadonnees(imageId.value) 
     .then(data => {
       metadata.value = data;
     })
-    .catch(e => console.log(e.message));*/
+    .catch(e => console.log(e.message));
+  }
 
-
-  /*api.getSimilarImages(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value) // fictif a voir
+  api.getSimilarImage(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value) 
     .then(data => {
       similarImages.value = data;
     })
-    .catch(e => console.log(e.message));*/
+    .catch(e => console.log(e.message));
 
 </script>
 
@@ -46,18 +46,20 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
       <img :src="imageSrc" alt="Selected Image" />
     </div>
 
+    <button @click="showMetadonnees">Affichez</button>    
     <div v-if="metadata" class="metadata">
       <h3>Metadata</h3>
       <pre>{{ metadata }}</pre>
     </div>
+
 
     <div class="similar-images">
       <h3>Images Similaires</h3>
       <label>Descriptor:
         <select v-model="selectedDescriptor" >
           <option value="default">None</option>
-          <option value="default">2D</option>
-          <option value="default">3D</option>
+          <option value="2D">2D</option>
+          <option value="3D">3D</option>
         </select>
       </label>
 
@@ -87,6 +89,23 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
 	width: 400px;
 	height: auto;
 	border-radius: 8px;
+  }
+
+  button {
+    padding: 10px 20px;
+    background-color: #9499be;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s;
+  }
+
+  button:hover {
+    background-color: #224dda;
   }
 
   .metadata {

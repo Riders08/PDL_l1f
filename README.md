@@ -28,6 +28,7 @@ Puis vous pourrez retrouver notre table dans le schéma public
 Ce projet a été testé sur divers environnements dont :
 - Windows  >= 10
 - Debian (version du CREMI)
+- Ubuntu ≥ 20.04
 
 Ce projet n'a pas été testé sous macOS, nous ne confirmons donc pas que le projet se lance sur ce type d'environnement.
 
@@ -37,6 +38,7 @@ Ce projet a été testé sur plusieurs navigateurs WEB dont :
 - Google Chrome
 - Firefox
 - Microsoft Edge
+
 
 Ce projet n'a pas été testé sur le navigateur Safari, nous ne confirmons donc pas que le projet se lance sur ce navigateur.
 
@@ -84,3 +86,20 @@ Une fois le serveur lancé, il suffit de se rendre sur l'adresse suivante :
 
 ⚠️Attention, nous avons remarqué que de temps en temps lors de la compilation, le dossier statique situé dans le backend/src/main/ressources/public pouvait poser problème dans la compilation, pourtant il suffit tout simplement de relancer la compilation classique pour pouvoir avancer.
 A priori le problème est censé être réglé, mais nous préférons vous avertir dans tous les cas.
+
+## Ce que nous n'avons pas réussi à implémenter 
+
+### BESOIN 4
+
+De par le fait que le besoin 4 n'a pas été implémenté correctement, le besoin 9 et 11 en sont automatiquement impactés, mais une version du code est tout de même proposée en conséquence.
+
+### Besoin 15 
+
+L'intégration continue n'est pas entièrement implémentée 
+
+Il arrive à gérer :
+- le versionnage,
+- la gestion des tickets,
+- la compilation de l’application
+
+Mais ne parvient pas à générer les tests, le problème étant que nous n'arrivons pas à générer la clé SSH.
