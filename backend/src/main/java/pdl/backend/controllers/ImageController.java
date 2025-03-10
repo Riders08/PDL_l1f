@@ -2,6 +2,7 @@ package pdl.backend.controllers;
 
 import boofcv.struct.image.GrayU8;
 import boofcv.io.image.ConvertBufferedImage;
+import pdl.backend.imageprocessing.HistogramMatching;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
 import java.io.IOException;
@@ -145,5 +146,60 @@ public class ImageController {
       return "error recuperation size of this image => " + img.getName();
     }
   }
-   
+
+  @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
+  @ResponseBody
+  public ArrayNode getSimilarImage(@PathVariable("id") long id , @RequestParam("number")int N, @RequestParam("descriptor") String DESCR) {
+    List<Image> images = imageDao.retrieveAll();
+    ArrayNode nodes = mapper.createArrayNode();
+    String[] resultHisto =null;
+    Image targetImage = null;
+    for (Image image : images) {
+      if (image.getId() == id) {
+        targetImage = image;
+        break;
+      }
+    }
+    if (targetImage == null) {
+      throw new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+    }
+
+    if (DESCR.equals("3D")){
+      String sql_count = "SELECT histogram_3d FROM " + TABLE_NAME + " WHERE id = ?";
+      int[][][] sql = jdbcTemplate.queryForObject(sql_count, (rs, rowNum) -> {
+          Array array = rs.getArray(1);
+          return (int[][][]) array.getArray();
+      }, targetImage.getId());
+      resultHisto = HistogramMatching.Matching3dHistogram(sql,N);
+      } else if (DESCR.equals("2D")){
+        String sql_count = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE id = ?";
+        int[][] sql = jdbcTemplate.queryForObject(sql_count,  (rs, rowNum) -> {
+          Array array = rs.getArray(1);
+          return (int[][]) array.getArray();
+        }, targetImage.getId());
+        resultHisto = HistogramMatching.Matching2dHistogram(sql, N); 
+      } else {
+        return new ResponseEntity<>("Erreur descriptor, bad request", HttpStatus.BAD_REQUEST);
+      }
+
+      for(String name : resultHisto){
+        for(Image img : images){
+          if( img.getName().equals(name)){
+            ObjectNode objectNode = mapper.createObjectNode();
+            objectNode.put("id", img.getId());
+            objectNode.put("name", img.getName());
+            objectNode.put("type", img.getType().toString());
+            try {
+              objectNode.put("size", size_image(img));
+            } catch (IOException e) {
+              objectNode.put("size", "Error recuperation size");
+            }
+            nodes.add(objectNode);
+          }
+        }
+      } 
+      return new ResponseEntity<>(nodes, HttpStatus.OK);
+    }
 }
+   
+
