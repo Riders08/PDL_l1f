@@ -1,5 +1,8 @@
 package pdl.backend.imageprocessing;
 
+import java.util.List;
+import java.sql.Array;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public class HistogramMatching {
@@ -40,24 +43,30 @@ public class HistogramMatching {
     
     public static String[] Matching2dHistogram(int[][] hist, int range) {
 
-        String sql = "SELECT COUNT(*) FROM " + TABLE_NAME;
-        int num_images = jdbcTemplate.queryForObject(sql, Integer.class);
+        String sql = "SELECT id FROM " + TABLE_NAME;
+        List<Integer> imageIds = jdbcTemplate.queryForList(sql, Integer.class);
+        int num_images = imageIds.size();
 
         if (range > num_images) {
             range = num_images;
         }
         String[] best_match = new String[range];
         int[] best_match_score = new int[range];
-        Arrays.fill(best_match_score, Integer.MAX_VALUE);
+        for (int i = 0; i < range; i++) {
+            best_match_score[i] = Integer.MAX_VALUE;
+        }
 
         hist = hueHistogramThreshold(hist, 100);
 
-        for (int image_id = 0; image_id < num_images; image_id++) {
+        for (Integer image_id : imageIds) {
 
             int current_diff_score = 0;
 
             sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE id = ?";
-            int[][] compared_hist = jdbcTemplate.queryForObject(sql, int[][].class, image_id);
+            int[][] compared_hist = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
+                Array array = rs.getArray("histogram_2d");
+                return (int[][]) array.getArray();
+            }, image_id);
 
             compared_hist = hueHistogramThreshold(compared_hist, 100);
 
@@ -91,24 +100,30 @@ public class HistogramMatching {
 
     public static String[] Matching3dHistogram(int[][][] hist, int range) {
 
-        String sql = "SELECT COUNT(*) FROM " + TABLE_NAME;
-        int num_images = jdbcTemplate.queryForObject(sql, Integer.class);
+        String sql = "SELECT id FROM " + TABLE_NAME;
+        List<Integer> imageIds = jdbcTemplate.queryForList(sql, Integer.class);
+        int num_images = imageIds.size();
 
         if (range > num_images) {
             range = num_images;
         }
         String[] best_match = new String[range];
         int[] best_match_score = new int[range];
-        Arrays.fill(best_match_score, Integer.MAX_VALUE);
+        for (int i = 0; i < range; i++) {
+            best_match_score[i] = Integer.MAX_VALUE;
+        }
 
         hist = RGBHistogramThreshold(hist, 100);
 
-        for (int image_id = 0; image_id < num_images; image_id++) {
+        for (Integer image_id : imageIds) {
 
             int current_diff_score = 0;
 
             sql = "SELECT histogram_3d FROM " + TABLE_NAME + " WHERE id = ?";
-            int[][][] compared_hist = jdbcTemplate.queryForObject(sql, int[][][].class, image_id);
+            int[][][] compared_hist = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> {
+                Array array = rs.getArray("histogram_3d");
+                return (int[][][]) array.getArray();
+            }, image_id);
 
             compared_hist = RGBHistogramThreshold(compared_hist, 100);
 
@@ -138,6 +153,8 @@ public class HistogramMatching {
                 }
             }
         }
+
+        return best_match;
 
     }
 }

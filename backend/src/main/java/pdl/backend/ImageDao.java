@@ -15,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import jakarta.annotation.PostConstruct;
 import pdl.backend.imageprocessing.HistogramProcessing;
+import pdl.backend.imageprocessing.HistogramMatching;
 
 
 @Repository
@@ -44,6 +45,12 @@ public class ImageDao implements Dao<Image> {
     System.out.println(folder.getAbsolutePath());
     //clearTable();
     create_all(folder);
+    String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
+    int[][] hist2d = jdbcTemplate.queryForObject(sql, int[][].class, "projet.jpg");
+    String[] best_match = HistogramMatching.Matching2dHistogram(hist2d, 5);
+    for (String match : best_match) {
+      System.out.println(match);
+    }
   }
 
   @Override
