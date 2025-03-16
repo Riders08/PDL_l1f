@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 </script>
 
 <template id = "body">
@@ -23,14 +24,26 @@
       </ul>
     </nav>
 
-    <div>
+    <div class="main-content">
       <h1 class="title">PDL - l1f</h1>
       <router-view />
+    </div>
+    <div class="gallery">
+      <Carroussel_Dynamique/>
     </div>
   </div>
 </template>
 
 <style>
+.gallery {
+  bottom: 0;
+  width: 100%;
+  background-color: #333;
+  text-align: center;
+}
+.main-content {
+  flex-grow: 1;
+}
 body, #app {
   margin-top: 200px;
   background-color: #474747;
