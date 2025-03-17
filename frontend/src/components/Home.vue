@@ -38,8 +38,6 @@ function give_more_details(){
 }
 </script>
 
-
-
 <template>
   <div class="home">
     <h3>Choose an image</h3>
@@ -54,7 +52,6 @@ function give_more_details(){
     </div>
   </div>
 </template>
-
 
 <style scoped>
   .home {

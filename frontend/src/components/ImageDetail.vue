@@ -67,6 +67,7 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
         <input type="number" v-model="numberOfSimilarImages" min="1" max="100">
       </label>
 
+      
       <div class="similar-images-list">
         <div v-for="img in similarImages" :key="img.id" class="similar-image">
           <router-link :to="`/image/${img.id}`">
