@@ -73,7 +73,7 @@ mvn clean compile
 Si vous voulez exécuter essentiellement les tests dans ce cas :
 
 ```bash
-mvn clean test
+mvn clean test 
 ```
 
 Et pour nettoyer, on peut bien sûr : 
@@ -107,3 +107,26 @@ Il arrive à gérer :
 - la compilation de l’application
 
 Mais ne parvient pas à générer les tests, le problème étant que nous n'arrivons pas à générer la clé SSH.
+
+
+## Objectif Extension
+
+### Générale
+
+- Mise en place Utilisateur/Administrateur
+
+### Backend
+
+- Finalisation de l'histogramme et de la similarité 
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Griser de cette image
+- Ajout d'une méthode qui permet de modifier la luminosité de l'image(modification selectionable à l'utilisateur, concretement un bouton l'utilisateur selectionne lui-même la valeur de modification) 
+
+### Frontend
+
+- Reconstruction de la charte graphique
+- Mise en place fonte graphique pour tous type d'ajout de la partie extension
+
+### Autres
+
+- Création d'une connexion locale 
+- Ajout like dislike(a voir vu a changement), commentaire 
