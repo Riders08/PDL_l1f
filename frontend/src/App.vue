@@ -36,9 +36,7 @@ import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 
 <style>
 .gallery {
-  bottom: 0;
   width: 100%;
-  background-color: #333;
   text-align: center;
 }
 .main-content {
@@ -52,6 +50,7 @@ body, #app {
   height: 100vh;
   color: #fff;
   justify-content: center;
+  min-height: 100vh;
 }
 
 h1 {

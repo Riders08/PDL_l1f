@@ -28,7 +28,7 @@ api.getImageList()
   });
 
   const translate = computed(() => ({
-  transform: `translateX(-${(selectedImage.value % imageList.value.length) * 90}px)`,
+  transform: `translateX(-${((selectedImage.value % imageList.value.length)) * 90}px)`,
   transition: 'transform 0.5s ease-in-out',
 }));
 
@@ -45,11 +45,11 @@ api.getImageList()
           :class="{ 'selected-image': index === selectedImage}"/>
       </div>
     </div>
-    <div class="nav">
+  </div>
+    <div class="carroussel-button">
       <button class="naviguation_left" @click="prevImage" :disabled="selectedImage === 0">⬅</button>
       <button class="naviguation_right" @click="nextImage" :disabled="selectedImage === imageList.length -1 ">⮕</button>
     </div>
-  </div>
 </template>
 
 <style scoped>
@@ -57,10 +57,8 @@ api.getImageList()
   .gallery-container {
     display: flex;
     flex-wrap: wrap;
-    width: 98%;
+    width: auto;
     gap: 16px;
-    align-items: center;
-    justify-content: center;
     background-color: rgb(123, 135, 145);
     border: 5px solid rgb(79, 91, 92);
     padding: 10px;
@@ -69,7 +67,6 @@ api.getImageList()
 
   .list_img {
     display: flex;
-    gap: 10px;
     transition: transform 0.5s ease-in-out;
     will-change: transform;
   }
@@ -93,10 +90,14 @@ api.getImageList()
     border: 2px dashed #000000;
   }
 
-  .nav {
-    text-align: center;
-    justify-content: center;
-    align-items: center;
+  .carroussel-button {
+    align-self: center;
+    border-radius: 25px;
+    margin: auto;
+    width: max-content;
+    
+    padding: 0px;
+    background: rgb(59, 59, 59);
   }
 
   .naviguation_left, .naviguation_right {
@@ -111,10 +112,10 @@ api.getImageList()
     cursor: pointer;
     padding: 8px 12px;
     font-size: 24px;
-    transition: background 0.3s ease;
+    transition:0.3s ease;
     border: none;
     outline: none;
-    margin: 5px;
+    margin: 10px;
   }
 
   .naviguation_left:disabled, .naviguation_right:disabled {
