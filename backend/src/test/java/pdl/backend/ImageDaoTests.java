@@ -126,9 +126,9 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(-1, "test_to_create_bad.gif", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM);
+			Image tempImage = new Image(-1, "test_to_create_bad.txt", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
-			Image img = new Image(-1, "test_to_create_bad.gif", imageData, tempImage.getSize(), mediaType);
+			Image img = new Image(-1, "test_to_create_bad.txt", imageData, tempImage.getSize(), mediaType);
 			imageDao.create(img);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount;
@@ -186,7 +186,7 @@ public class ImageDaoTests {
 		int expectedImageCount = 0;
 		System.out.println(images.size());
 		for (Image img : images) {
-			if (img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg") || img.getName().endsWith(".png")) {
+			if (img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg")|| img.getName().endsWith(".gif") || img.getName().endsWith(".png")) {
 				expectedImageCount++;
 			} else {
 				fail("Il y a une image avec une mauvaise extension dans la base de données");
