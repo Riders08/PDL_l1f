@@ -7,8 +7,13 @@ export default defineConfig({
   server: {
     proxy: {
       '^/images': {
-        target: 'http://localhost:8080' // Spring boot backend address
+        target: 'http://localhost:8181',
+        changeOrigin: true,
+        secure: false,
       }
+    },
+    watch: {
+      usePolling: true
     }
   },
   build: {
