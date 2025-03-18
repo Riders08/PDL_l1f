@@ -44,7 +44,7 @@ public class ImageDao implements Dao<Image> {
     File folder = new File(root, "images");
     System.out.println(folder.getAbsolutePath());
     System.out.println(folder.getAbsolutePath());
-    //clearTable();
+    clearTable();
     create_all(folder);
     syncTable(folder);
     /*String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
@@ -95,7 +95,7 @@ public class ImageDao implements Dao<Image> {
   @Override
   public void create(final Image img) {
     try {
-      if (img.getName().endsWith(".png") || img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg")){
+      if (img.getName().endsWith(".png") || img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg") || img.getName().endsWith(".gif")){
         if (isTestMode) {
           // Sauvegarde l'image dans un dossier de test au lieu de la BDD
           File testDir = new File(TEST_FOLDER);
@@ -132,24 +132,23 @@ public class ImageDao implements Dao<Image> {
       for (File file : files) {
         //System.out.println(file.getAbsolutePath());
         String fileName = file.getName().toLowerCase();
-        if (fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg")){          
+        if (fileName.endsWith(".png") || fileName.endsWith(".jpg") || fileName.endsWith(".jpeg") || fileName.endsWith(".gif")){          
           byte[] fileContent;
           try {
           fileContent = Files.readAllBytes(file.toPath());
           BufferedImage bImage = ImageIO.read(file);
           String size = bImage.getWidth()+"*"+bImage.getHeight();
           // Image temporaire pour recuperer le type
-          Image tempImage = new Image(-1, file.getName(), fileContent, size, MediaType.APPLICATION_OCTET_STREAM);
+          Image tempImage = new Image(-1, file.getName(), fileContent, size, MediaType.IMAGE_JPEG);
           MediaType mediaType = tempImage.extractMediaType(file.getName());
+          System.out.println( tempImage.getName() +" = " + mediaType);
           Image img = new Image(-1, file.getName(), fileContent, size, mediaType);
           create(img);
-        } catch (final IOException e) {
-          System.err.println("image not found at " + file.getName());
+          } catch (final IOException e) {
+            System.err.println("image not found at " + file.getName());
+          }
         }
       }
-      }
-    } else {
-      System.err.println("---------------------\nERROR : files is null\n---------------------");
     }
   }
 

@@ -26,6 +26,8 @@ public class Image {
         return MediaType.IMAGE_JPEG;
       case "png":
         return MediaType.IMAGE_PNG;
+      case "gif":
+        return MediaType.IMAGE_GIF;
       default:
         return MediaType.APPLICATION_OCTET_STREAM;
     }

@@ -1,25 +1,52 @@
 <script setup lang="ts">
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
+
+document.addEventListener("mousedown", (e) => {
+  if (e.target){
+    const target = e.target as HTMLElement; 
+    if (target.classList.contains("fas")) {
+      target.style.color = "grey";
+    }
+  }
+})
+document.addEventListener("mouseup", (e) => {
+  if (e.target){
+    const target = e.target as HTMLElement; 
+    if (target.classList.contains("fas")) {
+      target.style.color = "white";
+    }
+  }
+})
 </script>
 
 <template id = "body">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <div id="app">
     <nav>
       <ul class = "Barre">
         <li>
-          <router-link to="/">Home</router-link>
+          <router-link to="/" class="fas fa-home"> Home</router-link>
         </li>
         <li>
-          <router-link to="/gallery">Gallery</router-link>
+          <router-link to="/gallery" class="fas fa-images"> Gallery</router-link>
         </li>
         <li>
-          <router-link to="/import">Import</router-link>
+          <router-link to="/import" class="fas fa-upload"> Import</router-link>
         </li>
         <li>
-          <router-link to="/save">Save</router-link>
+          <router-link to="/save" class="fas fa-download"> Save</router-link>
+        </li>
+        <li >
+          <router-link to="/delete" class="fas fa-trash" > Delete</router-link>
         </li>
         <li>
-          <router-link to="/delete">Delete</router-link>
+          <router-link to="/sign_in" class="fas fa-sign-in-alt"> Sign in</router-link>
+        </li>
+        <li>
+          <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
+        </li>
+        <li>
+          <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
         </li>
       </ul>
     </nav>
@@ -64,7 +91,7 @@ h1 {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #170169;
+  background-color: rgb(23, 1, 105);
 }
 li {
   float: left;

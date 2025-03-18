@@ -50,6 +50,8 @@ async function selectImage() {
 }
 // Selectionne l'image que l'on veut delete
 
+
+
 function give_more_details(){
   router.push(`image/${selectedImageId.value}`);
 }
@@ -98,9 +100,9 @@ function give_more_details(){
 	color: #fff;
     border: 2px solid #fff;
     width: 250px;
-	height: 20px;
+	  height: 20px;
     margin-top: 20px;
-    background-color: #170169;
+    background-color: #db179a;
     border-radius: 5px;
   }
 

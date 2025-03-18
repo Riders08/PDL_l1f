@@ -54,8 +54,10 @@ public class ImageController {
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
-    if (image.isPresent()) {
+    if (image.isPresent() && !image.get().getName().endsWith(".gif")) {
       return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
+    }else if (image.isPresent() && image.get().getName().endsWith(".gif")){
+      return ResponseEntity.ok().contentType(MediaType.IMAGE_GIF).body(image.get().getData());
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   } // curl -X GET "http://localhost:8181/images/1" --output image.jpg
@@ -92,8 +94,9 @@ public class ImageController {
     String contentType = file.getContentType();
     boolean isJpeg = contentType.equals(MediaType.IMAGE_JPEG.toString());
     boolean isPng = contentType.equals(MediaType.IMAGE_PNG.toString());
-    if (!isJpeg && !isPng){
-      return new ResponseEntity<>("Only JPEG and PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    boolean isGif = contentType.equals(MediaType.IMAGE_GIF_VALUE.toString());
+    if (!isJpeg && !isPng && !isGif){
+      return new ResponseEntity<>("Only JPEG, GIF and PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     try {
@@ -163,7 +166,6 @@ public class ImageController {
       return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
     }
     if (DESCR.equals("3D")){
-      System.out.println("SLURP...");
       int[][][] sql = imageDao.getHisto3D(targetImage.getId());
       resultHisto = HistogramMatching.Matching3dHistogram(sql,N);
       } else if (DESCR.equals("2D")){
@@ -173,8 +175,6 @@ public class ImageController {
         return new ResponseEntity<>("Erreur descriptor, bad request", HttpStatus.BAD_REQUEST);
       }
       for(String name : resultHisto){
-        System.out.println("SLURP...");
-        System.out.println(name);
         for(Image img : images){
           if( img.getName().equals(name)){
             ObjectNode objectNode = mapper.createObjectNode();

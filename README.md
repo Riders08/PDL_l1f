@@ -84,7 +84,45 @@ mvn clean
 
 Une fois le serveur lancé, il suffit de se rendre sur l'adresse suivante :
 
+#### Lancement du Frontend uniquement
+
+Si vous voulez juste voir la partie frontend vous pouvez:
+
+```bash
+cd frontend; npm run dev
+```
+
 ##  http://localhost:8181
+
+Mais attention en faisant de cette façon, vous n'aurez pas la base de données donc pas d'image. 
+
+De plus, il faudra se rendre à l'adresse suivante:
+
+##  http://localhost:5173
+
+### Lancement du serveur avec Maj automatique
+
+Si l'on souhaite travailler sur le projet, il peut être énervant de re-compiler le projet à chaque fois, "C'EST IMMENSEMENT CHIANT", selon les dires du leader Kyrian Balavoine.
+
+Donc, pour se faire on peut faire:
+
+```bash
+mvn clean compile
+```
+
+Suivi du lancement du projet classique :
+
+```bash
+mvn --projects backend spring-boot:run
+```
+
+Puis en utilisant un deuxieme terminal, lancer un :
+
+```bash
+cd frontend; npm run dev
+```
+
+Cette façon est très utile pour avoir un gain de temps de travail, en revanche ça peut-être un petit lourd si vous le faite à distance du Cremi, car pour cela il faudra donc trois terminal d'ouvert à la fois.
 
 ### Information Autres 
 
