@@ -1,8 +1,9 @@
 package pdl.backend.controllers;
 
 import boofcv.struct.image.GrayU8;
+import boofcv.struct.image.Planar;
 import boofcv.io.image.ConvertBufferedImage;
-import pdl.backend.imageprocessing.HistogramMatching;
+import pdl.backend.imageprocessing.*;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
 import java.io.IOException;
@@ -211,6 +212,44 @@ public class ImageController {
       nodes.add(objectNode);
       return new ResponseEntity<>(nodes, HttpStatus.OK);
     }
+
+    public static Planar<GrayU8> ChargerImage(Image image) {
+      ByteArrayInputStream input = new ByteArrayInputStream(image.getData()); 
+      try{
+        BufferedImage bufferedImage = ImageIO.read(input);
+        return ConvertBufferedImage.convertFromPlanar(bufferedImage, null, true, GrayU8.class);
+      }catch(IOException e){
+        System.err.println("Error loading image: " + image.getName() + " - " + e.getMessage());
+        throw new RuntimeException("Error charge to image: " + image.getName() + " => " + e.getMessage());
+      }
+    }
+
+    @RequestMapping(value = "/images/{id}/griser", method = RequestMethod.GET, produces = "image/jpeg")
+    public ResponseEntity<?> getGriserImage(@PathVariable("id") long id) {
+      Optional<Image> image = imageDao.retrieve(id);
+      if(image.isPresent()){
+        Planar<GrayU8> input_image = ChargerImage(image.get());
+        Planar<GrayU8> output_image =  new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+        Convolution.Griser(input_image, output_image);
+        byte[] data_img_griser = Conversion.convertPlanarEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_griser, HttpStatus.OK);
+      }
+    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+    }
+
+    @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = "image/jpeg")
+    public ResponseEntity<?> getMeanFilterImage(@PathVariable("id") long id,@RequestParam("number")int N) {
+      Optional<Image> image = imageDao.retrieve(id);
+      if(image.isPresent()){
+        Planar<GrayU8> input_image = ChargerImage(image.get());
+        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+        Convolution.meanFilterColor(input_image, output_image, N);
+        byte[] data_img_griser = Conversion.convertPlanarEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_griser, HttpStatus.OK);
+      }
+      return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+    }
+    // exemple d'appel = GET http://localhost:8181/images/{id}/filter?number=30
 }
-   
+
 
