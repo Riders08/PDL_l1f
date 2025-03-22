@@ -39,3 +39,10 @@ pdl.code-workspace
 *.png
 *.jpg
 *.jpeg
+
+### vite generated files ###
+**/dist/
+**/public/static/*.js
+**/public/static/*.css
+**/public/static/_*
+**/public/*.html
