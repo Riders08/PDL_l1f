@@ -1,11 +1,27 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';
 
 const imageList = ref<ImageType[]>([]);
 const selectedImage = ref<number>(0);
+const displayedImages = ref<ImageType[]>([]);
+
+let windowWidth = window.innerWidth;
+const imagesInPage = 20;
+const imageMovingSpeed = 1; // the time it takes for an image to move to the next one (in seconds)
+let imageSize = windowWidth / (imagesInPage + 1);
+const margin = imageSize/10;
+imageSize = imageSize - margin;
+console.log(imageSize);
+
+
+const carroussel = document.querySelector('.carroussel-container');
+carroussel?.addEventListener("click", (e) => {
+  console.log(e.target);
+})
+
 
 const prevImage = () => {
   if (selectedImage.value > 0) {
@@ -27,22 +43,34 @@ api.getImageList()
     console.log(e.message);
   });
 
-  const translate = computed(() => ({
-  transform: `translateX(-${((selectedImage.value % imageList.value.length)) * 90}px)`,
-  transition: 'transform 0.5s ease-in-out',
-}));
+setInterval(() => {
+  windowWidth = window.innerWidth;
+  if (selectedImage.value === imageList.value.length - 1) {
+    selectedImage.value = 0;
+  } else {
+    selectedImage.value++;
+  }
+  if (imageList.value[selectedImage.value]) {
+    const currentImage = imageList.value[selectedImage.value];
+    displayedImages.value.push(currentImage);
+    if (displayedImages.value.length > imagesInPage) {
+      displayedImages.value.shift();
+    }
+  }
+}, imageMovingSpeed * 1000);
 
 </script>
 
 <template>
-  <div class="gallery">
-    <div class="gallery-container">
-      <div class="list_img" :style="translate">
-        <Image v-for="(image, index) in imageList"
+  <div class="carroussel">
+    <div class="carroussel-container">
+      <div class="list_img">
+        <Image v-for="image in displayedImages"
           :key="image.id"
           :id="image.id"
-          class="galleryImage"
-          :class="{ 'selected-image': index === selectedImage}"/>
+          class="carrousselImage"
+          :style="{ height: `${imageSize}px`, width: `${imageSize}px` }"
+        />
       </div>
     </div>
   </div>
@@ -54,7 +82,7 @@ api.getImageList()
 
 <style scoped>
 
-  .gallery-container {
+  .carroussel-container {
     display: flex;
     flex-wrap: wrap;
     width: auto;
@@ -67,8 +95,6 @@ api.getImageList()
 
   .list_img {
     display: flex;
-    transition: transform 0.5s ease-in-out;
-    will-change: transform;
   }
 
   .selected-image {
@@ -77,15 +103,12 @@ api.getImageList()
     border: 2px dashed #dc0000;
   }
 
-  .galleryImage {
+  .carrousselImage {
     margin: 5px;
-    height: 80px;
-    width: 80px;
-    margin-top: 20px;
     border: 2px solid rgb(59, 59, 59);
   }
 
-  .galleryImage:hover {
+  .carrousselImage:hover {
     transform: scale(1.2);
     border: 2px dashed #000000;
   }
