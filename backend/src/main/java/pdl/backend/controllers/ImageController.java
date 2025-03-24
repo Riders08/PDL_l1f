@@ -217,6 +217,7 @@ public class ImageController {
       ByteArrayInputStream input = new ByteArrayInputStream(image.getData()); 
       try{
         BufferedImage bufferedImage = ImageIO.read(input);
+        Planar<GrayU8> image = new Planar<>(null, 0, 0, 0);
         return ConvertBufferedImage.convertFromPlanar(bufferedImage, null, true, GrayU8.class);
       }catch(IOException e){
         System.err.println("Error loading image: " + image.getName() + " - " + e.getMessage());
