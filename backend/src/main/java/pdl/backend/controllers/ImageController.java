@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import boofcv.core.image.ConvertImage;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
 import java.awt.image.BufferedImage;
@@ -213,35 +214,46 @@ public class ImageController {
       return new ResponseEntity<>(nodes, HttpStatus.OK);
     }
 
-    public static Planar<GrayU8> ChargerImage(Image image) {
-      ByteArrayInputStream input = new ByteArrayInputStream(image.getData()); 
-      try{
-        BufferedImage bufferedImage = ImageIO.read(input);
-        return ConvertBufferedImage.convertFromPlanar(bufferedImage, null, true, GrayU8.class);
-      }catch(IOException e){
-        System.err.println("Error loading image: " + image.getName() + " - " + e.getMessage());
-        throw new RuntimeException("Error charge to image: " + image.getName() + " => " + e.getMessage());
+    public static Planar<GrayU8> ChargerImage(Image image,int num_band) {
+      byte[] data = image.getData();
+      Planar<GrayU8> planar = new Planar<>(GrayU8.class, image.getWidth(),image.getHeight(), num_band);
+      int index = 0;
+      for (int channel = 0; channel < 3; channel++) {
+        GrayU8 gray = planar.getBand(channel);
+        for (int i = 0; i < image.getWidth() * image.getHeight(); i++) {
+          gray.data[i] = data[index + num_band];
+        }
+        index = num_band +1;
       }
+      return planar;
     }
 
-    @RequestMapping(value = "/images/{id}/griser", method = RequestMethod.GET, produces = "image/jpeg")
+    @RequestMapping(value = "/images/{id}/griser", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
     public ResponseEntity<?> getGriserImage(@PathVariable("id") long id) {
       Optional<Image> image = imageDao.retrieve(id);
       if(image.isPresent()){
-        Planar<GrayU8> input_image = ChargerImage(image.get());
-        Planar<GrayU8> output_image =  new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
-        Convolution.Griser(input_image, output_image);
-        byte[] data_img_griser = Conversion.convertPlanarEnJPEG(output_image);
-        return new ResponseEntity<>(data_img_griser, HttpStatus.OK);
+        Planar<GrayU8> input_image = ChargerImage(image.get(),3);
+        System.out.println("EUH tu peux ARRETER STP");
+        byte[] data_img_griser = Conversion.convertPlanarEnJPEG(input_image);
+        System.out.println("EUH tu peux ARRETER STP");
+        System.out.println("image ID = " + image.get().getId());
+        System.out.println("image NAME = " + image.get().getName());
+        System.out.println("image DATA = " + image.get().getData());
+        System.out.println("image SIZE = " + image.get().getSize());
+        System.out.println("image TYPE = " + image.get().getType());
+        System.out.println("image grisé = " + data_img_griser);
+        Image img_griser = new Image(image.get().getId(), image.get().getName(), data_img_griser, image.get().getSize(), image.get().getType());
+        System.out.println("EUH tu peux ARRETER STP");
+        return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(img_griser.getData());
       }
-    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+      return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
     }
 
     @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = "image/jpeg")
     public ResponseEntity<?> getMeanFilterImage(@PathVariable("id") long id,@RequestParam("number")int N) {
       Optional<Image> image = imageDao.retrieve(id);
       if(image.isPresent()){
-        Planar<GrayU8> input_image = ChargerImage(image.get());
+        Planar<GrayU8> input_image = ChargerImage(image.get(),3);
         Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
         Convolution.meanFilterColor(input_image, output_image, N);
         byte[] data_img_griser = Conversion.convertPlanarEnJPEG(output_image);

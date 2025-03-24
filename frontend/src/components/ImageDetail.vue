@@ -30,12 +30,43 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
     .catch(e => console.log(e.message));
   }
 
+  function showGriser(){
+    api.getGriserImage(imageId.value)
+    .then((data: Blob) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(data);
+      reader.onload = () => {
+        imageSrc.value = reader.result as string;
+      };
+    }).catch(e => console.log(e.message));
+  }
+
   api.getSimilarImage(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value) 
     .then(data => {
       similarImages.value = data;
     })
     .catch(e => console.log(e.message));
 
+  /*let button_metadata = document.querySelector(".button-meta");
+  let metadata_container = document.querySelector(".metadata");
+  console.log(metadata_container);
+  
+  let meta_visibility = false;
+
+  button_metadata?.addEventListener("mousedown",()=> {
+    if (button_metadata == null || metadata_container == null) {
+      metadata_container = document.querySelector(".metadata");
+      button_metadata = document.querySelector(".button-meta");
+    }
+    if (meta_visibility = true){
+      meta_visibility = false ;
+      metadata_container.style.visibility = "hidden";
+    }
+    else {
+      meta_visibility = true;
+      metadata_container.style.visibility = "visible";
+    }
+  })*/
 </script>
 
 <template>
@@ -46,7 +77,10 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
       <img :src="imageSrc" alt="Selected Image" />
     </div>
 
-    <button @click="showMetadonnees">Affichez</button>    
+    <button @click="showGriser">BLACK&WHITE</button>
+
+    <button @click="showMetadonnees" class="button-meta">Affichez</button>    
+
     <div v-if="metadata" class="metadata">
       <h3>Metadata</h3>
       <pre>{{ metadata }}</pre>
@@ -76,6 +110,8 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
           </router-link>
         </div>
       </div>
+
+      
     </div>
   </div>
 </template>
@@ -110,11 +146,12 @@ const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que 
   }
 
   .metadata {
-	background-color: #222;
-	padding: 10px;
-	border-radius: 8px;
-	margin-top: 20px;
-	color: #fff;
+    background-color: #222;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 20px;
+    color: #fff;
+    /*visibility: hidden;*/
   }
 
   .similar-images {
