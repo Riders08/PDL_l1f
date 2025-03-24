@@ -9,31 +9,25 @@ const selectedImage = ref<number>(0);
 const displayedImages = ref<ImageType[]>([]);
 
 let windowWidth = window.innerWidth;
-const imagesInPage = 20;
-const imageMovingSpeed = 1; // the time it takes for an image to move to the next one (in seconds)
-let imageSize = windowWidth / (imagesInPage + 1);
-const margin = imageSize/10;
-imageSize = imageSize - margin;
+const imagesInPage = 15;
+const imageMovingSpeed = 0.8; // the time it takes for an image to move to the next one (in seconds)
+let imageDynamicMovingSpeed = imageMovingSpeed;
+let imageSize = Math.floor((windowWidth - 30) / (imagesInPage)) - 4;
+const margin = Math.floor(imageSize/20);
+// const margin = 0;
 console.log(imageSize);
+imageSize = imageSize - margin * 2;
+
+console.log(windowWidth);
+console.log(imageSize);
+console.log(margin);
+
 
 
 const carroussel = document.querySelector('.carroussel-container');
 carroussel?.addEventListener("click", (e) => {
   console.log(e.target);
 })
-
-
-const prevImage = () => {
-  if (selectedImage.value > 0) {
-    selectedImage.value --;
-  }
-};
-
-const nextImage = () => {
-  if (selectedImage.value !== imageList.value.length - 1) {
-    selectedImage.value ++;
-  }
-};
 
 api.getImageList()
   .then((data) => {
@@ -44,20 +38,34 @@ api.getImageList()
   });
 
 setInterval(() => {
-  windowWidth = window.innerWidth;
-  if (selectedImage.value === imageList.value.length - 1) {
-    selectedImage.value = 0;
+  if (displayedImages.value.length < imagesInPage - 1) {
+    for (let i = 0; i < imagesInPage; i++) {
+      if (selectedImage.value === imageList.value.length - 1) {
+        selectedImage.value = 0;
+      } else {
+        selectedImage.value++;
+      }
+      if (imageList.value[selectedImage.value]) {
+        const currentImage = imageList.value[selectedImage.value];
+        displayedImages.value.push(currentImage);
+      }
+    }
   } else {
-    selectedImage.value++;
-  }
-  if (imageList.value[selectedImage.value]) {
-    const currentImage = imageList.value[selectedImage.value];
-    displayedImages.value.push(currentImage);
-    if (displayedImages.value.length > imagesInPage) {
-      displayedImages.value.shift();
+    windowWidth = window.innerWidth;
+    if (selectedImage.value === imageList.value.length - 1) {
+      selectedImage.value = 0;
+    } else {
+      selectedImage.value++;
+    }
+    if (imageList.value[selectedImage.value]) {
+      const currentImage = imageList.value[selectedImage.value];
+      displayedImages.value.push(currentImage);
+      if (displayedImages.value.length > imagesInPage) {
+        displayedImages.value.shift();
+      }
     }
   }
-}, imageMovingSpeed * 1000);
+}, imageDynamicMovingSpeed * 1000);
 
 </script>
 
@@ -69,18 +77,19 @@ setInterval(() => {
           :key="image.id"
           :id="image.id"
           class="carrousselImage"
-          :style="{ height: `${imageSize}px`, width: `${imageSize}px` }"
+          :style="{ height: `${imageSize}px`, width: `${imageSize}px`, margin: `${margin}px` }"
         />
       </div>
     </div>
   </div>
-    <div class="carroussel-button">
-      <button class="naviguation_left" @click="prevImage" :disabled="selectedImage === 0">⬅</button>
-      <button class="naviguation_right" @click="nextImage" :disabled="selectedImage === imageList.length -1 ">⮕</button>
-    </div>
 </template>
 
 <style scoped>
+
+  .carroussel {
+    position: fixed;
+    bottom: 30px;
+  }
 
   .carroussel-container {
     display: flex;
@@ -104,7 +113,6 @@ setInterval(() => {
   }
 
   .carrousselImage {
-    margin: 5px;
     border: 2px solid rgb(59, 59, 59);
   }
 
@@ -113,41 +121,5 @@ setInterval(() => {
     border: 2px dashed #000000;
   }
 
-  .carroussel-button {
-    align-self: center;
-    border-radius: 25px;
-    margin: auto;
-    width: max-content;
-    
-    padding: 0px;
-    background: rgb(59, 59, 59);
-  }
 
-  .naviguation_left, .naviguation_right {
-    height: 50px;
-    width: 50px;
-    text-align: center;
-    justify-content: center;
-    border-radius: 50%;
-    align-items: center;
-    background: #cccccc;
-    color: rgb(175, 173, 173);
-    cursor: pointer;
-    padding: 8px 12px;
-    font-size: 24px;
-    transition:0.3s ease;
-    border: none;
-    outline: none;
-    margin: 10px;
-  }
-
-  .naviguation_left:disabled, .naviguation_right:disabled {
-    background-color: #6a6a6a;
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .naviguation_left:hover, .naviguation_right:hover {
-    background-color: white;
-  }
 </style>
