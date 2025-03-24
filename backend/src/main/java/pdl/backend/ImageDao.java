@@ -44,7 +44,7 @@ public class ImageDao implements Dao<Image> {
     File folder = new File(root, "images");
     System.out.println(folder.getAbsolutePath());
     System.out.println(folder.getAbsolutePath());
-    clearTable();
+    //clearTable();
     create_all(folder);
     syncTable(folder);
     /*String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
