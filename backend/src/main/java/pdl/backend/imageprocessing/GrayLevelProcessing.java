@@ -80,29 +80,6 @@ public class GrayLevelProcessing {
 			}
 		}
 	}
-
-	public static void extension_image(GrayU8 image){
-		int min = image.get(0,0);
-		int max = image.get(0,0);
-		for (int i = 0; i < image.width; i++) {
-			for (int j = 0; j < image.height; j++) {
-					int pixel = image.get(i,j);
-					if(pixel < min){
-						min = image.get(i,j);
-					}
-					else if(pixel > max){
-						max = image.get(i,j);
-					}
-			}
-		}
-		for (int i = 0; i < image.width; i++) {
-			for (int j = 0; j < image.height; j++) {
-				int pixel = image.get(i,j);
-				int l_ = (255 * (pixel - min)) / (max - min);
-				image.set(i, j, l_);
-			}
-		}
-	}
 		
 	public static void extension_image_optimal(GrayU8 image){
 		int min = image.get(0, 0);

@@ -42,12 +42,14 @@ public class Convolution {
       for (int y =rayon; y < input.height - rayon; ++y) {
         for (int x = rayon; x < input.width - rayon; ++x) {
           int color = 0;
+          int count = 0;
           for (int j = y - rayon; j <= y +rayon ; j++) {
             for (int i = x - rayon; i <= x + rayon; i++) {
               color += input.getBand(band).get(i, j);
+              count++;
             }
           }
-          output.getBand(band).set(x, y, (color / (size * size)));
+          output.getBand(band).set(x, y, (color / count));
         }
       }
     }
