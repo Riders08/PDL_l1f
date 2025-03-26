@@ -137,11 +137,10 @@ public class ImageDao implements Dao<Image> {
           try {
           fileContent = Files.readAllBytes(file.toPath());
           BufferedImage bImage = ImageIO.read(file);
-          String size = bImage.getWidth()+"*"+bImage.getHeight();
+          String size = bImage.getWidth()+"x"+bImage.getHeight();
           // Image temporaire pour recuperer le type
           Image tempImage = new Image(-1, file.getName(), fileContent, size, MediaType.IMAGE_JPEG);
           MediaType mediaType = tempImage.extractMediaType(file.getName());
-          System.out.println( tempImage.getName() +" = " + mediaType);
           Image img = new Image(-1, file.getName(), fileContent, size, mediaType);
           create(img);
           } catch (final IOException e) {

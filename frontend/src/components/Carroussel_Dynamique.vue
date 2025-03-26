@@ -1,23 +1,33 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';
 
 const imageList = ref<ImageType[]>([]);
 const selectedImage = ref<number>(0);
+const displayedImages = ref<ImageType[]>([]);
 
-const prevImage = () => {
-  if (selectedImage.value > 0) {
-    selectedImage.value --;
-  }
-};
+let windowWidth = window.innerWidth;
+const imagesInPage = 15;
+const imageMovingSpeed = 0.8; // the time it takes for an image to move to the next one (in seconds)
+let imageDynamicMovingSpeed = imageMovingSpeed;
+let imageSize = Math.floor((windowWidth - 30) / (imagesInPage)) - 4;
+const margin = Math.floor(imageSize/20);
+// const margin = 0;
+console.log(imageSize);
+imageSize = imageSize - margin * 2;
 
-const nextImage = () => {
-  if (selectedImage.value !== imageList.value.length - 1) {
-    selectedImage.value ++;
-  }
-};
+console.log(windowWidth);
+console.log(imageSize);
+console.log(margin);
+
+
+
+const carroussel = document.querySelector('.carroussel-container');
+carroussel?.addEventListener("click", (e) => {
+  console.log(e.target);
+})
 
 api.getImageList()
   .then((data) => {
@@ -27,34 +37,61 @@ api.getImageList()
     console.log(e.message);
   });
 
-  const translate = computed(() => ({
-  transform: `translateX(-${((selectedImage.value % imageList.value.length)) * 90}px)`,
-  transition: 'transform 0.5s ease-in-out',
-}));
+setInterval(() => {
+  if (displayedImages.value.length < imagesInPage - 1) {
+    for (let i = 0; i < imagesInPage; i++) {
+      if (selectedImage.value === imageList.value.length - 1) {
+        selectedImage.value = 0;
+      } else {
+        selectedImage.value++;
+      }
+      if (imageList.value[selectedImage.value]) {
+        const currentImage = imageList.value[selectedImage.value];
+        displayedImages.value.push(currentImage);
+      }
+    }
+  } else {
+    windowWidth = window.innerWidth;
+    if (selectedImage.value === imageList.value.length - 1) {
+      selectedImage.value = 0;
+    } else {
+      selectedImage.value++;
+    }
+    if (imageList.value[selectedImage.value]) {
+      const currentImage = imageList.value[selectedImage.value];
+      displayedImages.value.push(currentImage);
+      if (displayedImages.value.length > imagesInPage) {
+        displayedImages.value.shift();
+      }
+    }
+  }
+}, imageDynamicMovingSpeed * 1000);
 
 </script>
 
 <template>
-  <div class="gallery">
-    <div class="gallery-container">
-      <div class="list_img" :style="translate">
-        <Image v-for="(image, index) in imageList"
+  <div class="carroussel">
+    <div class="carroussel-container">
+      <div class="list_img">
+        <Image v-for="image in displayedImages"
           :key="image.id"
           :id="image.id"
-          class="galleryImage"
-          :class="{ 'selected-image': index === selectedImage}"/>
+          class="carrousselImage"
+          :style="{ height: `${imageSize}px`, width: `${imageSize}px`, margin: `${margin}px` }"
+        />
       </div>
     </div>
   </div>
-    <div class="carroussel-button">
-      <button class="naviguation_left" @click="prevImage" :disabled="selectedImage === 0">⬅</button>
-      <button class="naviguation_right" @click="nextImage" :disabled="selectedImage === imageList.length -1 ">⮕</button>
-    </div>
 </template>
 
 <style scoped>
 
-  .gallery-container {
+  .carroussel {
+    position: fixed;
+    bottom: 30px;
+  }
+
+  .carroussel-container {
     display: flex;
     flex-wrap: wrap;
     width: auto;
@@ -67,8 +104,6 @@ api.getImageList()
 
   .list_img {
     display: flex;
-    transition: transform 0.5s ease-in-out;
-    will-change: transform;
   }
 
   .selected-image {
@@ -77,54 +112,14 @@ api.getImageList()
     border: 2px dashed #dc0000;
   }
 
-  .galleryImage {
-    margin: 5px;
-    height: 80px;
-    width: 80px;
-    margin-top: 20px;
+  .carrousselImage {
     border: 2px solid rgb(59, 59, 59);
   }
 
-  .galleryImage:hover {
+  .carrousselImage:hover {
     transform: scale(1.2);
     border: 2px dashed #000000;
   }
 
-  .carroussel-button {
-    align-self: center;
-    border-radius: 25px;
-    margin: auto;
-    width: max-content;
-    
-    padding: 0px;
-    background: rgb(59, 59, 59);
-  }
 
-  .naviguation_left, .naviguation_right {
-    height: 50px;
-    width: 50px;
-    text-align: center;
-    justify-content: center;
-    border-radius: 50%;
-    align-items: center;
-    background: #cccccc;
-    color: rgb(175, 173, 173);
-    cursor: pointer;
-    padding: 8px 12px;
-    font-size: 24px;
-    transition:0.3s ease;
-    border: none;
-    outline: none;
-    margin: 10px;
-  }
-
-  .naviguation_left:disabled, .naviguation_right:disabled {
-    background-color: #6a6a6a;
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .naviguation_left:hover, .naviguation_right:hover {
-    background-color: white;
-  }
 </style>
