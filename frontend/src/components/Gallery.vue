@@ -5,7 +5,6 @@ import type { ImageType } from '../image';
 import Image from './Image.vue';
 
 const imageList = ref<ImageType[]>([]);
-
 api.getImageList()
   .then((data) => {
     imageList.value = data;

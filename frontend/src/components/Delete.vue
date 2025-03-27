@@ -17,20 +17,25 @@ api.getImageList()
 
 
 function getImageToDelete(id: number) {
-  api.deleteImage(id)
-    .then(() => {
-      imagesList.value = imagesList.value.filter(image => id !== image.id) // Hors de la liste
-	  if (selectedImageId.value === id){ //check id & si correcte on free tous
-		if (imageUrl.value){
-			URL.revokeObjectURL(imageUrl.value);
-		}
-		imageUrl.value = null;
-		selectedImageId.value = null;
-	  }
-    })
-    .catch((error) => {
-      console.error('Erreur lors du téléchargement de l image:', error);
-    });
+  const ImageToDelete = imagesList.value.find(img => img.id === id);
+  if(ImageToDelete.name !== "404.jpg"){
+    api.deleteImage(id)
+      .then(() => {
+        imagesList.value = imagesList.value.filter(image => image.id !== id) // Hors de la liste
+      if (selectedImageId.value === id){ //check id & si correcte on free tous
+      if (imageUrl.value){
+        URL.revokeObjectURL(imageUrl.value);
+      }
+      imageUrl.value = null;
+      selectedImageId.value = null;
+      }
+      })
+      .catch((error) => {
+        console.error('Erreur lors du téléchargement de l image:', error);
+      });
+  }else {
+    console.log("Vous n'avez pas les droits pour supprimer cette image.");
+  }
 } // Recupere l'image exacte delete cette derniere
 
 

@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
+
+const route = useRoute();
+const isNotFound = route.name === '404';
 
 document.addEventListener("mousedown", (e) => {
   if (e.target){
@@ -21,43 +25,50 @@ document.addEventListener("mouseup", (e) => {
 
 <template id = "body">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  <div id="app">
-    <nav>
-      <ul class = "Barre">
-        <li>
-          <router-link to="/" class="fas fa-home"> Home</router-link>
-        </li>
-        <li>
-          <router-link to="/gallery" class="fas fa-images"> Gallery</router-link>
-        </li>
-        <li>
-          <router-link to="/import" class="fas fa-upload"> Import</router-link>
-        </li>
-        <li>
-          <router-link to="/save" class="fas fa-download"> Save</router-link>
-        </li>
-        <li >
-          <router-link to="/delete" class="fas fa-trash" > Delete</router-link>
-        </li>
-        <li>
-          <router-link to="/sign_in" class="fas fa-sign-in-alt"> Sign in</router-link>
-        </li>
-        <li>
-          <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
-        </li>
-        <li>
-          <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
-        </li>
-      </ul>
-    </nav>
-
-    <div class="main-content">
-      <h1 class="title">PDL - l1f</h1>
-      <router-view />
+  <div v-if="!isNotFound">
+    <div id="app">
+      <nav>
+        <ul class = "Barre">
+          <li>
+            <router-link to="/" class="fas fa-home"> Home</router-link>
+          </li>
+          <li>
+            <router-link to="/gallery" class="fas fa-images"> Gallery</router-link>
+          </li>
+          <li>
+            <router-link to="/import" class="fas fa-upload"> Import</router-link>
+          </li>
+          <li>
+            <router-link to="/save" class="fas fa-download"> Save</router-link>
+          </li>
+          <li >
+            <router-link to="/delete" class="fas fa-trash" > Delete</router-link>
+          </li>
+          <li>
+            <router-link to="/sign_in" class="fas fa-sign-in-alt"> Sign in</router-link>
+          </li>
+          <li>
+            <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
+          </li>
+          <li>
+            <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
+          </li>
+        </ul>
+      </nav>
+      
+      
+      <div class="main-content">
+        <h1 class="title">PDL - l1f</h1>
+        <router-view />
+      </div>
+      
+      <div class="gallery">
+        <Carroussel_Dynamique/>
+      </div>
     </div>
-    <div class="gallery">
-      <Carroussel_Dynamique/>
-    </div>
+  </div>
+  <div v-else>
+    <router-view />
   </div>
 </template>
 
