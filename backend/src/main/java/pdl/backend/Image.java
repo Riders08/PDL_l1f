@@ -57,4 +57,17 @@ public class Image {
   public MediaType getType(){
     return type;
   }
+
+  public int getWidth(){
+    String[] taille = this.size.split("x");
+    int width = Integer.parseInt(taille[0]);
+    return width;
+  }
+
+  public int getHeight(){
+    String[] taille = this.size.split("x");
+    int height = Integer.parseInt(taille[1]);
+    return height;
+  }
+
 }

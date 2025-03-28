@@ -1,5 +1,6 @@
 package pdl.backend.controllers;
 
+import boofcv.struct.image.GrayF32;
 import boofcv.struct.image.GrayU8;
 import boofcv.struct.image.Planar;
 import boofcv.io.image.ConvertBufferedImage;
@@ -7,15 +8,20 @@ import pdl.backend.imageprocessing.*;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
 import java.io.IOException;
+import java.lang.StackWalker.Option;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import boofcv.alg.color.ColorHsv;
+import boofcv.core.image.ConvertImage;
 import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -27,6 +33,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 
 @RestController
 public class ImageController {
@@ -212,45 +219,108 @@ public class ImageController {
       nodes.add(objectNode);
       return new ResponseEntity<>(nodes, HttpStatus.OK);
     }
+  
 
-    public static Planar<GrayU8> ChargerImage(Image image) {
-      ByteArrayInputStream input = new ByteArrayInputStream(image.getData()); 
-      try{
-        BufferedImage bufferedImage = ImageIO.read(input);
-        Planar<GrayU8> image = new Planar<>(null, 0, 0, 0);
-        return ConvertBufferedImage.convertFromPlanar(bufferedImage, null, true, GrayU8.class);
-      }catch(IOException e){
-        System.err.println("Error loading image: " + image.getName() + " - " + e.getMessage());
-        throw new RuntimeException("Error charge to image: " + image.getName() + " => " + e.getMessage());
-      }
+  @RequestMapping(value = "/images/{id}/griser", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getGriserImage(@PathVariable("id") long id) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if(image.isPresent()){
+      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
+      Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+      Convolution.Griser(input_image, output_image);
+
+      byte[] data_img_griser = Conversion.convertRGBEnJPEG(output_image);
+      return new ResponseEntity<>(data_img_griser,HttpStatus.OK);
     }
-
-    @RequestMapping(value = "/images/{id}/griser", method = RequestMethod.GET, produces = "image/jpeg")
-    public ResponseEntity<?> getGriserImage(@PathVariable("id") long id) {
-      Optional<Image> image = imageDao.retrieve(id);
-      if(image.isPresent()){
-        Planar<GrayU8> input_image = ChargerImage(image.get());
-        Planar<GrayU8> output_image =  new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
-        Convolution.Griser(input_image, output_image);
-        byte[] data_img_griser = Conversion.convertPlanarEnJPEG(output_image);
-        return new ResponseEntity<>(data_img_griser, HttpStatus.OK);
-      }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
-    }
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/griser
+  
 
-    @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = "image/jpeg")
-    public ResponseEntity<?> getMeanFilterImage(@PathVariable("id") long id,@RequestParam("number")int N) {
-      Optional<Image> image = imageDao.retrieve(id);
-      if(image.isPresent()){
-        Planar<GrayU8> input_image = ChargerImage(image.get());
-        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+  @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getMeanFilterImage(@PathVariable("id") long id, @RequestParam("number") int N) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()) {
+      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
+      int numBands = input_image.getNumBands();
+      Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, numBands);
+
+      if(numBands == 3){
         Convolution.meanFilterColor(input_image, output_image, N);
-        byte[] data_img_griser = Conversion.convertPlanarEnJPEG(output_image);
-        return new ResponseEntity<>(data_img_griser, HttpStatus.OK);
+      } else{
+        Convolution.meanFilter(input_image.getBand(0),output_image.getBand(0),N);
       }
-      return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+      
+      byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
+      return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
     }
-    // exemple d'appel = GET http://localhost:8181/images/{id}/filter?number=30
+    return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/filter?number=30
+
+  
+  @RequestMapping(value = "/images/{id}/ext", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getExtensionImage(@PathVariable("id") long id) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      if (input.getNumBands() == 3){
+        GrayLevelProcessing.extension_image_color(input);
+      }else{
+        GrayLevelProcessing.extension_image_optimal(input.getBand(0));
+      }
+      byte[] data_image_extension = Conversion.convertRGBEnJPEG(input);
+      return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
+    }
+    return new ResponseEntity<>("Image => " + image.get().getId() + " non trouvée", HttpStatus.NOT_FOUND);
+  }// exemple d'appel = GET http://localhost:8181/images/{id}/ext
+
+  @RequestMapping(value = "/images/{id}/modif_lum", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getModificationLuminosity(@PathVariable("id") long id, @RequestParam("number") int N) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      if(input.getNumBands() == 3){
+        GrayLevelProcessing.modification_luminosity_color(input, N);
+      }else{
+        GrayLevelProcessing.modification_luminosity(input.getBand(0), N);
+      }
+      byte[] img_modif_lum = Conversion.convertRGBEnJPEG(input);
+      return new ResponseEntity<>(img_modif_lum,HttpStatus.OK);
+    }
+    return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/modif_lum?number=30
+
+  @RequestMapping(value = "/images/{id}/hsv", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage_Teinte(@PathVariable("id") long id, @RequestParam("number") int number) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayF32> input = Conversion.convertHSV(image.get());
+      int numBands = input.getNumBands();
+      Planar<GrayF32> output = new Planar<>(GrayF32.class, input.width,input.height, numBands);
+      GrayLevelProcessing.filter_teinter(input, output, number);
+      ColorHsv.hsvToRgb(output,output);
+      byte[] img_HSV = Conversion.convertHSVEnJPEG(output);
+      return new ResponseEntity<>(img_HSV,HttpStatus.OK);
+    }
+    return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/hsv?number=200
+
+  @RequestMapping(value = "/images/{id}/threshold", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage_Threshold(@PathVariable("id")long id, @RequestParam("number") int t){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      int numBands = input.getNumBands();
+      if (numBands == 3){
+        GrayLevelProcessing.thresholdColorTest(input, t);
+      }
+      else{
+        GrayLevelProcessing.threshold(input.getBand(0), t);
+      }
+      byte[] data_threshold = Conversion.convertRGBEnJPEG(input);
+      return new ResponseEntity<>(data_threshold,HttpStatus.OK);
+    }
+    return new ResponseEntity<>("L'image " + image.get().getName() + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/threshold?number=127
 }
 
 
