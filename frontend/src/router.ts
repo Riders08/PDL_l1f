@@ -37,6 +37,30 @@ const routes: Array<RouteRecordRaw> = [
     name: "delete",
     component: () => import("./components/Delete.vue"),
     props: true
+  },
+  {
+    path: "/sign_in",
+    name: "sign_in",
+    component: () => import("./components/Sign_in.vue"),
+    props: true
+  },
+  {
+    path: "/sign_out",
+    name: "sign_out",
+    component: () => import("./components/Sign_out.vue"),
+    props: true
+  },
+  {
+    path: "/sign_up",
+    name: "sign_up",
+    component: () => import("./components/Sign_up.vue"),
+    props: true
+  },
+  {
+    path: "/:pathMatch(.*)*",
+    name: "404",
+    component: () => import("./components/Help.vue"),
+    props: true
   }
 ];
 

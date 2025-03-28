@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+
 @RestController
 public class ImageController {
 
@@ -232,7 +233,7 @@ public class ImageController {
       return new ResponseEntity<>(data_img_griser,HttpStatus.OK);
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
-  }
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/griser
   
 
   @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
@@ -270,7 +271,7 @@ public class ImageController {
       return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
     }
     return new ResponseEntity<>("Image => " + image.get().getId() + " non trouvée", HttpStatus.NOT_FOUND);
-  }
+  }// exemple d'appel = GET http://localhost:8181/images/{id}/ext
 
   @RequestMapping(value = "/images/{id}/modif_lum", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getModificationLuminosity(@PathVariable("id") long id, @RequestParam("number") int N) {
@@ -286,9 +287,9 @@ public class ImageController {
       return new ResponseEntity<>(img_modif_lum,HttpStatus.OK);
     }
     return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
-  }
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/modif_lum?number=30
 
-  @RequestMapping(value = "/images/{id}/teinte", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  @RequestMapping(value = "/images/{id}/hsv", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage_Teinte(@PathVariable("id") long id, @RequestParam("number") int number) {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
@@ -301,8 +302,25 @@ public class ImageController {
       return new ResponseEntity<>(img_HSV,HttpStatus.OK);
     }
     return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
-  }
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/hsv?number=200
 
+  @RequestMapping(value = "/images/{id}/threshold", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage_Threshold(@PathVariable("id")long id, @RequestParam("number") int t){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      int numBands = input.getNumBands();
+      if (numBands == 3){
+        GrayLevelProcessing.thresholdColorTest(input, t);
+      }
+      else{
+        GrayLevelProcessing.threshold(input.getBand(0), t);
+      }
+      byte[] data_threshold = Conversion.convertRGBEnJPEG(input);
+      return new ResponseEntity<>(data_threshold,HttpStatus.OK);
+    }
+    return new ResponseEntity<>("L'image " + image.get().getName() + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/threshold?number=127
 }
 
 

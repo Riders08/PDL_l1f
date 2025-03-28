@@ -99,7 +99,7 @@
 							<goal>run</goal>
 						</goals>
 						<configuration>
-                        	<overwrite>false</overwrite> <!-- Evite d'écraser les fichiers existants -->
+                        	<overwrite>true</overwrite> <!-- Evite les fichiers qui sont enormement enervant de temps en temps pour le lancement du serveur -->
 							<target>
 								<delete dir="src/main/resources/public/static" />
 							</target>
