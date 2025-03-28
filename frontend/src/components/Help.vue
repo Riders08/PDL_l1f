@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, resolveDirective } from 'vue';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 
@@ -22,39 +22,57 @@ async function showImage() {
     try {
       const imageBlob: Blob = await api.getImage(selectedId.value);
       const reader = new FileReader();
-      reader.onloadend = () => {
-        imageSrc.value = reader.result as string;
-      };
+      const readImage = new Promise<string>((resolve, reject) => {
+        reader.onloadend = () => {
+          resolve(reader.result as string);
+        };
+        reader.onerror = reject;
+      });
       reader.readAsDataURL(imageBlob);
+      imageSrc.value = await readImage;
+
     } catch (error) {
       console.error("Erreur lors de la récupération de l'image", error);
     }
   }
 }
 
-for(let i =0 ;i<imageList.value.length;i++){
-	if(imageList.value[i].name === "404.jpg"){
-		imageSelect.value = imageList.value[i];
-    selectedId.value = imageList.value[i].id;
-	}
-}
-console.log("slurp");
-console.log("Image sélectionnée:", selectedId.value);
-console.log("Image sélectionnée:", imageSelect.value);
-console.log("Source de l'image:", imageSrc.value);
 
-showImage();
+
+(async () => {
+  console.log("Bonjour");
+  const response = await api.getImageList(); 
+  console.log("Données de l'API récupérées:", response);
+  console.log(response.values.length);
+  for(let i =0 ;i<imageList.value.length;i++){
+  	if(imageList.value[i].name === "404.jpg"){
+  		imageSelect.value = imageList.value[i];
+      selectedId.value = imageList.value[i].id;
+      console.log("slurp");
+      console.log("Image sélectionnée:", selectedId.value);
+      console.log("Image sélectionnée:", imageSelect.value);
+      console.log("Source de l'image:", imageSrc.value);
+      await showImage();
+  	}
+    console.log("slurp");
+    console.log("Image sélectionnée:", selectedId.value);
+    console.log("Image sélectionnée:", imageSelect.value);
+    console.log("Source de l'image:", imageSrc.value);
+  }
+})();
+
+
+  
 </script>
 
 <template>
   <div class="404">
     <h1>Page not found</h1>
-    <p>The page you are looking for doesn't exist.</p>
+    <p class="message"> The page you are looking for doesn't exist.</p>
   </div>
     <div>
-      <button>404 erreur</button>
       <div v-if="imageSrc">
-        <img :src="imageSrc" alt="Image" />
+        <img :src="imageSrc" alt="Image" class="img404"/>
       </div>
     </div>
 </template>
@@ -86,21 +104,29 @@ showImage();
     background-color: #3144c1;
   }
 
-  .image-preview {
-    display: flex;
+  .img404{
+    text-align: center;
+    justify-items: center;
+    align-content: center;
     justify-content: center;
-    align-items: center;
-    margin-top: 20px;
-    max-width: 100%;
-    height: 300px;
-    overflow: hidden; 
+    width: 1000px;
+    height: 500px;
+    display: flex;
+    margin:auto;
   }
 
-
-  .image-preview img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 8px;
+  .message{
+    text-align: center;
   }
+
+  .message:hover{
+    color: #d40404;
+    font-size:larger;
+    font-size: 40px;
+    font-weight: bold;
+  }
+  
+
+
+
 </style>
