@@ -33,9 +33,6 @@ document.addEventListener("mouseup", (e) => {
             <router-link to="/" class="fas fa-home"> Home</router-link>
           </li>
           <li>
-            <router-link to="/gallery" class="fas fa-images"> Gallery</router-link>
-          </li>
-          <li>
             <router-link to="/import" class="fas fa-upload"> Import</router-link>
           </li>
           <li>

@@ -65,6 +65,16 @@ setInterval(() => {
       }
     }
   }
+  let car = document.querySelector(".carroussel");
+  if (car != null && car instanceof HTMLElement) {
+    if (document.location.pathname == "/") {
+      car.style.visibility = "hidden";
+    } else {
+      car.style.visibility = "visible";
+    }
+    
+    
+  }
 }, imageDynamicMovingSpeed * 1000);
 
 </script>

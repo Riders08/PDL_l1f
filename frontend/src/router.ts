@@ -9,12 +9,6 @@ const routes: Array<RouteRecordRaw> = [
     props: true
   },
   {
-    path: "/gallery",
-    name: "gallery",
-    component: () => import("./components/Gallery.vue"),
-    props: true
-  },
-  {
     path: "/image/:id",
     name: "imageDetail",
     component: () => import("./components/ImageDetail.vue"),
