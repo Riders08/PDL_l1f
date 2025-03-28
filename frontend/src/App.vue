@@ -3,7 +3,7 @@ import { useRoute } from 'vue-router';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 
 const route = useRoute();
-const isNotFound = route.name === '404';
+const isNotFound = route.fullPath === '404';
 
 document.addEventListener("mousedown", (e) => {
   if (e.target){
@@ -25,7 +25,6 @@ document.addEventListener("mouseup", (e) => {
 
 <template id = "body">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  <div v-if="!isNotFound">
     <div id="app">
       <nav>
         <ul class = "Barre">
@@ -59,17 +58,13 @@ document.addEventListener("mouseup", (e) => {
       
       <div class="main-content">
         <h1 class="title">PDL - l1f</h1>
-        <router-view />
+          <router-view />
+        </div>
       </div>
       
       <div class="gallery">
         <Carroussel_Dynamique/>
       </div>
-    </div>
-  </div>
-  <div v-else>
-    <router-view />
-  </div>
 </template>
 
 <style>
