@@ -3,7 +3,6 @@ import { useRoute } from 'vue-router';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 
 const route = useRoute();
-const isNotFound = route.fullPath === '404';
 
 document.addEventListener("mousedown", (e) => {
   if (e.target){
@@ -54,7 +53,7 @@ document.addEventListener("mouseup", (e) => {
       
       
       <div class="main-content">
-        <h1 class="title">PDL - l1f</h1>
+        <h1 v-if="route.name !== '404'" class="title">PDL - l1f</h1>
           <router-view />
         </div>
       </div>

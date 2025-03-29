@@ -2,9 +2,12 @@
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../http-api';
+import type { ImageType } from '../image';
 
 const route = useRoute();
+const imageList = ref<ImageType[]>([]); //Liste des images
 const imageId = ref<number>(Number(route.params.id)); // Recupere l'id de l'image en detail
+const imageName = ref<string | null>(null); // Stocke l'image
 
 const imageSrc = ref<string | null>(null); // Recupere les data de l'image
 const metadata = ref<any>(null); // Metadonnées
@@ -13,75 +16,107 @@ const selectedDescriptor = ref<string>('default'); // description possible
 const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que l'on souhaite
 
 
-  api.getImage(imageId.value)
-    .then((data: Blob) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(data);
-      reader.onload = () => {
-        imageSrc.value = reader.result as string;
-      };
-    }).catch(e => console.log(e.message));
+api.getImage(imageId.value)
+  .then((data: Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+  };
+}).catch(e => console.log(e.message));
+  
+api.getImageList()
+  .then((data) => {
+    imageList.value = data.sort((img1, img2) => img1.id - img2.id);
+  })
+  .catch((e) => {
+    console.log(e.message);
+  });
 
-  function showMetadonnees(){
+api.getSimilarImage(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value) 
+  .then(data => {
+    similarImages.value = data;
+  })
+  .catch(e => console.log(e.message));
+
+const isMetadata = ref<boolean>(false); // etat de l'affichage métada
+function showMetadonnees(){
+  if (isMetadata.value === false){
+    isMetadata.value = true;
     api.getMetadonnees(imageId.value) 
     .then(data => {
       metadata.value = data;
     })
     .catch(e => console.log(e.message));
+  } else {
+    isMetadata.value = !isMetadata.value;
   }
+}
 
-  function showGriser(){
-    api.getGriserImage(imageId.value)
-    .then((data: Blob) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(data);
-      reader.onload = () => {
-        imageSrc.value = reader.result as string;
-      };
-    }).catch(e => console.log(e.message));
+function showGriser(){
+  api.getGriserImage(imageId.value)
+  .then((data: Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    };
+  }).catch(e => console.log(e.message));
+}
+
+function showExtension(){
+  api.getExtensionImage(imageId.value)
+  .then((data: Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    };
+  }).catch(e => console.log(e.message));
+}
+
+(async () => {
+  console.log(imageId.value);
+  await api.getImageList();
+  console.log(imageList.value.length);
+  for(let i = 0 ;i < imageList.value.length;i++){
+    if(imageList.value[i].id === imageId.value){
+      imageName.value = imageList.value[i].name;
+    }
   }
-
-  api.getSimilarImage(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value) 
-    .then(data => {
-      similarImages.value = data;
-    })
-    .catch(e => console.log(e.message));
-
-  /*let button_metadata = document.querySelector(".button-meta");
-  let metadata_container = document.querySelector(".metadata");
-  console.log(metadata_container);
-  
-  let meta_visibility = false;
-
-  button_metadata?.addEventListener("mousedown",()=> {
-    if (button_metadata == null || metadata_container == null) {
-      metadata_container = document.querySelector(".metadata");
-      button_metadata = document.querySelector(".button-meta");
-    }
-    if (meta_visibility = true){
-      meta_visibility = false ;
-      metadata_container.style.visibility = "hidden";
-    }
-    else {
-      meta_visibility = true;
-      metadata_container.style.visibility = "visible";
-    }
-  })*/
+  const response = imageName.value;
+  const trueName = response?.split(".");
+  if(trueName){
+    imageName.value = trueName[0];
+  }
+})();
 </script>
 
 <template>
   <div class="image-detail">
-    <h2>Details de l'Image {{ imageId }}</h2>
+    <h2>Details de l'Image {{ imageName }}</h2>
     
     <div v-if="imageSrc" class="image-container">
       <img :src="imageSrc" alt="Selected Image" />
     </div>
 
+    <select class="option_img">
+      <option value="default">None</option>
+      <option value="griser">Griser</option>
+
+    </select>
+
+    
+
     <button @click="showGriser">BLACK&WHITE</button>
 
-    <button @click="showMetadonnees" class="button-meta">Affichez</button>    
+    <button @click="showExtension">Extension du territoire</button>
+    
+    <button @click="showMetadonnees" class="button-meta">
+      {{ isMetadata ? 'Masquer les Métadonnées' : 'Afficher les Métadonnées' }}
+    </button>
 
-    <div v-if="metadata" class="metadata">
+    <div v-if="isMetadata" class="metadata">
       <h3>Metadata</h3>
       <pre>{{ metadata }}</pre>
     </div>

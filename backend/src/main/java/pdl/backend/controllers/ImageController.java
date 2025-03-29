@@ -226,11 +226,27 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if(image.isPresent()){
       Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
-      Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
-      Convolution.Griser(input_image, output_image);
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
 
-      byte[] data_img_griser = Conversion.convertRGBEnJPEG(output_image);
-      return new ResponseEntity<>(data_img_griser,HttpStatus.OK);
+          Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
+          Convolution.Griser(input_image_png, output_image);
+          byte[] data_img_griser = Conversion.convertRGBEnJPEG(output_image);
+          return new ResponseEntity<>(data_img_griser,HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+        Convolution.Griser(input_image, output_image);
+        byte[] data_img_griser = Conversion.convertRGBEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_griser,HttpStatus.OK);
+      }
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/griser
@@ -241,17 +257,36 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()) {
       Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
-      int numBands = input_image.getNumBands();
-      Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, numBands);
-
-      if(numBands == 3){
-        Convolution.meanFilterColor(input_image, output_image, N);
-      } else{
-        Convolution.meanFilter(input_image.getBand(0),output_image.getBand(0),N);
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
+          int numBands = input_image_png.getNumBands();
+          if(numBands == 3){
+            Convolution.meanFilterColor(input_image_png, output_image, N);
+          } else{
+            Convolution.meanFilter(input_image_png.getBand(0),output_image.getBand(0),N);
+          }
+          byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
+          return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        int numBands = input_image.getNumBands();
+        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, numBands);
+        if(numBands == 3){
+          Convolution.meanFilterColor(input_image, output_image, N);
+        } else{
+          Convolution.meanFilter(input_image.getBand(0),output_image.getBand(0),N);
+        }
+        byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
       }
-      
-      byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
-      return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
     }
     return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/filter?number=30
@@ -262,13 +297,33 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
       Planar<GrayU8> input = Conversion.ChargerImage(image.get());
-      if (input.getNumBands() == 3){
-        GrayLevelProcessing.extension_image_color(input);
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          if (input_image_png.getNumBands() == 3){
+            GrayLevelProcessing.extension_image_color(input_image_png);
+          }else{
+            GrayLevelProcessing.extension_image_optimal(input_image_png.getBand(0));
+          }
+          byte[] data_image_extension = Conversion.convertRGBEnJPEG(input_image_png);
+          return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
       }else{
-        GrayLevelProcessing.extension_image_optimal(input.getBand(0));
+        if (input.getNumBands() == 3){
+          GrayLevelProcessing.extension_image_color(input);
+        }else{
+          GrayLevelProcessing.extension_image_optimal(input.getBand(0));
+        }
+
+        byte[] data_image_extension = Conversion.convertRGBEnJPEG(input);
+        return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
       }
-      byte[] data_image_extension = Conversion.convertRGBEnJPEG(input);
-      return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
     }
     return new ResponseEntity<>("Image => " + image.get().getId() + " non trouvée", HttpStatus.NOT_FOUND);
   }// exemple d'appel = GET http://localhost:8181/images/{id}/ext
@@ -278,13 +333,32 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
       Planar<GrayU8> input = Conversion.ChargerImage(image.get());
-      if(input.getNumBands() == 3){
-        GrayLevelProcessing.modification_luminosity_color(input, N);
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          if(input_image_png.getNumBands() == 3){
+            GrayLevelProcessing.modification_luminosity_color(input_image_png, N);
+          }else{
+            GrayLevelProcessing.modification_luminosity(input_image_png.getBand(0), N);
+          }
+          byte[] img_modif_lum = Conversion.convertRGBEnJPEG(input_image_png);
+          return new ResponseEntity<>(img_modif_lum,HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
       }else{
-        GrayLevelProcessing.modification_luminosity(input.getBand(0), N);
+        if(input.getNumBands() == 3){
+          GrayLevelProcessing.modification_luminosity_color(input, N);
+        }else{
+          GrayLevelProcessing.modification_luminosity(input.getBand(0), N);
+        }
+        byte[] img_modif_lum = Conversion.convertRGBEnJPEG(input);
+        return new ResponseEntity<>(img_modif_lum,HttpStatus.OK);
       }
-      byte[] img_modif_lum = Conversion.convertRGBEnJPEG(input);
-      return new ResponseEntity<>(img_modif_lum,HttpStatus.OK);
     }
     return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
   } // exemple d'appel = GET http://localhost:8181/images/{id}/modif_lum?number=30
@@ -294,12 +368,30 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
       Planar<GrayF32> input = Conversion.convertHSV(image.get());
-      int numBands = input.getNumBands();
-      Planar<GrayF32> output = new Planar<>(GrayF32.class, input.width,input.height, numBands);
-      GrayLevelProcessing.filter_teinter(input, output, number);
-      ColorHsv.hsvToRgb(output,output);
-      byte[] img_HSV = Conversion.convertHSVEnJPEG(output);
-      return new ResponseEntity<>(img_HSV,HttpStatus.OK);
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Planar<GrayF32> input_image_png = Conversion.convertHSV(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayF32> output = new Planar<>(GrayF32.class, input_image_png.width,input_image_png.height, numBands);
+          GrayLevelProcessing.filter_teinter(input_image_png, output, number);
+          ColorHsv.hsvToRgb(output,output);
+          byte[] img_HSV = Conversion.convertHSVEnJPEG(output,extension);
+          return new ResponseEntity<>(img_HSV,HttpStatus.OK);
+        } catch (IOException e) {
+          return new ResponseEntity<>(e, HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayF32> output = new Planar<>(GrayF32.class, input.width,input.height, numBands);
+        GrayLevelProcessing.filter_teinter(input, output, number);
+        ColorHsv.hsvToRgb(output,output);
+        byte[] img_HSV = Conversion.convertHSVEnJPEG(output,extension);
+        return new ResponseEntity<>(img_HSV,HttpStatus.OK);
+      }
     }
     return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
   } // exemple d'appel = GET http://localhost:8181/images/{id}/hsv?number=200
@@ -309,15 +401,36 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
       Planar<GrayU8> input = Conversion.ChargerImage(image.get());
-      int numBands = input.getNumBands();
-      if (numBands == 3){
-        GrayLevelProcessing.thresholdColorTest(input, t);
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          if (numBands == 3) {
+            GrayLevelProcessing.thresholdColorTest(input_image_png, t);
+          } else {
+            GrayLevelProcessing.threshold(input_image_png.getBand(0), t);
+          }
+          byte[] data_threshold = Conversion.convertRGBEnJPEG(input_image_png);
+          return new ResponseEntity<>(data_threshold, HttpStatus.OK);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e, HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        if (numBands == 3){
+          GrayLevelProcessing.thresholdColorTest(input, t);
+        }
+        else{
+          GrayLevelProcessing.threshold(input.getBand(0), t);
+        }
+
+        byte[] data_threshold = Conversion.convertRGBEnJPEG(input);
+        return new ResponseEntity<>(data_threshold,HttpStatus.OK);
       }
-      else{
-        GrayLevelProcessing.threshold(input.getBand(0), t);
-      }
-      byte[] data_threshold = Conversion.convertRGBEnJPEG(input);
-      return new ResponseEntity<>(data_threshold,HttpStatus.OK);
     }
     return new ResponseEntity<>("L'image " + image.get().getName() + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/threshold?number=127

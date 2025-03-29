@@ -15,13 +15,7 @@ let imageDynamicMovingSpeed = imageMovingSpeed;
 let imageSize = Math.floor((windowWidth - 30) / (imagesInPage)) - 4;
 const margin = Math.floor(imageSize/20);
 // const margin = 0;
-console.log(imageSize);
 imageSize = imageSize - margin * 2;
-
-console.log(windowWidth);
-console.log(imageSize);
-console.log(margin);
-
 
 
 const carroussel = document.querySelector('.carroussel-container');

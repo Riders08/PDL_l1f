@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, resolveDirective } from 'vue';
+import { ref } from 'vue';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 
@@ -8,12 +8,13 @@ const imageList = ref<ImageType[]>([]);
 const imageSrc = ref<string | null>(null);
 const imageSelect = ref<ImageType | null>(null);
 
+
 api.getImageList()
   .then((data) => {
     imageList.value = data;
   })
   .catch(e => {
-    console.log(e.message);
+    console.error("Erreur lors de la récupération des images :", e.message);
   });
 
 
@@ -37,14 +38,10 @@ async function showImage() {
   }
 }
 
-
-
 (async () => {
-  console.log("Bonjour");
-  const response = await api.getImageList(); 
-  console.log("Données de l'API récupérées:", response);
-  console.log(response.values.length);
+  console.log("Données de l'API récupérées : ", await api.getImageList());
   for(let i =0 ;i<imageList.value.length;i++){
+    console.log(imageList.value[i].name);
   	if(imageList.value[i].name === "404.jpg"){
   		imageSelect.value = imageList.value[i];
       selectedId.value = imageList.value[i].id;
@@ -54,15 +51,10 @@ async function showImage() {
       console.log("Source de l'image:", imageSrc.value);
       await showImage();
   	}
-    console.log("slurp");
-    console.log("Image sélectionnée:", selectedId.value);
-    console.log("Image sélectionnée:", imageSelect.value);
-    console.log("Source de l'image:", imageSrc.value);
   }
 })();
 
 
-  
 </script>
 
 <template>
