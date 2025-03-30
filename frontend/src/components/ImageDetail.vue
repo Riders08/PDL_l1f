@@ -7,14 +7,16 @@ import type { ImageType } from '../image';
 const route = useRoute();
 const imageList = ref<ImageType[]>([]); //Liste des images
 const imageId = ref<number>(Number(route.params.id)); // Recupere l'id de l'image en detail
-const imageName = ref<string | null>(null); // Stocke l'image
+const imageName = ref<string | null>(null); // Stocke le nom de l'image en detail
+const imageSrc = ref<string | null>(null); // Recupere les data de l'image en détail
 
-const imageSrc = ref<string | null>(null); // Recupere les data de l'image
 const metadata = ref<any>(null); // Metadonnées
-const similarImages = ref<{ id: number; similarity: number; descriptor: string}[]>([]); // Liste des images similaires
-const selectedDescriptor = ref<string>('default'); // description possible
-const numberOfSimilarImages = ref<number>(5); // nombre d'images similaires que l'on souhaite
 
+const similarImages = ref<{ id: number; similarity: number; descriptor: string}[]>([]); // Liste des images similaires
+const numberParams = ref<number>(0); // paramètres number que l'on souhaite
+const descriptorParams = ref<string>('default'); // params descriptor que l'on souhaite
+
+const selectedDescriptor = ref<string>('default'); // type d'images que l'on veut
 
 api.getImage(imageId.value)
   .then((data: Blob) => {
@@ -33,7 +35,7 @@ api.getImageList()
     console.log(e.message);
   });
 
-api.getSimilarImage(imageId.value, numberOfSimilarImages.value, selectedDescriptor.value) 
+api.getSimilarImage(imageId.value, numberParams.value, selectedDescriptor.value) 
   .then(data => {
     similarImages.value = data;
   })
@@ -51,6 +53,24 @@ function showMetadonnees(){
   } else {
     isMetadata.value = !isMetadata.value;
   }
+}
+function getButtonText_metadata() {
+  if (isMetadata.value) {
+    return "Masquer les Métadonnées";
+  } else {
+    return "Afficher les Métadonnées";
+  }
+}
+
+function showImageOrigin(){
+  api.getImage(imageId.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    };
+  }).catch(e => console.log(e.message));
 }
 
 function showGriser(){
@@ -73,6 +93,108 @@ function showExtension(){
       imageSrc.value = reader.result as string;
     };
   }).catch(e => console.log(e.message));
+}
+
+function showThreshold(){
+  api.getImage_Threshold(imageId.value,numberParams.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+function showHSV(){
+  api.getImage_Teinte(imageId.value,numberParams.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+function showModif_Lum(){
+  api.getModificationLuminosity(imageId.value,numberParams.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+function showFilter(){
+  api.getMeanFilterImage(imageId.value,numberParams.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+
+function applyDescriptor(){
+  switch(selectedDescriptor.value){
+    case "default":
+      showImageOrigin();
+      break;
+    case "griser":
+      showGriser();
+      break;
+    case "extension":
+      showExtension();
+      break;
+    case "threshold":
+      showThreshold();
+      break;
+    case "hsv":
+      showHSV();
+      break;
+    case "filter":
+      showFilter();
+      break;
+    case "modif_lum":
+      showModif_Lum();
+      break;
+    default:
+      console.log("Effet non implémentée...");
+  }
+}
+
+function ApplicationWithNumber(params :string){
+  switch (params){
+    case "modif_lum":
+      return true;
+    case "threshold":
+      return true;
+    case "hsv":
+      return true;
+    case "filter":
+      return true;
+    case "similar":
+      return true;
+    default:
+      return false;
+  }
+}
+
+function ApplicationWithDescriptor(params: string,descriptor :string){
+  if (ApplicationWithNumber(params) && params === "similar"){
+    switch (descriptor){
+      case "None":
+        console.log("Veuillez selectionner une description précise");
+        return true;
+      case "2D":
+        return true;
+      case "3D":
+        return true;
+      default:
+        return false;
+    }
+  }
 }
 
 (async () => {
@@ -100,53 +222,49 @@ function showExtension(){
       <img :src="imageSrc" alt="Selected Image" />
     </div>
 
-    <select class="option_img">
-      <option value="default">None</option>
+    <select class="option_img" v-model="selectedDescriptor">
+      <option value="default">Default</option>
       <option value="griser">Griser</option>
-
+      <option value="extension">Extension</option>
+      <option value="modif_lum">Modification luminosité</option>
+      <option value="hsv">HSV</option>
+      <option value="filter">Filtrage</option>
+      <option value="threshold">Threshold</option>
+      <option value="similar">Similary Image</option>
     </select>
 
-    
-
-    <button @click="showGriser">BLACK&WHITE</button>
-
-    <button @click="showExtension">Extension du territoire</button>
-    
-    <button @click="showMetadonnees" class="button-meta">
-      {{ isMetadata ? 'Masquer les Métadonnées' : 'Afficher les Métadonnées' }}
-    </button>
-
-    <div v-if="isMetadata" class="metadata">
-      <h3>Metadata</h3>
-      <pre>{{ metadata }}</pre>
+    <div v-if="ApplicationWithNumber(selectedDescriptor)">
+      <label>Number of similar images:
+        <input type="number" v-model="numberParams" min="-255" max="360">
+      </label>
     </div>
 
-
-    <div class="similar-images">
-      <h3>Images Similaires</h3>
+    <div class="similar-images" v-if="ApplicationWithDescriptor(selectedDescriptor,descriptorParams)">
       <label>Descriptor:
-        <select v-model="selectedDescriptor" >
+        <select v-model="descriptorParams" >
           <option value="default">None</option>
           <option value="2D">2D</option>
           <option value="3D">3D</option>
         </select>
       </label>
+    </div>
+    <button @click="applyDescriptor">Afficher</button>
 
-      <label>Number of similar images:
-        <input type="number" v-model="numberOfSimilarImages" min="1" max="100">
-      </label>
+    <button @click="showMetadonnees" class="button-meta">
+      {{ getButtonText_metadata() }}
+    </button>
+    <div v-if="isMetadata" class="metadata">
+      <h3>Metadata</h3>
+      <pre>{{ metadata }}</pre>
+    </div>
 
-      
-      <div class="similar-images-list">
-        <div v-for="img in similarImages" :key="img.id" class="similar-image">
-          <router-link :to="`/image/${img.id}`">
-            <p>Image ID: {{ img.id }}</p>
-            <p>Similarity Score: {{ img.similarity }}</p>
-          </router-link>
-        </div>
+    <div class="similar-images-list">
+      <div v-for="img in similarImages" :key="img.id" class="similar-image">
+        <router-link :to="`/image/${img.id}`">
+          <p>Image ID: {{ img.id }}</p>
+          <p>Similarity Score: {{ img.similarity }}</p>
+        </router-link>
       </div>
-
-      
     </div>
   </div>
 </template>

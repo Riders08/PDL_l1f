@@ -24,8 +24,8 @@ export const api = {
   getGriserImage: (id: number):Promise<Blob> => requests.get(`images/${id}/griser`, { responseType: "blob" }),
   getExtensionImage: (id: number): Promise<Blob> => requests.get(`images/${id}/ext`, { responseType: "blob" }),
   getMetadonnees: (id: number): Promise<ImageType[]> => requests.get(`/images/${id}/metadonnees`, {}),
-  getMeanFilterImage: (id: number, N: number): Promise<ImageType[]> => requests.get(`images/${id}/filter?number=${N}`, { responseType: "blob" }),
-  getModificationLuminosity: (id: number, N: number): Promise<ImageType[]> => requests.get(`images/${id}/modif_lum?number=${N}`, { responseType: "blob" }),
-  getImage_Threshold: (id: number, N: number): Promise<ImageType[]> => requests.get(`images/${id}/threshold?number=${N}`, { responseType: "blob" }),
-  getImage_Teinte: (id: number, N: number): Promise<ImageType[]> => requests.get(`images/${id}/hsv?number=${N}`, { responseType: "blob" }),
+  getMeanFilterImage: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/filter?number=${N}`, { responseType: "blob" }),
+  getModificationLuminosity: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/modif_lum?number=${N}`, { responseType: "blob" }),
+  getImage_Threshold: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/threshold?number=${N}`, { responseType: "blob" }),
+  getImage_Teinte: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/hsv?number=${N}`, { responseType: "blob" }),
 };
