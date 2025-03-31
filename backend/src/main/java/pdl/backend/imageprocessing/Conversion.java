@@ -8,29 +8,38 @@ import java.io.ByteArrayOutputStream;
 
 import boofcv.struct.image.GrayF32;
 import boofcv.struct.image.GrayU8;
+import java.awt.Graphics2D;
 import javax.imageio.ImageIO;
 import boofcv.io.image.ConvertBufferedImage;
 import boofcv.struct.image.Planar;
 
 import java.awt.image.BufferedImage;
-import java.io.IOException;
+import java.io.IOException; 
 
 
 
 public class Conversion {
-
-	public static Planar<GrayU8> ChargerImage(Image image) {
-		try{
-			BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(image.getData()));
+	  public static Planar<GrayU8> ChargerImage(Image image) {
+		try {
+			ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(image.getData());
+			BufferedImage bufferedImage = ImageIO.read(byteArrayInputStream);
+			if (bufferedImage.getColorModel().getNumComponents() == 1) {
+				BufferedImage rgbImage = new BufferedImage(bufferedImage.getWidth(), bufferedImage.getHeight(), BufferedImage.TYPE_INT_RGB);
+				Graphics2D g2d = rgbImage.createGraphics();
+				g2d.drawImage(bufferedImage, 0, 0, null);
+				g2d.dispose();
+				bufferedImage = rgbImage;
+			}
 			int numBands = bufferedImage.getColorModel().getNumComponents();
 			Planar<GrayU8> planar = new Planar<>(GrayU8.class, image.getWidth(), image.getHeight(), numBands);
 			ConvertBufferedImage.convertFrom(bufferedImage, planar, true);
 			return planar;
 		} catch (IOException e) {
 			e.printStackTrace();
+			System.out.println("Erreur lors de la conversion de l'image : " + e.getMessage());
 			return null;
-    	}
-  	}
+		}
+	}
 	public static byte[] convertRGBEnJPEG(Planar<GrayU8> img) {
 	  	BufferedImage bufferedImage = ConvertBufferedImage.convertTo_U8(img, null, true);
 		ByteArrayOutputStream input = new ByteArrayOutputStream();
@@ -38,11 +47,10 @@ public class Conversion {
 			ImageIO.write(bufferedImage, "jpeg", input);
 			return input.toByteArray();
 		} catch (IOException e) {
-			e.printStackTrace();
+			e.printStackTrace(); 
 			return null;
 		}
 	}
-
 	public static Planar<GrayF32> convertHSV(Image image) {
 		try{
 			BufferedImage input_color = ImageIO.read(new ByteArrayInputStream(image.getData()));
@@ -56,7 +64,7 @@ public class Conversion {
 			return null;
 		}
 	}
-	public static byte[] convertHSVEnJPEG(Planar<GrayF32> img) {
+	public static byte[] convertHSVEnJPEG(Planar<GrayF32> img, String extension) {
 		BufferedImage bufferedImage = ConvertBufferedImage.convertTo_F32(img,null,false);
 		ByteArrayOutputStream input = new ByteArrayOutputStream();
 		try {
@@ -67,5 +75,17 @@ public class Conversion {
 		  return null;
 		}
  	}
-
+	 public static byte[] convertPNGToJPEG(byte[] pngData) throws IOException {
+		BufferedImage pngImage = ImageIO.read(new ByteArrayInputStream(pngData));
+		if (pngImage.getColorModel().hasAlpha()) {
+			BufferedImage newImage = new BufferedImage(pngImage.getWidth(), pngImage.getHeight(), BufferedImage.TYPE_INT_RGB);
+			Graphics2D g2d = newImage.createGraphics();
+			g2d.drawImage(pngImage, 0, 0, null);
+			g2d.dispose();
+			pngImage = newImage;
+		}
+		ByteArrayOutputStream jpegOutputStream = new ByteArrayOutputStream();
+		ImageIO.write(pngImage, "jpeg", jpegOutputStream);
+		return jpegOutputStream.toByteArray();
+	}
 }

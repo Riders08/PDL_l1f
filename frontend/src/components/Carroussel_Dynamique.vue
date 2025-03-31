@@ -15,13 +15,7 @@ let imageDynamicMovingSpeed = imageMovingSpeed;
 let imageSize = Math.floor((windowWidth - 30) / (imagesInPage)) - 4;
 const margin = Math.floor(imageSize/20);
 // const margin = 0;
-console.log(imageSize);
 imageSize = imageSize - margin * 2;
-
-console.log(windowWidth);
-console.log(imageSize);
-console.log(margin);
-
 
 
 const carroussel = document.querySelector('.carroussel-container');
@@ -65,7 +59,17 @@ setInterval(() => {
       }
     }
   }
+  let car = document.querySelector(".carroussel");
+  if (car != null && car instanceof HTMLElement) {
+    if (document.location.pathname == "/") {
+      car.style.visibility = "hidden";
+    } else {
+      car.style.visibility = "visible";
+    }
+    
+  }
 }, imageDynamicMovingSpeed * 1000);
+
 
 </script>
 
@@ -73,12 +77,12 @@ setInterval(() => {
   <div class="carroussel">
     <div class="carroussel-container">
       <div class="list_img">
-        <Image v-for="image in displayedImages"
+        <Image v-for="image in displayedImages "
           :key="image.id"
           :id="image.id"
           class="carrousselImage"
           :style="{ height: `${imageSize}px`, width: `${imageSize}px`, margin: `${margin}px` }"
-        />
+          />
       </div>
     </div>
   </div>

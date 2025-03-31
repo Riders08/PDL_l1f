@@ -41,7 +41,4 @@ pdl.code-workspace
 
 ### vite generated files ###
 **/dist/
-**/public/static/*.js
-**/public/static/*.css
-**/public/static/_*
-**/public/*.html
+backend/src/main/resources/public/

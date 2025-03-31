@@ -20,7 +20,7 @@ public class GrayLevelProcessing {
 				int gl = input.get(x, y);
 				if (gl < t) {
 					gl = 0;
-				} else {
+				} else { 
 					gl = 255;
 				}
 				input.set(x, y, gl);
@@ -201,6 +201,39 @@ public class GrayLevelProcessing {
 			output.getBand(0).set(x,y,teinte);
 			output.getBand(1).set(x,y,s);
 			output.getBand(2).set(x,y,v);
+		  }
+		}
+	}
+
+	public static void filter_saturation(Planar<GrayF32> input, Planar<GrayF32> output, int saturation){
+		if (saturation < 0 || saturation > 360){
+		  System.err.println("error value saturation");
+		  return;
+		}
+		for(int x = 0;x<input.width;x++){
+		  for(int y = 0;y<input.height;y++){
+			float h = input.getBand(0).get(x,y) ;
+			float v = input.getBand(2).get(x,y) ;
+	
+			output.getBand(0).set(x,y,h);
+			output.getBand(1).set(x,y,saturation);
+			output.getBand(2).set(x,y,v);
+		  }
+		}
+	}
+
+	public static void filter_valuation(Planar<GrayF32> input, Planar<GrayF32> output, int valuation){
+		if (valuation < 0 || valuation > 360){
+		  System.err.println("error value valuation");
+		  return;
+		}
+		for(int x = 0;x<input.width;x++){
+		  for(int y = 0;y<input.height;y++){
+			float h = input.getBand(0).get(x,y) ;
+			float s = input.getBand(1).get(x,y) ;
+			output.getBand(0).set(x,y,h);
+			output.getBand(1).set(x,y,s);
+			output.getBand(2).set(x,y,valuation);
 		  }
 		}
 	}
