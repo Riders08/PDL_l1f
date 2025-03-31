@@ -5,49 +5,47 @@ import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';
 
-const selectedId = ref<number | null>(null);
 const imageList = ref<ImageType[]>([]);
-const imageSrc = ref<string | null>(null);
-api.getImageList()
+const searchQuery = ref('');
+
+function imageSearch(contains:string) {
+  console.log(contains);
+  api.getImageList()
   .then((data) => {
-    imageList.value = data;
+    if (contains==="") {
+      imageList.value = data;
+    }
+    else {
+      imageList.value = data.filter(image =>
+        image.name.toLowerCase().includes(contains.toLowerCase())
+      );
+    }
   })
   .catch(e => {
     console.log(e.message);
   });
-
-async function showImage() {
-  if (selectedId.value !== null) {
-    try {
-      const imageBlob: Blob = await api.getImage(selectedId.value);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        imageSrc.value = reader.result as string;
-      };
-      reader.readAsDataURL(imageBlob);
-    } catch (error) {
-      console.error("Erreur lors de la récupération de l'image", error);
-    }
-  }
 }
 
-function give_more_details(){
-  router.push(`image/${selectedId.value}`);
+imageSearch("");
+
+function give_more_details(id:number){
+  router.push(`image/${id}`);
 }
+
+
+
 </script>
 
 <template>
   <div class="home">
     <div class="list">
-      <h3>Choose an image</h3>
-      <div>
-        <select v-model="selectedId" @change="showImage">
-          <option value="" disabled selected>Choose an Image, if you didn't understand before</option>
-          <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
-        </select>
-      </div>
-      <div v-if="imageSrc" class="image-preview" @click="give_more_details">
-        <img :src="imageSrc" alt="Selected Image" />
+      <input 
+        type="text" 
+        class="input"
+        v-model="searchQuery"
+        @input="imageSearch(searchQuery)">
+      <div class="image-name" v-for="image in imageList" :name="image.name" :key="image.id" @click="give_more_details(image.id)">
+        {{ image.name.split(".")[0] }}
       </div>
     </div>
     <div class="gallery">
@@ -70,8 +68,27 @@ function give_more_details(){
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
     flex: 0 0 15%;
+    background-color: rgb(123, 135, 145);
+    border: rgb(79, 91, 92) 5px solid;
+  }
+
+  .input {
+    width: 90%;
+    margin: 5px;
+  }
+
+  .image-name {
+    padding: 5px;
+    min-width: 90%;
+    max-width: 90%;
+    background-color: rgb(123, 135, 145);
+    border: rgb(79, 91, 92) 2px solid;
+  }
+  
+  .image-name:hover {
+    color: rgb(79, 91, 92);
+    scale: 1.05;
   }
 
   h3 {

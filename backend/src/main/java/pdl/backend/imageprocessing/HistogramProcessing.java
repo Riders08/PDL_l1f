@@ -16,6 +16,7 @@ public class HistogramProcessing {
             System.err.println("Error reading image data: " + e);
             return null;
         }
+        final int REDUCTION_LEVEL;
         final int SATURATION_RANGE = 100;
         final int HUE_RANGE = 360;
 
@@ -64,14 +65,15 @@ public class HistogramProcessing {
             System.err.println("Error reading image data: " + e);
             return null;
         }
-        int[][][] smallhist = new int[32][32][32];
+        final int REDUCTION_LEVEL = 8;
+        int[][][] smallhist = new int[256/REDUCTION_LEVEL][256/REDUCTION_LEVEL][256/REDUCTION_LEVEL];
         int max_count = 0;
         for (int y = 0; y < input.getHeight(); ++y) {
             for (int x = 0; x < input.getWidth(); ++x) {
                 Color color = new Color(input.getRGB(x, y));
-                int r = color.getRed() / 8;
-                int g = color.getGreen() / 8;
-                int b = color.getBlue() / 8;
+                int r = color.getRed() / REDUCTION_LEVEL;
+                int g = color.getGreen() / REDUCTION_LEVEL;
+                int b = color.getBlue() / REDUCTION_LEVEL;
                 smallhist[r][g][b]++;
                 if (smallhist[r][g][b] > max_count) {
                     max_count = smallhist[r][g][b];
