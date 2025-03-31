@@ -182,10 +182,9 @@ function ApplicationWithNumber(params :string){
 }
 
 function ApplicationWithDescriptor(params: string,descriptor :string){
-  if (ApplicationWithNumber(params) && params === "similar"){
+  if (ApplicationWithNumber(params) && params == "similar"){
     switch (descriptor){
-      case "None":
-        console.log("Veuillez selectionner une description précise");
+      case "default":
         return true;
       case "2D":
         return true;
@@ -276,9 +275,9 @@ function ApplicationWithDescriptor(params: string,descriptor :string){
   }
 
   .image-container img {
-	width: 400px;
-	height: auto;
-	border-radius: 8px;
+    width: auto;
+    max-height: 500px;
+    border-radius: 8px;
   }
 
   button {

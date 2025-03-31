@@ -18,7 +18,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 
-
+ 
 public class Convolution {
 
   public static void meanFilter(GrayU8 input, GrayU8 output, int size) {

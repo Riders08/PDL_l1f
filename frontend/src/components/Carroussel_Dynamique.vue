@@ -67,9 +67,9 @@ setInterval(() => {
       car.style.visibility = "visible";
     }
     
-    
   }
 }, imageDynamicMovingSpeed * 1000);
+
 
 </script>
 
@@ -77,12 +77,12 @@ setInterval(() => {
   <div class="carroussel">
     <div class="carroussel-container">
       <div class="list_img">
-        <Image v-for="image in displayedImages"
+        <Image v-for="image in displayedImages "
           :key="image.id"
           :id="image.id"
           class="carrousselImage"
           :style="{ height: `${imageSize}px`, width: `${imageSize}px`, margin: `${margin}px` }"
-        />
+          />
       </div>
     </div>
   </div>

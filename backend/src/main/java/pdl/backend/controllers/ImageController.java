@@ -203,21 +203,22 @@ public class ImageController {
 
     @RequestMapping(value = "/images/{id}/metadonnees", method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<?> getMetadonnees(@PathVariable("id") long id) {
-
       ArrayNode nodes = mapper.createArrayNode();
       Optional<Image> image = imageDao.retrieve(id);
-
-      ObjectNode objectNode = mapper.createObjectNode();
-      objectNode.put("id", image.get().getId());
-      objectNode.put("name", image.get().getName());
-      objectNode.put("type", image.get().getType().toString());
-      try {
-        objectNode.put("size", size_image(image.get()));
-      } catch (IOException e) {
-        objectNode.put("size", "Error recuperation size");
+      if (image.isPresent()){
+        ObjectNode objectNode = mapper.createObjectNode();
+        objectNode.put("id", image.get().getId());
+        objectNode.put("name", image.get().getName());
+        objectNode.put("type", image.get().getType().toString());
+        try {
+          objectNode.put("size", size_image(image.get()));
+        } catch (IOException e) {
+          objectNode.put("size", "Error recuperation size");
+        }
+        nodes.add(objectNode);
+        return new ResponseEntity<>(nodes,HttpStatus.OK);
       }
-      nodes.add(objectNode);
-      return new ResponseEntity<>(nodes, HttpStatus.OK);
+      return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
     }
   
 
@@ -325,7 +326,7 @@ public class ImageController {
         return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
       }
     }
-    return new ResponseEntity<>("Image => " + image.get().getId() + " non trouvée", HttpStatus.NOT_FOUND);
+    return new ResponseEntity<>("Image => " + id + " non trouvée", HttpStatus.NOT_FOUND);
   }// exemple d'appel = GET http://localhost:8181/images/{id}/ext
 
   @RequestMapping(value = "/images/{id}/modif_lum", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
@@ -348,7 +349,7 @@ public class ImageController {
           byte[] img_modif_lum = Conversion.convertRGBEnJPEG(input_image_png);
           return new ResponseEntity<>(img_modif_lum,HttpStatus.OK);
         } catch(IOException e){
-          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+          return new ResponseEntity<>(e,HttpStatus.NOT_FOUND);
         }
       }else{
         if(input.getNumBands() == 3){
@@ -360,7 +361,7 @@ public class ImageController {
         return new ResponseEntity<>(img_modif_lum,HttpStatus.OK);
       }
     }
-    return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
+    return new ResponseEntity<>("Image => " + id + " is not found !", HttpStatus.NOT_FOUND );
   } // exemple d'appel = GET http://localhost:8181/images/{id}/modif_lum?number=30
 
   @RequestMapping(value = "/images/{id}/hsv", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
@@ -382,7 +383,7 @@ public class ImageController {
           byte[] img_HSV = Conversion.convertHSVEnJPEG(output,extension);
           return new ResponseEntity<>(img_HSV,HttpStatus.OK);
         } catch (IOException e) {
-          return new ResponseEntity<>(e, HttpStatus.NOT_ACCEPTABLE);
+          return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
         }
       }else{
         int numBands = input.getNumBands();
@@ -393,11 +394,11 @@ public class ImageController {
         return new ResponseEntity<>(img_HSV,HttpStatus.OK);
       }
     }
-    return new ResponseEntity<>("Image => " + image.get().getName() + " is not found !", HttpStatus.NOT_FOUND );
+    return new ResponseEntity<>("Image => " + id + " is not found !", HttpStatus.NOT_FOUND );
   } // exemple d'appel = GET http://localhost:8181/images/{id}/hsv?number=200
 
   @RequestMapping(value = "/images/{id}/threshold", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
-  public ResponseEntity<?> getImage_Threshold(@PathVariable("id")long id, @RequestParam("number") int t){
+  public ResponseEntity<?> getImage_Threshold(@PathVariable("id")long id, @RequestParam("number") int N){
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
       Planar<GrayU8> input = Conversion.ChargerImage(image.get());
@@ -410,29 +411,29 @@ public class ImageController {
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           if (numBands == 3) {
-            GrayLevelProcessing.thresholdColorTest(input_image_png, t);
+            GrayLevelProcessing.thresholdColorTest(input_image_png, N);
           } else {
-            GrayLevelProcessing.threshold(input_image_png.getBand(0), t);
+            GrayLevelProcessing.threshold(input_image_png.getBand(0), N);
           }
           byte[] data_threshold = Conversion.convertRGBEnJPEG(input_image_png);
           return new ResponseEntity<>(data_threshold, HttpStatus.OK);
         } catch (IOException e) {
-            return new ResponseEntity<>(e, HttpStatus.NOT_ACCEPTABLE);
+            return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
         }
       }else{
         int numBands = input.getNumBands();
         if (numBands == 3){
-          GrayLevelProcessing.thresholdColorTest(input, t);
+          GrayLevelProcessing.thresholdColorTest(input, N);
         }
         else{
-          GrayLevelProcessing.threshold(input.getBand(0), t);
+          GrayLevelProcessing.threshold(input.getBand(0), N);
         }
 
         byte[] data_threshold = Conversion.convertRGBEnJPEG(input);
         return new ResponseEntity<>(data_threshold,HttpStatus.OK);
       }
     }
-    return new ResponseEntity<>("L'image " + image.get().getName() + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+    return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/threshold?number=127
 }
 
