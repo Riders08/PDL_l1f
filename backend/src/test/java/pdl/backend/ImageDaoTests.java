@@ -1,6 +1,6 @@
 package pdl.backend;
 
-import pdl.backend.*;
+
 import pdl.backend.controllers.ImageController;
 
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
@@ -94,9 +94,7 @@ public class ImageDaoTests {
 			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
 			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType);
-			System.out.print(fileslength.length);
 			imageDao.create(img);
-			System.out.print(fileslength.length);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount; 
 			if (filesAfter != null) {

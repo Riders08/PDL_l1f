@@ -31,7 +31,7 @@ function saveFile() {
   if (imageUrl.value) {
     const link = document.createElement('a');
     link.href = imageUrl.value;
-    link.download = 'save.jpg';// On pourra changer pour image.name mais il faudrait à la limite créer une nouvelle api
+    link.download = 'save.jpg';
     link.click();
   } else {
     console.log('Aucune image disponible à sauvegarder.');

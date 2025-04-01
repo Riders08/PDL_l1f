@@ -186,57 +186,128 @@ public class GrayLevelProcessing {
 			}
 		}
 	}
+	
+	private static float conversionDegToRad(int degres){
+		float radian = (float) (degres * (Math.PI / 180));
+		return radian;
+	}
 
 	
-	public static void filter_teinter(Planar<GrayF32> input, Planar<GrayF32> output, int teinte){
-		if (teinte < 0 || teinte > 360){
-		  System.err.println("error value teinte");
+	public static void filter_HSV(Planar<GrayF32> input, Planar<GrayF32> output, int teinte, float saturation, float valeur) {
+		if ( teinte < 0 || teinte > 360){
+			System.err.println("Erreur teinte selectionnée, l'intervalle est entre 0 et 360");
+			return;
+		}
+		if ( saturation < 0.0 || saturation > 1.0 || valeur < 0.0 ){
+			System.err.println("Attention la saturation et la valeur est sensé être entre l'intervalle est entre 0 et 1(sauf pour valeur +1 possible et normal)");
+		}
+		float new_teinte = conversionDegToRad(teinte);
+		for (int x = 0; x < input.width; x++) {
+			for (int y = 0; y < input.height; y++) {
+				float s = input.getBand(1).get(x, y);
+				float v = input.getBand(2).get(x, y);
+				float fvaleur = v * valeur;
+				float fsaturation = s * saturation;
+				float fteinte = (new_teinte) % ((float) (2 * Math.PI));
+				if (fteinte < 0) {
+					fteinte += (float) (2 * Math.PI);
+				}
+				if (fsaturation > 1.0f) {
+					fsaturation = 1.0f;
+				}
+
+				output.getBand(0).set(x, y, fteinte);
+				output.getBand(1).set(x, y, fsaturation);
+				output.getBand(2).set(x, y, fvaleur);
+			}
+		}
+	}
+	
+	
+	
+	public static void filter_rgb(Planar<GrayU8> input, Planar<GrayU8> output, int red, int green, int blue){
+		if ( red < 0 || red > 255 || green < 0 || green > 255 || blue < 0 || blue > 255){
+		  System.err.println("error value RBG");
 		  return;
 		}
 		for(int x = 0;x<input.width;x++){
 		  for(int y = 0;y<input.height;y++){
-			float s = input.getBand(1).get(x,y) ;
-			float v = input.getBand(2).get(x,y) ;
-	
-			output.getBand(0).set(x,y,teinte);
-			output.getBand(1).set(x,y,s);
-			output.getBand(2).set(x,y,v);
+			int r = input.getBand(0).get(x, y);
+            int g = input.getBand(1).get(x, y);
+            int b = input.getBand(2).get(x, y);
+			int fred = r + red;
+			int fgreen = g + green;
+			int fblue = b + blue;
+            if(fred >255){
+				fred = 255;
+			} else if(fred < 0){
+				fred = 0;
+			}
+			if(fgreen >255){
+				fgreen = 255;
+			} else if(fgreen < 0){
+				fgreen = 0;
+			}
+			if(fblue >255){
+				fblue = 255;
+			}else if(fblue < 0){
+				fblue = 0;
+			}
+            output.getBand(0).set(x, y, fred);
+            output.getBand(1).set(x, y, fgreen);
+            output.getBand(2).set(x, y, fblue);
 		  }
 		}
 	}
-
-	public static void filter_saturation(Planar<GrayF32> input, Planar<GrayF32> output, int saturation){
-		if (saturation < 0 || saturation > 360){
-		  System.err.println("error value saturation");
+	/*public static void filter_red(Planar<GrayU8> input, Planar<GrayU8> output, int red){
+		if (red < 0 || red > 255){
+		  System.err.println("error value red");
 		  return;
 		}
 		for(int x = 0;x<input.width;x++){
 		  for(int y = 0;y<input.height;y++){
-			float h = input.getBand(0).get(x,y) ;
-			float v = input.getBand(2).get(x,y) ;
+			int g = input.getBand(1).get(x,y) ;
+			int b = input.getBand(2).get(x,y) ;
 	
-			output.getBand(0).set(x,y,h);
-			output.getBand(1).set(x,y,saturation);
-			output.getBand(2).set(x,y,v);
+			output.getBand(0).set(x,y,red);
+			output.getBand(1).set(x,y,g);
+			output.getBand(2).set(x,y,b);
 		  }
 		}
 	}
 
-	public static void filter_valuation(Planar<GrayF32> input, Planar<GrayF32> output, int valuation){
-		if (valuation < 0 || valuation > 360){
-		  System.err.println("error value valuation");
+	public static void filter_green(Planar<GrayU8> input, Planar<GrayU8> output, int green){
+		if (green < 0 || green > 255){
+		  System.err.println("error value green");
 		  return;
 		}
 		for(int x = 0;x<input.width;x++){
 		  for(int y = 0;y<input.height;y++){
-			float h = input.getBand(0).get(x,y) ;
-			float s = input.getBand(1).get(x,y) ;
-			output.getBand(0).set(x,y,h);
-			output.getBand(1).set(x,y,s);
-			output.getBand(2).set(x,y,valuation);
+			int r = input.getBand(0).get(x,y) ;
+			int b = input.getBand(2).get(x,y) ;
+	
+			output.getBand(0).set(x,y,r);
+			output.getBand(1).set(x,y,green);
+			output.getBand(2).set(x,y,b);
 		  }
 		}
 	}
+
+	public static void filter_blue(Planar<GrayU8> input, Planar<GrayU8> output, int blue){
+		if (blue < 0 || blue > 255){
+		  System.err.println("error value blue");
+		  return;
+		}
+		for(int x = 0;x<input.width;x++){
+		  for(int y = 0;y<input.height;y++){
+			int r = input.getBand(0).get(x,y) ;
+			int g = input.getBand(1).get(x,y) ;
+			output.getBand(0).set(x,y,r);
+			output.getBand(1).set(x,y,g);
+			output.getBand(2).set(x,y,blue);
+		  }
+		}
+	}*/
 	
 	public static void histogramTeintes(Planar<GrayF32> image){
 		int[] histo = new int[360];

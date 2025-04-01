@@ -9,14 +9,28 @@ const imageList = ref<ImageType[]>([]); //Liste des images
 const imageId = ref<number>(Number(route.params.id)); // Recupere l'id de l'image en detail
 const imageName = ref<string | null>(null); // Stocke le nom de l'image en detail
 const imageSrc = ref<string | null>(null); // Recupere les data de l'image en détail
-
+//Metadonnées
 const metadata = ref<any>(null); // Metadonnées
-
+//Similarité d'images
 const similarImages = ref<{ id: number; similarity: number; descriptor: string}[]>([]); // Liste des images similaires
-const numberParams = ref<number>(0); // paramètres number que l'on souhaite
 const descriptorParams = ref<string>('default'); // params descriptor que l'on souhaite
+const numberSimilarImage = ref<number>(0); // nb d'image similaire que l'on veut
 
-const selectedDescriptor = ref<string>('default'); // type d'images que l'on veut
+//Fonction qui requit un argument number(threshold,modification luminosité,filter)
+const numberParams = ref<number>(0); // paramètres number que l'on souhaite
+
+//Fonction RGB
+const numberParamsRed = ref<number>(0); // paramètres number R que l'on souhaite
+const numberParamsGreen = ref<number>(0); // paramètres number G que l'on souhaite
+const numberParamsBlue = ref<number>(0); // paramètres number B que l'on souhaite
+
+//Fonction HSV
+const numberParamsTeinte = ref<number>(0); // paramètres number teinte que l'on souhaite
+const numberParamsSaturation = ref<number>(0); // paramètres number saturation que l'on souhaite
+const numberParamsValeur = ref<number>(0); // paramètres number valeur que l'on souhaite
+
+const Option = ref<string[]>(["default","griser","extension","threshold","modif_lum","filter","rgb","hsv"])
+const selectedOption = ref<string>('default'); // type d'images que l'on veut
 
 api.getImage(imageId.value)
   .then((data: Blob) => {
@@ -35,13 +49,13 @@ api.getImageList()
     console.log(e.message);
   });
 
-api.getSimilarImage(imageId.value, numberParams.value, selectedDescriptor.value) 
+api.getSimilarImage(imageId.value, numberSimilarImage.value, descriptorParams.value)
   .then(data => {
     similarImages.value = data;
   })
   .catch(e => console.log(e.message));
 
-const isMetadata = ref<boolean>(false); // etat de l'affichage métada
+const isMetadata = ref<boolean>(false); // etat de l'affichage métadata
 function showMetadonnees(){
   if (isMetadata.value === false){
     isMetadata.value = true;
@@ -105,16 +119,7 @@ function showThreshold(){
     }
   }).catch(e => console.log(e.message));
 }
-function showHSV(){
-  api.getImage_Teinte(imageId.value,numberParams.value)
-  .then((data : Blob) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(data);
-    reader.onload = () => {
-      imageSrc.value = reader.result as string;
-    }
-  }).catch(e => console.log(e.message));
-}
+
 function showModif_Lum(){
   api.getModificationLuminosity(imageId.value,numberParams.value)
   .then((data : Blob) => {
@@ -135,9 +140,30 @@ function showFilter(){
     }
   }).catch(e => console.log(e.message));
 }
+function showHSV(){
+  console.log("HSV Params:", numberParamsTeinte.value, numberParamsSaturation.value, numberParamsValeur.value);
+  api.getImageTeinteHSV(imageId.value,numberParamsTeinte.value,numberParamsSaturation.value,numberParamsValeur.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+function showRGB(){
+  api.getImageTeinteRGB(imageId.value,numberParamsRed.value, numberParamsGreen.value,numberParamsBlue.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
 
 function applyDescriptor(){
-  switch(selectedDescriptor.value){
+  switch(selectedOption.value){
     case "default":
       showImageOrigin();
       break;
@@ -153,6 +179,9 @@ function applyDescriptor(){
     case "hsv":
       showHSV();
       break;
+    case "rgb":
+      showRGB();
+      break;
     case "filter":
       showFilter();
       break;
@@ -163,10 +192,12 @@ function applyDescriptor(){
       console.log("Effet non implémentée...");
   }
 }
-
+/*
 function ApplicationWithNumber(params :string){
   switch (params){
     case "modif_lum":
+      return true;
+    case "rgb":
       return true;
     case "threshold":
       return true;
@@ -179,9 +210,9 @@ function ApplicationWithNumber(params :string){
     default:
       return false;
   }
-}
+}*/
 
-function ApplicationWithDescriptor(params: string,descriptor :string){
+/*function ApplicationWithDescriptor(params: string,descriptor :string){
   if (ApplicationWithNumber(params) && params == "similar"){
     switch (descriptor){
       case "default":
@@ -193,6 +224,28 @@ function ApplicationWithDescriptor(params: string,descriptor :string){
       default:
         return false;
     }
+  }
+}*/
+
+
+const isOption = ref<boolean>(false); // état de l'affichage de la barre d'option
+function showOption(){
+  if (isOption.value === false){
+    isOption.value = true;
+    console.log("La barre est afficher");
+  } else {
+    isOption.value = !isOption.value;
+    console.log("La barre est caché");
+  }
+}
+
+function enregistrer(){
+  if (imageSrc.value) {
+    const link = document.createElement('a');
+    link.href = imageSrc.value;
+    link.download = imageName.value + ".jpg";
+    link.click();
+    console.log("l'image a été enrefistrer avec succès");
   }
 }
 
@@ -211,73 +264,171 @@ function ApplicationWithDescriptor(params: string,descriptor :string){
     imageName.value = trueName[0];
   }
 })();
+
+
+const isSelect = ref<boolean>(false);
+function takeOption(option: string) {
+  if (isSelect.value === false){
+    selectedOption.value = option;
+    isSelect.value = true;
+  } else if (isSelect.value === true && selectedOption.value !== option){
+    selectedOption.value = option;
+  } else{
+    isSelect.value = !selectedOption.value;
+  }
+}
+
 </script>
 
 <template>
+  <h2 class="name">Details de l'Image {{ imageName }}</h2>
   <div class="image-detail">
-    <h2>Details de l'Image {{ imageName }}</h2>
-    
     <div v-if="imageSrc" class="image-container">
-      <img :src="imageSrc" alt="Selected Image" />
+      <img :src="imageSrc" alt="Selected Image"/>
     </div>
 
-    <select class="option_img" v-model="selectedDescriptor">
-      <option value="default">Default</option>
-      <option value="griser">Griser</option>
-      <option value="extension">Extension</option>
-      <option value="modif_lum">Modification luminosité</option>
-      <option value="hsv">HSV</option>
-      <option value="filter">Filtrage</option>
-      <option value="threshold">Threshold</option>
-      <option value="similar">Similary Image</option>
-    </select>
+    <div v-if="isOption" class="option-container">
+      <div v-for="option in Option" :key="option" class="option-name" :class="{'active': selectedOption === option }" @click="takeOption(option)">
+        {{ option }}
+      </div>
 
-    <div v-if="ApplicationWithNumber(selectedDescriptor)">
-      <label>Number of similar images:
-        <input type="number" v-model="numberParams" min="-255" max="360">
-      </label>
+      <transition name="slide">
+        <div v-if="selectedOption === 'threshold'" class="sub-options">
+          <label>Valeur Threshold :</label>
+          <input type="number" v-model="numberParams" min="-255" max="255" />
+        </div>
+      </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'filter'" class="sub-options">
+          <label>Valeur Filtrage :</label>
+          <input type="number" v-model="numberParams" min="0" max="100" />
+        </div>
+      </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'modif_lum'" class="sub-options">
+          <label>Modification de la luminosité :</label>
+          <input type="number" v-model="numberParams" min="-255" max="255" />
+        </div>
+      </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'rgb'" class="sub-options">
+          <label>R :</label> <input type="number" v-model="numberParamsRed" min="0" max="255" />
+          <label>G :</label> <input type="number" v-model="numberParamsGreen" min="0" max="255" />
+          <label>B :</label> <input type="number" v-model="numberParamsBlue" min="0" max="255" />
+        </div>
+      </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'hsv'" class="sub-options">
+          <label>H :</label> <input type="number" v-model="numberParamsTeinte" min="0" max="360" />
+          <label>S :</label> <input type="number" v-model="numberParamsSaturation" step="0.01" min="0.0" max="1.0" />
+          <label>V :</label> <input type="number" v-model="numberParamsValeur" step="0.1" min="0.0" max="10.0" />
+        </div>
+      </transition>
     </div>
+  </div>
 
-    <div class="similar-images" v-if="ApplicationWithDescriptor(selectedDescriptor,descriptorParams)">
-      <label>Descriptor:
-        <select v-model="descriptorParams" >
-          <option value="default">None</option>
-          <option value="2D">2D</option>
-          <option value="3D">3D</option>
-        </select>
-      </label>
-    </div>
-    <button @click="applyDescriptor">Afficher</button>
-
-    <button @click="showMetadonnees" class="button-meta">
+  <div class="button">
+    <button @click="showOption" class="button-option" :class="{active: isOption}">Option</button>
+    <button v-if="isSelect" @click="applyDescriptor" class="button-print" :class="{active: isSelect}">Afficher</button>
+    <button @click="showMetadonnees" class="button-metadata" :class="{active: isMetadata}">
       {{ getButtonText_metadata() }}
     </button>
-    <div v-if="isMetadata" class="metadata">
-      <h3>Metadata</h3>
-      <pre>{{ metadata }}</pre>
-    </div>
 
-    <div class="similar-images-list">
-      <div v-for="img in similarImages" :key="img.id" class="similar-image">
-        <router-link :to="`/image/${img.id}`">
-          <p>Image ID: {{ img.id }}</p>
-          <p>Similarity Score: {{ img.similarity }}</p>
-        </router-link>
-      </div>
+    <button class="button-enregistrer" @click="enregistrer">Save</button>
+  </div>
+
+  <div v-if="isMetadata" class="metadata">
+    <h3>Metadonnées de l'image {{ imageName }} </h3>
+    <pre v-for="(argument, index) in metadata" :key="index" class="element-data">
+        <strong>ID:</strong> {{ argument.id }}<br>
+        <strong>Nom:</strong>  {{ argument.name }}<br>
+        <strong>Type:</strong> {{ argument.type }}<br>
+        <strong>Taille:</strong> {{ argument.size }}<br>
+    </pre>
+  </div>
+
+
+  <div class="similar-images-list">
+    <div v-for="img in similarImages" :key="img.id" class="similar-image">
+      <router-link :to="`/image/${img.id}`">
+        <p>Image ID: {{ img.id }}</p>
+        <p>Similarity Score: {{ img.similarity }}</p>
+      </router-link>
     </div>
   </div>
 </template>
 
 <style scoped>
+  .name {
+    text-align: center;
+  }
   .image-detail {
-	text-align: center;
-	padding: 20px;
+	  text-align: center;
+    align-items: center;
+    justify-items: center;
+    justify-content: center;
+    flex-direction: row;
+    display:flex;
+    flex-direction: row;
   }
 
   .image-container img {
-    width: auto;
-    max-height: 500px;
-    border-radius: 8px;
+    min-height: 400px;
+    max-height: 400px;
+    border-radius: 8px; 
+  }
+
+  .option-container {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 10px;
+    background-color: rgb(115, 115, 115);
+    padding: 15px;
+    border-radius: 10px;
+    width: 330px;
+  }
+
+
+  .option-name {
+    color: white;
+    padding: 5px;
+    min-width: 90%;
+    max-width: 90%;
+    background-color: #9499be;
+    border: rgb(0, 0, 0) 2px solid;
+    min-width: 250px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+
+  .option-name:hover {
+    background-color:#224dda;
+    scale: 1.09;
+  }
+
+  .option-name:active {
+    scale: 1.2;
+    background-color: #970606;
+    color: black; 
+    font-weight: bold;
+  }
+
+  .sub-options {
+    border: rgb(0, 0, 0) 2px solid;
+    background-color: #224dda;
+    padding: 8px;
+  }
+
+  .button {
+    margin-top: 20px;
+    justify-content: center;
+    display: flex;
+    gap: 20px;
+  }
+
+  input{
+    margin-right: 4px;
   }
 
   button {
@@ -297,31 +448,53 @@ function ApplicationWithDescriptor(params: string,descriptor :string){
     background-color: #224dda;
   }
 
+  .button-option.active {
+    background-color: #224dda;
+  }
+  .button-metadata.active {
+    background-color: #224dda;
+  }
+
+
   .metadata {
     background-color: #222;
-    padding: 10px;
+    justify-items: center;
+    padding: 25px;
     border-radius: 8px;
-    margin-top: 20px;
+    margin-top: 25px;
     color: #fff;
-    /*visibility: hidden;*/
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
   }
+  .element-data {
+    display: flex;
+    flex-direction: column;
+    align-items:center;
+  }
+
+  .element-data strong {
+      width: 400px;
+      color: #224dda;
+  }
+
 
   .similar-images {
-	margin-top: 20px;
+	  margin-top: 20px;
   }
-
+  
   .similar-images-list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	justify-content: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
   }
 
   .similar-image {
-	background-color: #444;
-	padding: 10px;
-	border-radius: 8px;
-	text-align: center;
+    background-color: #444;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
   }
 
   .similar-image a {
@@ -344,3 +517,31 @@ function ApplicationWithDescriptor(params: string,descriptor :string){
 
 
 </style>
+
+    <!--<select class="option_img" v-model="selectedOption">
+      <option value="default">Default</option>
+      <option value="griser">Griser</option>
+      <option value="extension">Extension</option>
+      <option value="modif_lum">Modification luminosité</option>
+      <option value="hsv">HSV</option>
+      <option value="rgb">RGB</option>
+      <option value="filter">Filtrage</option>
+      <option value="threshold">Threshold</option>
+      <option value="similar">Similary Image</option>
+    </select>
+
+    <div v-if="ApplicationWithNumber(selectedOption)">
+      <label>Number of similar images:
+        <input type="number" v-model="numberParams" min="-255" max="360">
+      </label>
+    </div>
+
+    <div class="similar-images" v-if="ApplicationWithDescriptor(selectedOption,descriptorParams)">
+      <label>Descriptor:
+        <select v-model="descriptorParams" >
+          <option value="default">None</option>
+          <option value="2D">2D</option>
+          <option value="3D">3D</option>
+        </select>
+      </label>
+    </div>-->

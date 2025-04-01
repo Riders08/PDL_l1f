@@ -19,7 +19,17 @@ import java.io.IOException;
 
 
 public class Conversion {
-	  public static Planar<GrayU8> ChargerImage(Image image) {
+	public static GrayU8 convertDataImageToGrayU8(byte[] imageData) {
+		try {
+			ByteArrayInputStream bais = new ByteArrayInputStream(imageData);
+			BufferedImage bufferedImage = ImageIO.read(bais);
+			return ConvertBufferedImage.convertFrom(bufferedImage, (GrayU8) null);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+	}
+	public static Planar<GrayU8> ChargerImage(Image image) {
 		try {
 			ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(image.getData());
 			BufferedImage bufferedImage = ImageIO.read(byteArrayInputStream);
