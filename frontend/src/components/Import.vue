@@ -1,33 +1,67 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { api } from '../http-api';
+import Swal from 'sweetalert2';
 
 const target = ref<HTMLInputElement>();
 
 function submitFile() {
   if (target.value !== null && target.value !== undefined && target.value.files !== null) {
     const file = target.value.files[0];
-    if (file === undefined)
+    if (file === undefined){
+      Swal.fire({
+          icon: "error",
+          title: "Importation failed!",
+          text: "Veuiller rentrer une image valide!",
+          confirmButtonText: "OK"
+      });
       return;
+    }
     let formData = new FormData();
     formData.append("file", file);
     api.createImage(formData).then(() => {
       if (target.value !== undefined)
         target.value.value = '';
+        Swal.fire({
+          position: "top-end",
+          icon: "success",
+          title: "Importation success !",
+          text: "L'importation a été réalisé avec succès, prenez plaisir à la retrouver sur notre site ;)",
+          confirmButtonText: "OK"
+        });
     }).catch(e => {
       console.log(e.message);
     });
   }
 }
 
+function helpExtension(){
+  Swal.fire({
+    icon: "question",
+    title: "IMPORTANT",
+    text: "'.jpg','.png','.jpeg','.gif' sont les seules extensions valides",
+    confirmButtonText: "OK"
+  });
+}
+
 function handleFileUpload(event: Event) {
   target.value = (event.target as HTMLInputElement);
 }
+
+(async () => {
+  Swal.fire({
+    icon: "info",
+    title: "Informations importante",
+    text: "Si vous souhaitez importer une image, cette dernière doit avoir une extension valide",
+    confirmButtonText: "OK"
+  });
+})();
 </script>
 
 <template>
   <div>
     <h3>Import image</h3>
+    <button class="help-button" @click="helpExtension">Help</button>
     <div>
       <input type="file" id="file" ref="file" @change="handleFileUpload" />
     </div>
@@ -43,9 +77,10 @@ function handleFileUpload(event: Event) {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 16px; 
+    gap: 16px;
     padding: 20px;
   }
+
 
   h3 {
     font-size: 1.5em;
@@ -81,5 +116,17 @@ function handleFileUpload(event: Event) {
   button:disabled {
     background-color: #6c6c6c;
     cursor: not-allowed;
+  }
+
+  .help-button{
+  position: absolute;
+  top: 50px;
+  right: 5px;
+  padding: 10px 20px;
+  background-color: #224dda;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
   }
 </style>

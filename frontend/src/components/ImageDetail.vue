@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
+import Swal from 'sweetalert2';
 
 const route = useRoute();
 const imageList = ref<ImageType[]>([]); //Liste des images
@@ -241,11 +242,30 @@ function showOption(){
 
 function enregistrer(){
   if (imageSrc.value) {
-    const link = document.createElement('a');
-    link.href = imageSrc.value;
-    link.download = imageName.value + ".jpg";
-    link.click();
-    console.log("l'image a été enrefistrer avec succès");
+    if(imageName.value){
+
+      const fileName = prompt("Entrez le nom du fichier à télécharger :", imageName.value.split(".")[0]);
+      if (!fileName){
+        Swal.fire({
+          icon: "error",
+          title: "Save failed !",
+          text: "Veuiller rentrer un nom correcte pour enregistrer une image",
+          confirmButtonText: "OK"
+        });
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = imageSrc.value;
+      link.download = imageName.value + ".jpg";
+      link.click();
+      Swal.fire({
+        position: "top-end",
+        icon: "success",
+        title: "Téléchargement réussi !",
+        text: "Votre image modifiée a bien été enregistrée.",
+        confirmButtonText: "OK"
+      });
+    }
   }
 }
 
@@ -367,7 +387,6 @@ function takeOption(option: string) {
     align-items: center;
     justify-items: center;
     justify-content: center;
-    flex-direction: row;
     display:flex;
     flex-direction: row;
   }

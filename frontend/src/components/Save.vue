@@ -40,11 +40,11 @@ function saveFile() {
       const fileName = prompt("Entrez le nom du fichier à télécharger :", imageName.value.split(".")[0]);
       if (!fileName){
         Swal.fire({
-        icon: "error",
-        title: "Save failed !",
-        text: "Veuiller rentrer un nom correcte pour download un image",
-        confirmButtonText: "OK"
-      });
+          icon: "error",
+          title: "Save failed !",
+          text: "Veuiller rentrer un nom correcte pour sauvegarder une image",
+          confirmButtonText: "OK"
+        });
         return;
       }
       
@@ -56,7 +56,7 @@ function saveFile() {
         position: "top-end",
         icon: "success",
         title: "Téléchargement réussi !",
-        text: "Votre image est bien enregistrée.",
+        text: "Votre image a bien été enregistrée.",
         confirmButtonText: "OK"
       });
     }
