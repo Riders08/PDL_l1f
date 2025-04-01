@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import Swal from 'sweetalert2';
 import router from '../router';
 import { api } from '../http-api';
 
@@ -23,17 +24,30 @@ function getImageToDelete(id: number) {
       .then(() => {
         imagesList.value = imagesList.value.filter(image => image.id !== id) // Hors de la liste
       if (selectedImageId.value === id){ //check id & si correcte on free tous
-      if (imageUrl.value){
-        URL.revokeObjectURL(imageUrl.value);
-      }
-      imageUrl.value = null;
-      selectedImageId.value = null;
+        if (imageUrl.value){
+          URL.revokeObjectURL(imageUrl.value);
+        }
+        imageUrl.value = null;
+        selectedImageId.value = null;
+        Swal.fire({
+          position: "top-end",
+          title: "Image DETRUITE !",
+          text: "L'image a bien été supprimer.",
+          icon: "success",
+          confirmButtonText: "OK"
+        });
       }
       })
       .catch((error) => {
         console.error('Erreur lors du téléchargement de l image:', error);
       });
   }else {
+    Swal.fire({
+      title: "OUPS...",
+      text: "Vous n'avez pas les droits de supprimer cette image",
+      icon: "error",
+      confirmButtonText: "OK"
+    });
     console.log("Vous n'avez pas les droits pour supprimer cette image.");
   }
 } // Recupere l'image exacte delete cette derniere
@@ -107,7 +121,7 @@ function give_more_details(){
     width: 250px;
 	  height: 20px;
     margin-top: 20px;
-    background-color: #db179a;
+    background-color: #170169;
     border-radius: 5px;
   }
 

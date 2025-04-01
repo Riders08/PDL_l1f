@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Swal from 'sweetalert2';
 import { ref } from 'vue';
 import router from '../router';
 import { api } from '../http-api';
@@ -6,6 +7,7 @@ import { api } from '../http-api';
 const imagesList = ref<any[]>([]);//Stocke les images du serveur
 const selectedImageId = ref<number | null>(null); // Recupere l'id de l'image
 const imageUrl = ref<string | null>(null); // Stocke l'URL de l'image choisi
+const imageName = ref<string | null>(null); // Nom de l'image a download
 
 
 api.getImageList()
@@ -28,15 +30,41 @@ function getImageToSave(id: number) {
 
 
 function saveFile() {
+  for(let i = 0 ;i<imagesList.value.length;i++){
+    if(imagesList.value[i].id === selectedImageId.value){
+      imageName.value = imagesList.value[i].name;
+    }
+  }
   if (imageUrl.value) {
-    const link = document.createElement('a');
-    link.href = imageUrl.value;
-    link.download = 'save.jpg';
-    link.click();
+    if(imageName.value){
+      const fileName = prompt("Entrez le nom du fichier à télécharger :", imageName.value.split(".")[0]);
+      if (!fileName){
+        Swal.fire({
+        icon: "error",
+        title: "Save failed !",
+        text: "Veuiller rentrer un nom correcte pour download un image",
+        confirmButtonText: "OK"
+      });
+        return;
+      }
+      
+      const link = document.createElement('a');
+      link.href = imageUrl.value;
+      link.download = fileName + ".jpg";
+      link.click();
+      Swal.fire({
+        position: "top-end",
+        icon: "success",
+        title: "Téléchargement réussi !",
+        text: "Votre image est bien enregistrée.",
+        confirmButtonText: "OK"
+      });
+    }
   } else {
     console.log('Aucune image disponible à sauvegarder.');
   }
 }
+
 // Fonction pour download l'image
 
 function selectImage() {
