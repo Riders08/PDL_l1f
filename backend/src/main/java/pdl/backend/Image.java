@@ -7,14 +7,16 @@ public class Image {
   private byte[] data;
   private MediaType type;
   private String size;
+  private Long user_id;
 
 
-  public Image(final long id, final String name, final byte[] data, final String size, final MediaType type) {
+  public Image(final long id, final String name, final byte[] data, final String size, final MediaType type, final long user_id) {
     this.id = id;
     this.name = name;
     this.data = data;
     this.size = size;
     this.type = extractMediaType(name);
+    this.user_id = user_id;
   }
 
   public MediaType extractMediaType(String element) {
@@ -68,6 +70,14 @@ public class Image {
     String[] taille = this.size.split("x");
     int height = Integer.parseInt(taille[1]);
     return height;
+  }
+
+  public long getUser_id(){
+    return this.user_id;
+  }
+
+  public void setUser_id(long user_id){
+    this.user_id = user_id;
   }
 
 }
