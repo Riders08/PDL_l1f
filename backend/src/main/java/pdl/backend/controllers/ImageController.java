@@ -1,36 +1,45 @@
 package pdl.backend.controllers;
 
-import boofcv.struct.image.GrayF32;
-import boofcv.struct.image.GrayU8;
-import boofcv.struct.image.Planar;
-import boofcv.io.image.ConvertBufferedImage;
-import pdl.backend.imageprocessing.*;
-import pdl.backend.Image;
-import pdl.backend.ImageDao;
-
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-
-import boofcv.alg.color.ColorHsv;
-import javax.imageio.ImageIO;
-import java.io.ByteArrayInputStream;
-import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import javax.imageio.ImageIO;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 // J'ai décidé de raccourcir toutes ces importations d'annotation autant tous mettre
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import boofcv.alg.color.ColorHsv;
+import boofcv.io.image.ConvertBufferedImage;
+import boofcv.struct.image.GrayF32;
+import boofcv.struct.image.GrayU8;
+import boofcv.struct.image.Planar;
+import pdl.backend.Image;
+import pdl.backend.ImageDao;
+import pdl.backend.imageprocessing.Conversion;
+import pdl.backend.imageprocessing.Convolution;
+import pdl.backend.imageprocessing.GrayLevelProcessing;
+import pdl.backend.imageprocessing.HistogramMatching;
 
 
 @RestController
@@ -369,11 +378,12 @@ public class ImageController {
   public ResponseEntity<?> getImageTeinteHSV(@PathVariable("id") long id, @RequestParam("teinte") int teinte, @RequestParam("saturation") float saturation, @RequestParam("valeur") float valeur) {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
-      Planar<GrayF32> input = Conversion.convertHSV(image.get());
+      Planar<GrayF32> input ;
       String[] recup = image.get().getName().split("\\.");
       String extension = recup[1];
       if (extension.equals("png")) {
         try {
+          input = Conversion.convertHSV(image.get());
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
           Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayF32> input_image_png = Conversion.convertHSV(image_png_to_jpg);
@@ -387,6 +397,7 @@ public class ImageController {
           return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
         }
       }else{
+        input = Conversion.convertHSV(image.get());
         int numBands = input.getNumBands();
         Planar<GrayF32> output = new Planar<>(GrayF32.class, input.width,input.height, numBands);
         GrayLevelProcessing.filter_HSV(input, output, teinte, saturation, valeur);

@@ -64,7 +64,7 @@ public class ImageDaoTests {
 	public void retrievegoodID() {
 		Optional<Image> img = imageDao.retrieve(1);
 		assertTrue(img.isPresent(), "L'image doit exister.");
-		assertEquals("power.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page 404.");
+		assertEquals("404.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page 404.");
 	}
 
 	@Test
