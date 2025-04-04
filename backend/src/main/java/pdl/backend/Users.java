@@ -11,13 +11,13 @@ public class Users {
 	private List<Image> images;
 	private List<Image> images_like;
 
-	public Users(long id, String username, String password, boolean isAdmin, List<Image> images_likes) {
+	public Users(long id, String username, String password, boolean isAdmin, List<Image> likes_img) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.isAdmin = isAdmin;
         this.images = new ArrayList<>();
-        this.images_like = images_likes;
+        this.images_like = likes_img;
     }
 
 	public long getId(){
@@ -46,7 +46,7 @@ public class Users {
 	public void setImages(List<Image> images){
 		this.images = images;
 	}
-	public void setImagesLikes(List<Image> images_likes){
-		this.images_like = images_likes;
+	public void setImagesLikes(List<Image> likes_img){
+		this.images_like = likes_img;
 	}
 }

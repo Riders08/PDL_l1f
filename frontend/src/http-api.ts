@@ -18,6 +18,7 @@ const requests = {
 export const api = {
   getImageList: (): Promise<ImageType[]> => requests.get('images', {}),
   getImage: (id: number): Promise<Blob> => requests.get(`images/${id}`, { responseType: "blob" }),
+  getUtilisateur: (id: number): Promise<Blob> => requests.get(`utilisateurs/${id}`, { responseType: "blob" }),
   createImage: (form: FormData): Promise<ImageType> => requests.post('images', form),
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
   getSimilarImage: (id: number, N: number, descr: string): Promise<ImageType[]> => requests.get(`images/${id}/similar?number=${N}&descriptor=${descr}`, { responseType: "blob" }),

@@ -34,11 +34,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @RestController
+
 public class ImageController {
 
   @Autowired
   private ObjectMapper mapper;
-
   private final ImageDao imageDao;
   private boolean isTestMode = false;
 
@@ -56,7 +56,7 @@ public class ImageController {
     return this.isTestMode;
   }
 
-
+  
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
@@ -94,6 +94,8 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
    // curl -X DELETE "http://localhost:8181/images/1" 
+
+  
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {

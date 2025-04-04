@@ -9,7 +9,7 @@ public class Image {
   private String size;
   private Long user_id;
 
-
+ 
   public Image(final long id, final String name, final byte[] data, final String size, final MediaType type, final long user_id) {
     this.id = id;
     this.name = name;

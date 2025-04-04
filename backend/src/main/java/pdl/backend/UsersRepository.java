@@ -10,7 +10,7 @@ public class UsersRepository implements InitializingBean {
     
     @Autowired
     private JdbcTemplate jdbcTemplate;
-
+ 
     @Override
     public void afterPropertiesSet() throws Exception {
         try {

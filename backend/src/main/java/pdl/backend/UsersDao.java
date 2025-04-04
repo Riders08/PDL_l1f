@@ -21,6 +21,9 @@ public class UsersDao implements Dao<Users> {
 	@Autowired
   	private JdbcTemplate jdbcTemplate;
 	private static String TABLE_USERS = "users_repository";
+	private boolean isTestMode = false;
+ 	private static final String TEST_FOLDER = "src/main/resources/images";
+
 
 	@Autowired
 	@Lazy
@@ -29,28 +32,41 @@ public class UsersDao implements Dao<Users> {
 
 	}
 
+	public void setTestMode(boolean testMode) {
+		this.isTestMode = testMode;
+	}
+	
+
 	@PostConstruct
 	public void init(){
 		System.out.println("appel Initiliasation usersDao");
-		Optional<Users> admin = retrieve(0);
-		System.out.println("appel 0");
+		Optional<Users> admin = retrieve(1);
 		if (admin.isEmpty()){
 			createDefaultAdmin();
 		}
 	}
 
+	/*public void clearTable() {
+		try {
+		  String sql = "TRUNCATE TABLE " + TABLE_USERS + " RESTART IDENTITY";
+		  jdbcTemplate.execute(sql);
+		} catch (Exception e) {
+			System.err.println("Failed to clear table_users: " + e.getMessage());
+		}
+	}*/
+
 	@Override
 	public Optional<Users> retrieve(long id){
 		try{
 			System.out.println("appel retrieve");
-			String sql = "SELECT id, username, password, isAdmin, likes_images FROM " + TABLE_USERS + " WHERE id = ?";
+			String sql = "SELECT id, username, password, isAdmin, images_like FROM " + TABLE_USERS + " WHERE id = ?";
 			Users user = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
 				new Users(
 				rs.getLong("id"),
 				rs.getString("username"),
 				rs.getString("password"),
 				rs.getBoolean("isAdmin"),
-				parseLikesImages(rs.getString("likes_images"))
+				parseLikesImages(rs.getArray("images_like"))
 			), id);
 			return Optional.of(user);
 		} catch(Exception e){
@@ -61,14 +77,14 @@ public class UsersDao implements Dao<Users> {
 
 	public List<Users> retrieveAll(){
 		try{
-			String sql = "SELECT id, username, password, isAdmin, likes_images FROM " + TABLE_USERS;
+			String sql = "SELECT id, username, password, isAdmin, images_like FROM " + TABLE_USERS;
 			List<Users> users = jdbcTemplate.query(sql, (rs, rowNum) ->
 				new Users(
 					rs.getLong("id"),
 					rs.getString("username"),
 					rs.getString("password"),
 					rs.getBoolean("isAdmin"),
-					parseLikesImages(rs.getString("likes_images"))
+					parseLikesImages(rs.getArray("images_like"))
 				));
 				return users;
 		} catch(Exception e){
@@ -77,7 +93,7 @@ public class UsersDao implements Dao<Users> {
 		}
 	}
 
-	private void createDefaultAdmin() {
+	/*private void createDefaultAdmin() {
         try {
             Users defaultAdmin = new Users(0, "admin", "Lucas&KyrianBOSS", true, null);
             String sql = "INSERT INTO users_repository (username, password, isAdmin) VALUES (?, ?, ?)";
@@ -86,10 +102,21 @@ public class UsersDao implements Dao<Users> {
         } catch (Exception e) {
             System.err.println("Erreur lors de la création de l'administrateur par défaut : " + e.getMessage());
         }
-    }
+    }*/
+
+	private void createDefaultAdmin() {
+		try {
+			String sql = "INSERT INTO users_repository (username, password, isAdmin) VALUES (?, ?, ?) RETURNING id";
+			long adminId = jdbcTemplate.queryForObject(sql, Long.class, "admin", "Lucas&KyrianBOSS", true);
+			System.out.println("Administrateur par défaut créé avec l'ID: " + adminId);
+		} catch (Exception e) {
+			System.err.println("Erreur lors de la création de l'administrateur par défaut : " + e.getMessage());
+		}
+	}
+	
 
 	@Override
-	public void create( Users user){
+	public void create(final Users user){
 		try {
 			String sql_count = "SELECT COUNT(*) FROM " + TABLE_USERS + " WHERE username = ?";
 			int count = jdbcTemplate.queryForObject(sql_count, Integer.class, user.getUserName());
@@ -97,8 +124,8 @@ public class UsersDao implements Dao<Users> {
 				System.err.println("UsersName already used in database");
 			} else {
 				//Pourquoi essayer de hacher le mdp plus tard
-				String sql = "INSERT INTO " + TABLE_USERS + " (username, password, isAdmin, likes_images) VALUES (?, ?, ?, ?)";
-				jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getLikedImagesString(user));
+				String sql = "INSERT INTO " + TABLE_USERS + " (username, password, isAdmin, images_like) VALUES (?, ?, ?, ?)";
+				jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getLikedImagesArray(user));
 			}
 		} catch (Exception e) {
 			System.err.println("Failed to insert user: " + e.getMessage());
@@ -108,8 +135,8 @@ public class UsersDao implements Dao<Users> {
 
 	@Override
 	public void update(Users user, String[] params) { // je n'utilise pas params, c'est pour le update image
-		String sql = "UPDATE " + TABLE_USERS + " SET username = ?, password = ?, isAdmin = ?, likes_images = ? WHERE id = ?";
-		jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getLikedImagesString(user), user.getId());
+		String sql = "UPDATE " + TABLE_USERS + " SET username = ?, password = ?, isAdmin = ?, images_like = ? WHERE id = ?";
+		jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getLikedImagesArray(user), user.getId());
 
 	}
 	
@@ -123,6 +150,10 @@ public class UsersDao implements Dao<Users> {
 		}
 	}
 
+	private void updateLikesInDB(Users user) {
+		String sql = "UPDATE " + TABLE_USERS + " SET images_like = ? WHERE id = ?";
+		jdbcTemplate.update(sql, getLikedImagesArray(user), user.getId());
+	}
 
 	public List<Image> getUserImages(long userId) {
 		String sql = "SELECT id, name, data, size, type, user_id FROM images WHERE user_id = ?";
@@ -146,47 +177,54 @@ public class UsersDao implements Dao<Users> {
 	}
 
     public void addLike(Users user, long imageId) {
-        try {
-            List<Image> likedImages = user.getImagesLikes();
-			likedImages.add(imageDao.retrieve(imageId).get());
-        } catch (Exception e) {
-            System.err.println("Failed to add like: " + e.getMessage());
-        }
-    }
-
-    public void removeLike(Users user, long imageId) {
-        try {
-            List<Image> likedImages = user.getImagesLikes();
-			likedImages.removeIf(img -> img.getId() == imageId);
-        } catch (Exception e) {
-            System.err.println("Failed to remove like: " + e.getMessage());
-        }
-    }
-	
-	private String getLikedImagesString(Users user) {
-        if (user.getImagesLikes() == null || user.getImagesLikes().isEmpty()) {
-            return "";
-        } else{
-			return user.getImagesLikes().stream()
-										.map(img -> String.valueOf(img.getId()))
-									 	.collect(Collectors.joining(","));
+		try {
+			List<Image> likedImages = user.getImagesLikes();
+			if (likedImages.stream().noneMatch(img -> img.getId() == imageId)) {
+				imageDao.retrieve(imageId).ifPresent(likedImages::add);
+				updateLikesInDB(user);
+			}
+		} catch (Exception e) {
+			System.err.println("Failed to add like: " + e.getMessage());
 		}
-    }
+	}
+	
+    public void removeLike(Users user, long imageId) {
+		try {
+			List<Image> likedImages = user.getImagesLikes();
+			likedImages.removeIf(img -> img.getId() == imageId);
+			updateLikesInDB(user);
+		} catch (Exception e) {
+			System.err.println("Failed to remove like: " + e.getMessage());
+		}
+	}
+	
+	
+	private java.sql.Array getLikedImagesArray(Users user) {
+		try {
+			List<Image> likedImages = user.getImagesLikes();
+			Long[] likedImageIds = likedImages.stream()
+											  .map(Image::getId)
+											  .toArray(Long[]::new);
+			return jdbcTemplate.getDataSource().getConnection().createArrayOf("BIGINT", likedImageIds);
+		} catch (Exception e) {
+			System.err.println("Erreur conversion likes_images: " + e.getMessage());
+			return null;
+		}
+	}
+	
 
-	private List<Image> parseLikesImages(String likedImagesStr) {
-        List<Image> likedImages = new ArrayList<>();
-        if (likedImagesStr != null && !likedImagesStr.isEmpty()) {
-            String[] likedIds = likedImagesStr.split(",");
-            for (String id : likedIds) {
-                try {
-                    long imageId = Long.parseLong(id.trim());
-                    Optional<Image> img = imageDao.retrieve(imageId);
-                    img.ifPresent(likedImages::add);
-                } catch (NumberFormatException e) {
-                    System.err.println("Invalid image ID in liked images: " + id);
-                }
-            }
-        }
-        return likedImages;
-    }
+	private List<Image> parseLikesImages(java.sql.Array sqlArray) {
+		List<Image> likedImages = new ArrayList<>();
+		if (sqlArray != null) {
+			try {
+				Long[] imageIds = (Long[]) sqlArray.getArray();
+				for (Long imageId : imageIds) {
+					imageDao.retrieve(imageId).ifPresent(likedImages::add);
+				}
+			} catch (Exception e) {
+				System.err.println("Erreur lors de la conversion des likes_images: " + e.getMessage());
+			}
+		}
+		return likedImages;
+	}
 }

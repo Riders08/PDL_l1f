@@ -44,11 +44,9 @@ public class ImageDao implements Dao<Image> {
   public void init() {
     System.out.println("appel Initiliasation imageDao");
     Optional<Users> user = userDao.retrieve(1);
-    System.out.println(user.isPresent());
-    System.out.println("appel 0");
+    System.out.println(user.isPresent() + "c'est bon!");
     if(user.isPresent()){
       Users Admin = user.get();
-      System.out.println("appel 1");
       if (Admin != null && Admin.getRole()) {
         File currentDir = new File("").getAbsoluteFile();
         File root = currentDir.getParentFile();
@@ -72,7 +70,6 @@ public class ImageDao implements Dao<Image> {
         }
       }else{
         System.err.println("Admin user not found");
-        userDao.create(new Users(1, "admin", "admin", true, null));
       }
   }
 
@@ -128,7 +125,6 @@ public class ImageDao implements Dao<Image> {
           }
           File imageFile = new File(testDir, img.getName());
           Files.write(imageFile.toPath(), img.getData());
-          System.out.println("Image sauvegardée dans le dossier de test : " + imageFile.getAbsolutePath());
         } else {
           String sql_count = "SELECT COUNT(*) FROM " + TABLE_NAME + " WHERE name = ?";
           int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
@@ -175,11 +171,11 @@ public class ImageDao implements Dao<Image> {
   }
 
   @Override
-public void update(final Image img, final String[] params) {
+  public void update(final Image img, final String[] params) {
     String newName = Objects.requireNonNull(params[0], "Name cannot be null");
     String sql = "UPDATE " + TABLE_NAME + " SET name = ? WHERE name = ?";
     jdbcTemplate.update(sql, newName, img.getName());
-}
+  }
 
   @Override
   public void delete(final Image img) {
