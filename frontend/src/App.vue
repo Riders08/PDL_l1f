@@ -106,6 +106,7 @@ h1 {
   padding: 0;
   overflow: hidden;
   background-color: rgb(23, 1, 105);
+  width: 100vw;
 }
 li {
   float: left;

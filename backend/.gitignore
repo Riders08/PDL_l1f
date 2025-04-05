@@ -36,3 +36,5 @@ build/
 *.jpg
 *.jpeg
 *.png
+
+/src/main/resources/public/index.html
