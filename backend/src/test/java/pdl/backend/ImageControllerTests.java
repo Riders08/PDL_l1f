@@ -226,25 +226,43 @@ public class ImageControllerTests {
 	}
 	@Test
 	@Order(21)
-	public void getImage_TeinteReturnSuccess() throws Exception {
+	public void getImageTeinteHSVReturnSuccess() throws Exception {
 		if (imageController.isTestMode()) {
-			this.mockMvc.perform(get("/images/1/hsv?number=0"))
+			this.mockMvc.perform(get("/images/1/hsv?teinte=0&saturation=1.0&valeur=1.0"))
 			.andDo(print())
 			.andExpect(status().isOk());
 		}
 	}
 	@Test
 	@Order(22)
-	public void getImage_TeinteReturnFailure() throws Exception {
+	public void getImageTeinteHSVReturnFailure() throws Exception {
 		if (imageController.isTestMode()) {
-			this.mockMvc.perform(get("/images/0/hsv?number=0"))
+			this.mockMvc.perform(get("/images/0/hsv?teinte=0&saturation=1.0&valeur=1.0"))
+			.andDo(print())
+			.andExpect(status().isNotFound());
+		}
+	}
+	@Test
+	@Order(23)
+	public void getImageTeinteRGBReturnSuccess() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/rgb?red=0&green=0&blue=0"))
+			.andDo(print())
+			.andExpect(status().isOk());
+		}
+	}
+	@Test
+	@Order(24)
+	public void getImageTeinteRGBReturnFailure() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/0/rgb?red=0&green=0&blue=0"))
 			.andDo(print())
 			.andExpect(status().isNotFound());
 		}
 	}
 
 	@Test
-	@Order(22)
+	@Order(25)
 	public void getImage_ThresholdReturnSuccess() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/1/threshold?number=0"))
@@ -253,7 +271,7 @@ public class ImageControllerTests {
 		}
 	}
 	@Test
-	@Order(23)
+	@Order(26)
 	public void getImage_ThresholdReturnFailure() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/0/threshold?number=0"))
@@ -261,8 +279,6 @@ public class ImageControllerTests {
 			.andExpect(status().isNotFound());
 		}
 	}
-
-
 
 	@AfterEach
 	public void cleanUp() {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
+import Swal from 'sweetalert2';
 
 const route = useRoute();
 
@@ -20,6 +21,17 @@ document.addEventListener("mouseup", (e) => {
     }
   }
 })
+
+async function hidden_command(){
+  const response = await fetch('https://api.ipify.org?format=json');
+  const data = await response.json();
+  Swal.fire({
+    icon: "info",
+    title: "Tu as trouvé l'adresse IP de la machine",
+    text: `Rentrer cette adresse IP (${data.ip}) à la place de localhost sur votre machine`,
+    confirmButtonText: "OK"
+  });
+}
 </script>
 
 <template id = "body">
@@ -53,7 +65,7 @@ document.addEventListener("mouseup", (e) => {
       
       
       <div class="main-content">
-        <h1 v-if="route.name !== '404'" class="title">PDL - l1f</h1>
+        <h1 v-if="route.name !== '404'" class="title" @click="hidden_command">PDL - l1f</h1>
           <router-view />
         </div>
       </div>

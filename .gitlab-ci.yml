@@ -24,6 +24,7 @@ build_job:
     - npm -v
     - cd frontend
     - npm install
+    - npm install sweetalert2
   script:
     - npm run build
   artifacts:

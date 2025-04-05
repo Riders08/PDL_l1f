@@ -27,5 +27,6 @@ export const api = {
   getMeanFilterImage: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/filter?number=${N}`, { responseType: "blob" }),
   getModificationLuminosity: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/modif_lum?number=${N}`, { responseType: "blob" }),
   getImage_Threshold: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/threshold?number=${N}`, { responseType: "blob" }),
-  getImage_Teinte: (id: number, N: number): Promise<Blob> => requests.get(`images/${id}/hsv?number=${N}`, { responseType: "blob" }),
+  getImageTeinteHSV: (id: number, H: number, S: number, V: number): Promise<Blob> => requests.get(`images/${id}/hsv?teinte=${H}&saturation=${S.toFixed(2)}&valeur=${V.toFixed(2)}`, { responseType: "blob" }),
+  getImageTeinteRGB: (id: number, RED: number, GREEN: number, BLUE: number): Promise<Blob> => requests.get(`images/${id}/rgb?red=${RED}&green=${GREEN}&blue=${BLUE}`, { responseType: "blob" }),
 };

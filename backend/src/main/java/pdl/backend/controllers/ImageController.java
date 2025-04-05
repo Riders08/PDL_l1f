@@ -365,7 +365,7 @@ public class ImageController {
   } // exemple d'appel = GET http://localhost:8181/images/{id}/modif_lum?number=30
 
   @RequestMapping(value = "/images/{id}/hsv", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
-  public ResponseEntity<?> getImage_Teinte(@PathVariable("id") long id, @RequestParam("number") int number) {
+  public ResponseEntity<?> getImageTeinteHSV(@PathVariable("id") long id, @RequestParam("teinte") int teinte, @RequestParam("saturation") float saturation, @RequestParam("valeur") float valeur) {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
       Planar<GrayF32> input = Conversion.convertHSV(image.get());
@@ -378,7 +378,7 @@ public class ImageController {
           Planar<GrayF32> input_image_png = Conversion.convertHSV(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           Planar<GrayF32> output = new Planar<>(GrayF32.class, input_image_png.width,input_image_png.height, numBands);
-          GrayLevelProcessing.filter_teinter(input_image_png, output, number);
+          GrayLevelProcessing.filter_HSV(input, output, teinte, saturation, valeur);
           ColorHsv.hsvToRgb(output,output);
           byte[] img_HSV = Conversion.convertHSVEnJPEG(output,extension);
           return new ResponseEntity<>(img_HSV,HttpStatus.OK);
@@ -388,7 +388,7 @@ public class ImageController {
       }else{
         int numBands = input.getNumBands();
         Planar<GrayF32> output = new Planar<>(GrayF32.class, input.width,input.height, numBands);
-        GrayLevelProcessing.filter_teinter(input, output, number);
+        GrayLevelProcessing.filter_HSV(input, output, teinte, saturation, valeur);
         ColorHsv.hsvToRgb(output,output);
         byte[] img_HSV = Conversion.convertHSVEnJPEG(output,extension);
         return new ResponseEntity<>(img_HSV,HttpStatus.OK);
@@ -396,6 +396,38 @@ public class ImageController {
     }
     return new ResponseEntity<>("Image => " + id + " is not found !", HttpStatus.NOT_FOUND );
   } // exemple d'appel = GET http://localhost:8181/images/{id}/hsv?number=200
+
+  @RequestMapping(value = "/images/{id}/rgb", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImageTeinteRGB(@PathVariable("id") long id, @RequestParam("red") int red, @RequestParam("green") int green, @RequestParam("blue") int blue) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
+          GrayLevelProcessing.filter_rgb(input, output, red, green, blue);
+          byte[] img_RGB = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(img_RGB,HttpStatus.OK);
+        } catch (IOException e) {
+          return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayU8> output = new Planar<>(GrayU8.class, input.width,input.height, numBands);
+        GrayLevelProcessing.filter_rgb(input, output, red, green, blue);
+        byte[] img_RGB = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(img_RGB,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("Image => " + id + " is not found !", HttpStatus.NOT_FOUND );
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/rgb?red=200&green=0&blue=0
+
 
   @RequestMapping(value = "/images/{id}/threshold", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage_Threshold(@PathVariable("id")long id, @RequestParam("number") int N){

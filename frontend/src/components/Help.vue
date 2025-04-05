@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import Swal from 'sweetalert2';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 
@@ -39,6 +40,12 @@ async function showImage() {
 }
 
 (async () => {
+  Swal.fire({
+    title: "Page 404 !",
+    text: "Attention,tu es perdu.",
+    icon: "warning",
+    footer: '<p>Tu peux revenir à l acceuil juste </p><a href="http://localhost:8181/">ici</a>'
+  });
   console.log("Données de l'API récupérées : ", await api.getImageList());
   for(let i =0 ;i<imageList.value.length;i++){
     console.log(imageList.value[i].name);
