@@ -1,46 +1,53 @@
 package pdl.backend.controllers;
 
-import boofcv.struct.image.GrayF32;
-import boofcv.struct.image.GrayU8;
-import boofcv.struct.image.Planar;
-import boofcv.io.image.ConvertBufferedImage;
-import pdl.backend.imageprocessing.*;
-import pdl.backend.Image;
-import pdl.backend.ImageDao;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.lang.StackWalker.Option;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-
-import boofcv.alg.color.ColorHsv;
-import boofcv.core.image.ConvertImage;
-import javax.imageio.ImageIO;
-import java.io.ByteArrayInputStream;
-import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import javax.imageio.ImageIO;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 // J'ai décidé de raccourcir toutes ces importations d'annotation autant tous mettre
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import boofcv.alg.color.ColorHsv;
+import boofcv.io.image.ConvertBufferedImage;
+import boofcv.struct.image.GrayF32;
+import boofcv.struct.image.GrayU8;
+import boofcv.struct.image.Planar;
+import pdl.backend.Image;
+import pdl.backend.ImageDao;
+import pdl.backend.imageprocessing.Conversion;
+import pdl.backend.imageprocessing.Convolution;
+import pdl.backend.imageprocessing.GrayLevelProcessing;
+import pdl.backend.imageprocessing.HistogramMatching;
+
 
 @RestController
+
 public class ImageController {
 
   @Autowired
   private ObjectMapper mapper;
-
   private final ImageDao imageDao;
   private boolean isTestMode = false;
 
@@ -58,7 +65,7 @@ public class ImageController {
     return this.isTestMode;
   }
 
-
+  
   @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
@@ -97,31 +104,34 @@ public class ImageController {
   }
    // curl -X DELETE "http://localhost:8181/images/1" 
 
+  
+
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
     String contentType = file.getContentType();
-    boolean isJpeg = contentType.equals(MediaType.IMAGE_JPEG.toString());
-    boolean isPng = contentType.equals(MediaType.IMAGE_PNG.toString());
-    boolean isGif = contentType.equals(MediaType.IMAGE_GIF_VALUE.toString());
-    if (!isJpeg && !isPng && !isGif){
-      return new ResponseEntity<>("Only JPEG, GIF and PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
-    }
-
-    try {
-      BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
-      Path path_folder_img;
-      if(isTestMode){
-        path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
-      }else{
-        path_folder_img = Paths.get("../images").resolve(file.getOriginalFilename());
-        // Image temporaire pour recuperer le type
-        Image tempImage = new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), MediaType.APPLICATION_OCTET_STREAM);
-        MediaType mediaType = tempImage.extractMediaType(file.getName());
-        imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), mediaType));
+    if (contentType != null){
+      boolean isJpeg = contentType.equals(MediaType.IMAGE_JPEG.toString());
+      boolean isPng = contentType.equals(MediaType.IMAGE_PNG.toString());
+      boolean isGif = contentType.equals(MediaType.IMAGE_GIF_VALUE.toString());
+      if (!isJpeg && !isPng && !isGif){
+        return new ResponseEntity<>("Only JPEG, GIF and PNG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
       }
-      Files.copy(file.getInputStream(), path_folder_img);
-    } catch (IOException e) {
-      return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
+      try {
+        BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(file.getBytes()));
+        Path path_folder_img;
+        if(isTestMode){
+          path_folder_img = Paths.get("src/main/resources/images").resolve(file.getOriginalFilename());
+        }else{
+          path_folder_img = Paths.get("../images").resolve(file.getOriginalFilename());
+          // Image temporaire pour recuperer le type
+          Image tempImage = new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), MediaType.APPLICATION_OCTET_STREAM,1);
+          MediaType mediaType = tempImage.extractMediaType(file.getName());
+          imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), mediaType,1));
+        }
+        Files.copy(file.getInputStream(), path_folder_img);
+      } catch (IOException e) {
+        return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
+      }
     }
     return new ResponseEntity<>("Image uploaded", HttpStatus.CREATED);
   }
@@ -232,7 +242,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
 
           Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
@@ -263,7 +273,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
           int numBands = input_image_png.getNumBands();
@@ -303,7 +313,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           if (input_image_png.getNumBands() == 3){
             GrayLevelProcessing.extension_image_color(input_image_png);
@@ -339,7 +349,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           if(input_image_png.getNumBands() == 3){
             GrayLevelProcessing.modification_luminosity_color(input_image_png, N);
@@ -368,13 +378,14 @@ public class ImageController {
   public ResponseEntity<?> getImageTeinteHSV(@PathVariable("id") long id, @RequestParam("teinte") int teinte, @RequestParam("saturation") float saturation, @RequestParam("valeur") float valeur) {
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()){
-      Planar<GrayF32> input = Conversion.convertHSV(image.get());
+      Planar<GrayF32> input ;
       String[] recup = image.get().getName().split("\\.");
       String extension = recup[1];
       if (extension.equals("png")) {
         try {
+          input = Conversion.convertHSV(image.get());
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayF32> input_image_png = Conversion.convertHSV(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           Planar<GrayF32> output = new Planar<>(GrayF32.class, input_image_png.width,input_image_png.height, numBands);
@@ -386,6 +397,7 @@ public class ImageController {
           return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
         }
       }else{
+        input = Conversion.convertHSV(image.get());
         int numBands = input.getNumBands();
         Planar<GrayF32> output = new Planar<>(GrayF32.class, input.width,input.height, numBands);
         GrayLevelProcessing.filter_HSV(input, output, teinte, saturation, valeur);
@@ -407,7 +419,7 @@ public class ImageController {
       if (extension.equals("png")) {
         try {
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
@@ -439,7 +451,7 @@ public class ImageController {
       if (extension.equals("png")) {
         try {
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           if (numBands == 3) {

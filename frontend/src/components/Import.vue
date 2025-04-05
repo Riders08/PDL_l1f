@@ -10,7 +10,7 @@ function submitFile() {
     const file = target.value.files[0];
     if (file === undefined){
       Swal.fire({
-          icon: "error",
+          icon: "error", 
           title: "Importation failed!",
           text: "Veuiller rentrer une image valide!",
           confirmButtonText: "OK"

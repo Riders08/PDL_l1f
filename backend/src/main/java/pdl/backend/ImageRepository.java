@@ -21,6 +21,7 @@ public class ImageRepository implements InitializingBean {
                 + "data BYTEA NOT NULL, "
                 + "size TEXT NOT NULL, "
                 + "type TEXT NOT NULL, "
+                + "user_id BIGINT NOT NULL, "
                 + "histogram_2d INTEGER[][], "
                 + "histogram_3d INTEGER[][][], "
                 + "test vector(360)"
