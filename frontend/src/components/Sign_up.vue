@@ -1,55 +1,145 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import router from '../router';
 import { api } from '../http-api';
-import type { ImageType } from '../image';
+import type { UtilisateurType } from '../utilisateur';
+import Swal from 'sweetalert2';
 
-const selectedId = ref<number | null>(null);
-const imageList = ref<ImageType[]>([]);
-const imageSrc = ref<string | null>(null);
 
-getImageList();
+//const selectedId = ref<number | null>(null);
+const utilisateursList = ref<UtilisateurType[]>([]);
+const username = ref<string|"">("");
+const password = ref<string|"">("");
+const password_repeat = ref<string|"">("");
 
-function getImageList() {
-  api.getImageList().then((data) => {
-    imageList.value = data;
+
+
+(async () => {
+  await getUtilisateursList();
+  console.log("Tu es arrivé sur la page de création de compte,")
+  Swal.fire({
+    icon: "info", 
+    title: "Welcome to your new home!",
+    text: "It's necessary to think a good password !",
+    confirmButtonText: "OK"
+  });
+})();
+
+
+function getUtilisateursList() {
+  api.getUtilisateurs().then((data) => {
+    utilisateursList.value = data
   }).catch(e => {
     console.log(e.message);
   });
 }
 
-async function showImage() {
-  if (selectedId.value !== null) {
-    try {
-      const imageBlob: Blob = await api.getImage(selectedId.value);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        imageSrc.value = reader.result as string;
-      };
-      reader.readAsDataURL(imageBlob);
-    } catch (error) {
-      console.error("Erreur lors de la récupération de l'image", error);
-    }
-  }
+function helpUsername() {
+  Swal.fire({
+      icon: "info", 
+      title: "Information",
+      text: "Attention, your username cannot be a empty word, it's necessary to have one characters",
+      confirmButtonText: "OK"
+  });
 }
 
-function give_more_details(){
-  router.push(`image/${selectedId.value}`);
+function helpPassword() {
+  Swal.fire({
+      icon: "info", 
+      title: "Information",
+      text: "Attention, your password must have at least 5 characters",
+      confirmButtonText: "OK"
+  });
 }
+
+
+function createNewAccount() {
+  if (password.value !== password_repeat.value) {
+    Swal.fire({
+      icon: "error",
+      title: "Oops...",
+      text: "Passwords do not match!",
+    });
+    return;
+  }
+  if (password.value?.length < 5) {
+    Swal.fire({
+      icon: "error",
+      title: "Oops...",
+      text: "Passwords do not match! Check Help",
+    });
+    return;
+  }
+  if (username.value.length === 0) {
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Username",
+      text: "Please check your username, Check Help",
+    });
+    return;
+  }
+  if (password.value.length === 0) {
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Password",
+      text: "Please check your password, Check Help",
+    });
+    return;
+  }
+  api.createUtilisateur({ username: username.value || "", password: password.value || "" })
+    .then(() => {
+      Swal.fire({
+        icon: "success",
+        title: "Account created!", 
+        text: "Welcome aboard 🚀", 
+        confirmButtonText: "OK"
+      });
+    })
+    .catch(e => {
+      Swal.fire({
+        title:"Error", 
+        text: "Couldn't create account: " + e.message, 
+        icon:"error"});
+    });
+}
+
+
+
 </script>
 
 <template>
   <div class="home">
-    <h3>Choose an image</h3>
+    <h3>Create an account</h3>
     <div>
-      <select v-model="selectedId" @change="showImage">
-        <option value="" disabled selected>Choose an Image, if you didn't understand before</option>
-        <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
-      </select>
+      <div class="username_create">
+        <h4>Create Username</h4>
+        <input 
+        type="text" 
+        class="input"
+        v-model="username"
+        @input="">
+        <button class="help-username" @click="helpUsername">Help</button>
+      </div>
+      <div class="password_create">
+        <h4>Create Password</h4>
+        <input 
+          type="text" 
+          class="input"
+          v-model="password"
+        @input="">
+        <button class="help-password" @click="helpPassword">Help</button>
+      </div>
+      <div class="password_verified">
+        <h4>Repeat a second time your Password</h4>
+        <input 
+          type="text" 
+          class="input"
+          v-model="password_repeat"
+        @input="">
+      </div>
     </div>
-    <div v-if="imageSrc" class="image-preview" @click="give_more_details">
-      <img :src="imageSrc" alt="Selected Image" />
-    </div>
+      <div>
+        <button @click="createNewAccount">Sign Up</button>
+      </div>
   </div>
 </template>
 
