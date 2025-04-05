@@ -15,14 +15,15 @@ public class ImageRepository implements InitializingBean {
     public void afterPropertiesSet() throws Exception {
         try {
             String createTableSQL = 
-                "CREATE TABLE IF NOT EXISTS image_repository ("
+                "CREATE TABLE IF NOT EXISTS image_repository_test ("
                 + "id BIGSERIAL PRIMARY KEY, "
                 + "name VARCHAR(255) NOT NULL, "
                 + "data BYTEA NOT NULL, "
                 + "size TEXT NOT NULL, "
                 + "type TEXT NOT NULL, "
                 + "histogram_2d INTEGER[][], "
-                + "histogram_3d INTEGER[][][]"
+                + "histogram_3d INTEGER[][][], "
+                + "test vector(360)"
                 + ")";
             jdbcTemplate.execute(createTableSQL);
         } catch (Exception e) {
