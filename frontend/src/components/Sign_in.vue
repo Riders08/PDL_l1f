@@ -1,60 +1,110 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import router from '../router';
 import { api } from '../http-api';
-import type { ImageType } from '../image';
+import type { UtilisateurType } from '../utilisateur';
+import router from '../router';
+import Swal from 'sweetalert2';
 
-const selectedId = ref<number | null>(null);
-const imageList = ref<ImageType[]>([]);
-const imageSrc = ref<string | null>(null);
 
-getImageList();
+//const selectedId = ref<number | null>(null);
+const utilisateursList = ref<UtilisateurType[]>([]);
+const username = ref<string|"">("");
+const password = ref<string|"">("");
 
-function getImageList() {
-  api.getImageList().then((data) => {
-    imageList.value = data;
+
+
+(async () => {
+  await getUtilisateursList();
+  console.log("Tu es arrivé sur la page de création de compte,")
+})();
+
+function connectionAccount(username: string, password: string){
+  if (UsernameNotExist(username)) {
+    Swal.fire({
+      icon: "error",
+      title: "Username does not exist",
+      footer: '<p>We couldn t find your account, if you haven t create a account, click </p><a href="http://localhost:8181/sign_up">here</a>',
+    });
+    return;
+  }
+  if(UsernameFindButPasswordIncorrect(username,password)){
+    Swal.fire({
+      icon: "error",
+      title: "Password is incorrect",
+      text: "Your password is incorrect, the password given is not assign with this username"
+    });
+    return
+  }
+  api.getConnection(username,password)
+    .then(() => {
+      router.push(`utilisateurs/${username}`);
+    }).catch(e => {
+      Swal.fire({
+        icon: "error",
+        title: "Error Connection",
+        text: e
+      })
+    })
+}
+
+function getUtilisateursList() {
+  api.getUtilisateurs().then((data) => {
+    utilisateursList.value = data
   }).catch(e => {
     console.log(e.message);
   });
 }
 
-async function showImage() {
-  if (selectedId.value !== null) {
-    try {
-      const imageBlob: Blob = await api.getImage(selectedId.value);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        imageSrc.value = reader.result as string;
-      };
-      reader.readAsDataURL(imageBlob);
-    } catch (error) {
-      console.error("Erreur lors de la récupération de l'image", error);
+function UsernameNotExist(username: string){
+  for(let i  = 0 ;i< utilisateursList.value.length;i++){
+    if(username === utilisateursList.value[i].username){
+      return false;
     }
   }
+  return true;
 }
 
-function give_more_details(){
-  router.push(`image/${selectedId.value}`);
+function UsernameFindButPasswordIncorrect(username: string, password: string){
+  for(let i = 0;i < utilisateursList.value.length;i++){
+    if(username === utilisateursList.value[i].username && password !== utilisateursList.value[i].password){
+      return true;
+    }
+  }
+  return false;
 }
+
+
 </script>
 
 <template>
-  <div class="home">
-    <h3>Choose an image</h3>
+  <div class="Sign_in">
+    <h3>Create an account</h3>
     <div>
-      <select v-model="selectedId" @change="showImage">
-        <option value="" disabled selected>Choose an Image, if you didn't understand before</option>
-        <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
-      </select>
+      <div class="connection_account">
+        <h4>Connection in your Account</h4>
+        <input 
+        type="text" 
+        class="input"
+        v-model="username"
+        @input="">
+      </div>
+      <div class="password_create">
+        <h4>Create Password</h4>
+        <input 
+          type="password" 
+          class="input"
+          v-model="password"
+        @input="">
+      </div>
     </div>
-    <div v-if="imageSrc" class="image-preview" @click="give_more_details">
-      <img :src="imageSrc" alt="Selected Image" />
-    </div>
+      <div>
+        <button @click="connectionAccount(username, password)">Sign In</button>
+      </div>
   </div>
 </template>
 
 <style scoped>
-  .home {
+  .Sign_in {
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -39,6 +39,7 @@ public class UsersDao implements Dao<Users> {
 
 	@PostConstruct
 	public void init(){
+		//clearTable();
 		System.out.println("appel Initiliasation usersDao");
 		Optional<Users> admin = retrieve(1);
 		if (admin.isEmpty()){
@@ -46,14 +47,14 @@ public class UsersDao implements Dao<Users> {
 		}
 	}
 
-	/*public void clearTable() {
+	public void clearTable() {
 		try {
 		  String sql = "TRUNCATE TABLE " + TABLE_USERS + " RESTART IDENTITY";
 		  jdbcTemplate.execute(sql);
 		} catch (Exception e) {
 			System.err.println("Failed to clear table_users: " + e.getMessage());
 		}
-	}*/
+	}
 
 	@Override
 	public Optional<Users> retrieve(long id){
@@ -71,6 +72,25 @@ public class UsersDao implements Dao<Users> {
 			return Optional.of(user);
 		} catch(Exception e){
 			System.err.println("Failed to retrieve user: " + e.getMessage() + ", id was " + id);
+			return Optional.empty();
+		}
+	}
+
+	public Optional<Users> retrieve(String username, String password){
+		try{
+			System.out.println("appel retrieve, version connexion");
+			String sql = "SELECT id, username, password, isAdmin, images_like FROM " + TABLE_USERS + " WHERE username = ? AND password = ?";
+			Users user = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
+				new Users(
+				rs.getLong("id"),
+				rs.getString("username"),
+				rs.getString("password"),
+				rs.getBoolean("isAdmin"),
+				parseLikesImages(rs.getArray("images_like"))
+			), username, password);
+			return Optional.of(user);
+		} catch (Exception e){
+			System.err.println("Failed to recup user with this informations " + e.getMessage() + ", username was " + username);
 			return Optional.empty();
 		}
 	}

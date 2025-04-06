@@ -17,6 +17,7 @@ const requests = {
 };
 
 export const api = {
+  getConnection: (username: string, password: string): Promise<Blob> => requests.get(`utilisateurs/${username}/${password}`, { responseType: "blob" }),
   getUtilisateurs:(): Promise<UtilisateurType[]> => requests.get('utilisateurs', {}), 
   getUtilisateur: (id: number): Promise<Blob> => requests.get(`utilisateurs/${id}`, { responseType: "blob" }),
   createUtilisateur: (data: { username: string; password: string }): Promise<UtilisateurType> => {const params = new URLSearchParams(); params.append('username', data.username); params.append('password', data.password); return instance.post('utilisateurs', params, { headers: { 'Content-Type': 'application/x-www-form-urlencoded' },}).then(responseBody);},

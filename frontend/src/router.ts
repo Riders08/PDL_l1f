@@ -15,6 +15,12 @@ const routes: Array<RouteRecordRaw> = [
     props: ({ params }) => ({ id: Number(params.id) || 0 })
   },
   {
+    path: "/utilisateurs/:username",
+    name: "utilisateurDetail",
+    component: () => import("./components/UtilisateurDetail.vue"),
+    props: ({ params }) => ({ username: String(params.username) || '' ,  password: String(params.password) || ''})
+  },
+  {
     path: "/import",
     name: "import",
     component: () => import("./components/Import.vue"),

@@ -33,6 +33,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController
@@ -42,22 +46,31 @@ public class UtilisateursController {
   @Autowired
   private ObjectMapper mapper;
   private final UsersDao usersDao;
-  private boolean isTestMode = false;
+  private boolean isConnected = false;
 
 
   public UtilisateursController(UsersDao usersDao) {
     this.usersDao = usersDao;
   }
 
-  public void setTestMode(boolean isTestMode){
-    this.isTestMode = isTestMode;
-    this.usersDao.setTestMode(isTestMode);
+  public void setTestMode(boolean isConnected){
+    this.isConnected = isConnected;
+    this.usersDao.setTestMode(isConnected);
   }
 
-  public boolean isTestMode(){
-    return this.isTestMode;
+  public boolean isConnected(){
+    return this.isConnected;
   }
 
+  @RequestMapping(value = "/utilisateurs/{username}/{password}", method=RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ResponseEntity<?> getConnection(@PathVariable("username") String username, @PathVariable("password") String password ) {
+    Optional<Users> user = usersDao.retrieve(username, password);
+    if (user.isPresent()){
+      return ResponseEntity.ok().body(user.get());
+    }
+    return new ResponseEntity<>("This user with this username and password does not exist", HttpStatus.NOT_FOUND);
+  } // curl -X GET "http://localhost:8181/utilisateurs/admin/Lucas&KyrianBOSS"
+  
   @RequestMapping(value = "/utilisateurs/{id}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<?> getUtilisateur(@PathVariable("id") long id) {
     System.out.println("Requête reçue pour l'ID: " + id); 
@@ -129,4 +142,5 @@ public class UtilisateursController {
     return nodes;
   } // curl -X GET "http://localhost:8181/images" --output images.json
 
+ 
 }

@@ -124,7 +124,7 @@ function createNewAccount() {
 </script>
 
 <template>
-  <div class="home">
+  <div class="Sign_up">
     <h3>Create an account</h3>
     <div>
       <div class="username_create">
@@ -139,7 +139,7 @@ function createNewAccount() {
       <div class="password_create">
         <h4>Create Password</h4>
         <input 
-          type="text" 
+          type="password" 
           class="input"
           v-model="password"
         @input="">
@@ -148,7 +148,7 @@ function createNewAccount() {
       <div class="password_verified">
         <h4>Repeat a second time your Password</h4>
         <input 
-          type="text" 
+          type="password" 
           class="input"
           v-model="password_repeat"
         @input="">
@@ -161,7 +161,7 @@ function createNewAccount() {
 </template>
 
 <style scoped>
-  .home {
+  .Sign_up {
     display: flex;
     flex-direction: column;
     align-items: center;
