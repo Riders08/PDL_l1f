@@ -40,7 +40,6 @@ public class ImageDao implements Dao<Image> {
     this.isTestMode = testMode;
   }
 
-  @PostConstruct
   public void init() {
     System.out.println("appel Initiliasation imageDao");
     Optional<Users> user = userDao.retrieve(1);

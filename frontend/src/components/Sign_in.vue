@@ -78,10 +78,10 @@ function UsernameFindButPasswordIncorrect(username: string, password: string){
 
 <template>
   <div class="Sign_in">
-    <h3>Create an account</h3>
+    <h3>Connection in your Account</h3>
     <div>
       <div class="connection_account">
-        <h4>Connection in your Account</h4>
+        <h4>Enter your Username</h4>
         <input 
         type="text" 
         class="input"
@@ -89,7 +89,7 @@ function UsernameFindButPasswordIncorrect(username: string, password: string){
         @input="">
       </div>
       <div class="password_create">
-        <h4>Create Password</h4>
+        <h4>Enter your Password</h4>
         <input 
           type="password" 
           class="input"

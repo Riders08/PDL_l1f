@@ -65,6 +65,7 @@ public class UtilisateursController {
   @RequestMapping(value = "/utilisateurs/{username}/{password}", method=RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<?> getConnection(@PathVariable("username") String username, @PathVariable("password") String password ) {
     Optional<Users> user = usersDao.retrieve(username, password);
+
     if (user.isPresent()){
       return ResponseEntity.ok().body(user.get());
     }

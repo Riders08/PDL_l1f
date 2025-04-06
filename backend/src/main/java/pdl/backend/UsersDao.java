@@ -21,8 +21,7 @@ public class UsersDao implements Dao<Users> {
 	@Autowired
   	private JdbcTemplate jdbcTemplate;
 	private static String TABLE_USERS = "users_repository";
-	private boolean isTestMode = false;
- 	private static final String TEST_FOLDER = "src/main/resources/images";
+	private boolean isConnected = false;
 
 
 	@Autowired
@@ -32,18 +31,22 @@ public class UsersDao implements Dao<Users> {
 
 	}
 
-	public void setTestMode(boolean testMode) {
-		this.isTestMode = testMode;
+	public void setTestMode(boolean isConnected) {
+		this.isConnected = isConnected;
 	}
 	
 
-	@PostConstruct
 	public void init(){
 		//clearTable();
+
 		System.out.println("appel Initiliasation usersDao");
 		Optional<Users> admin = retrieve(1);
 		if (admin.isEmpty()){
 			createDefaultAdmin();
+		}
+		syncUsers(admin.get());
+		for(Image image: admin.get().getOurImages()){
+			System.out.println(image.getName());
 		}
 	}
 
@@ -69,6 +72,7 @@ public class UsersDao implements Dao<Users> {
 				rs.getBoolean("isAdmin"),
 				parseLikesImages(rs.getArray("images_like"))
 			), id);
+			syncUsers(user);
 			return Optional.of(user);
 		} catch(Exception e){
 			System.err.println("Failed to retrieve user: " + e.getMessage() + ", id was " + id);
@@ -88,6 +92,7 @@ public class UsersDao implements Dao<Users> {
 				rs.getBoolean("isAdmin"),
 				parseLikesImages(rs.getArray("images_like"))
 			), username, password);
+			syncUsers(user);
 			return Optional.of(user);
 		} catch (Exception e){
 			System.err.println("Failed to recup user with this informations " + e.getMessage() + ", username was " + username);
@@ -106,6 +111,7 @@ public class UsersDao implements Dao<Users> {
 					rs.getBoolean("isAdmin"),
 					parseLikesImages(rs.getArray("images_like"))
 				));
+				syncUsersAll(users);
 				return users;
 		} catch(Exception e){
 			System.err.println("Error initilisation Users => " + e.getMessage());
@@ -195,28 +201,6 @@ public class UsersDao implements Dao<Users> {
 		}
 		return likedImages;
 	}
-
-    public void addLike(Users user, long imageId) {
-		try {
-			List<Image> likedImages = user.getImagesLikes();
-			if (likedImages.stream().noneMatch(img -> img.getId() == imageId)) {
-				imageDao.retrieve(imageId).ifPresent(likedImages::add);
-				updateLikesInDB(user);
-			}
-		} catch (Exception e) {
-			System.err.println("Failed to add like: " + e.getMessage());
-		}
-	}
-	
-    public void removeLike(Users user, long imageId) {
-		try {
-			List<Image> likedImages = user.getImagesLikes();
-			likedImages.removeIf(img -> img.getId() == imageId);
-			updateLikesInDB(user);
-		} catch (Exception e) {
-			System.err.println("Failed to remove like: " + e.getMessage());
-		}
-	}
 	
 	
 	private java.sql.Array getLikedImagesArray(Users user) {
@@ -246,5 +230,32 @@ public class UsersDao implements Dao<Users> {
 			}
 		}
 		return likedImages;
+	}
+
+	private void syncUsers(Users user) {
+		try {
+		  List<Image> images = imageDao.retrieveAll();
+		  for (Image img : images) {
+			if (img.getUser_id() == user.getId()){
+				user.getOurImages().add(img);
+			} 
+		  }
+		} catch (Exception e) {
+		  System.err.println("Failed to sync user: " + e.getMessage());
+		}
+	}
+	private void syncUsersAll(List<Users> users){
+		try{
+			List<Image> images = imageDao.retrieveAll();
+			for(Users user: users){
+				for(Image img: images){
+					if(img.getUser_id() == user.getId()){
+						user.getOurImages().add(img);
+					}
+				}
+			}
+		}catch(Exception e) {
+			System.err.println("Failed to sync table users: " + e.getMessage());
+		}
 	}
 }
