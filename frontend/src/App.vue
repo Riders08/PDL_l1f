@@ -39,27 +39,31 @@ async function hidden_command(){
     <div id="app">
       <nav>
         <ul class = "Barre">
-          <li>
-            <router-link to="/" class="fas fa-home"> Home</router-link>
-          </li>
-          <li>
-            <router-link to="/import" class="fas fa-upload"> Import</router-link>
-          </li>
-          <li>
-            <router-link to="/save" class="fas fa-download"> Save</router-link>
-          </li>
-          <li >
-            <router-link to="/delete" class="fas fa-trash" > Delete</router-link>
-          </li>
-          <li>
-            <router-link to="/sign_in" class="fas fa-sign-in-alt"> Sign in</router-link>
-          </li>
-          <li>
-            <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
-          </li>
-          <li>
-            <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
-          </li>
+          <div class="left_barre">
+            <li>
+              <router-link to="/" class="fas fa-home"> Home</router-link>
+            </li>
+            <li>
+              <router-link to="/import" class="fas fa-upload"> Import</router-link>
+            </li>
+            <li>
+              <router-link to="/save" class="fas fa-download"> Save</router-link>
+            </li>
+            <li >
+              <router-link to="/delete" class="fas fa-trash" > Delete</router-link>
+            </li>
+          </div>
+          <div class="right_barre">
+            <li>
+              <router-link to="/sign_in" class="fas fa-sign-in-alt" > Sign in</router-link>
+            </li>
+            <li>
+              <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
+            </li>
+            <li>
+              <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
+            </li>
+          </div>          
         </ul>
       </nav>
       
@@ -101,7 +105,10 @@ h1 {
 }
 
 .Barre {
+  display: flex;
+  justify-content: center;
   list-style-type: none;
+  align-items: center;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -125,4 +132,16 @@ li a {
   list-style-type: none;
   margin-top: 1em;
 }
+
+.Barre .left_barre {
+  display: flex;
+}
+
+.Barre .right_barre {
+  margin-left: auto;
+  display: flex;
+  margin-right: 20px;
+}
+
+
 </style>

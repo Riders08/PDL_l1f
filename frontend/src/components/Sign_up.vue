@@ -33,6 +33,15 @@ function getUtilisateursList() {
   });
 }
 
+function UsernameIsAlreadyUsed(username: string){
+  for(let i  = 0 ;i< utilisateursList.value.length;i++){
+    if(username === utilisateursList.value[i].username){
+      return true;
+    }
+  }
+  return false;
+}
+
 function helpUsername() {
   Swal.fire({
       icon: "info", 
@@ -77,6 +86,14 @@ function createNewAccount() {
     });
     return;
   }
+  if (UsernameIsAlreadyUsed(username.value)) {
+    Swal.fire({
+      icon: "error",
+      title: "Username already used",
+      text: "Please choice an other username",
+    });
+    return;
+  }
   if (password.value.length === 0) {
     Swal.fire({
       icon: "error",
@@ -90,7 +107,7 @@ function createNewAccount() {
       Swal.fire({
         icon: "success",
         title: "Account created!", 
-        text: "Welcome aboard 🚀", 
+        text: "Welcome aboard", 
         confirmButtonText: "OK"
       });
     })
