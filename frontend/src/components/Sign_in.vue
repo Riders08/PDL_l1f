@@ -37,7 +37,7 @@ function connectionAccount(username: string, password: string){
   }
   api.getConnection(username,password)
     .then(() => {
-      router.push(`utilisateurs/${username}`);
+      router.push(`utilisateurs/${username}/${password}`);
     }).catch(e => {
       Swal.fire({
         icon: "error",

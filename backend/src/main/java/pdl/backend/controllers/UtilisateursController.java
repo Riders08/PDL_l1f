@@ -65,13 +65,25 @@ public class UtilisateursController {
   @RequestMapping(value = "/utilisateurs/{username}/{password}", method=RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<?> getConnection(@PathVariable("username") String username, @PathVariable("password") String password ) {
     Optional<Users> user = usersDao.retrieve(username, password);
-
     if (user.isPresent()){
+      isConnected = true;
       return ResponseEntity.ok().body(user.get());
     }
     return new ResponseEntity<>("This user with this username and password does not exist", HttpStatus.NOT_FOUND);
   } // curl -X GET "http://localhost:8181/utilisateurs/admin/Lucas&KyrianBOSS"
   
+  @RequestMapping(value = "/utilisateurs", method=RequestMethod.GET)
+  public ResponseEntity<?> getDeconnection(@PathVariable("username") String username, @PathVariable("password") String password ) {
+    Optional<Users> user = usersDao.retrieve(username, password);
+    if (user.isPresent()){
+      isConnected = false;
+      return ResponseEntity.ok().body(user.get());
+    }
+    return new ResponseEntity<>("This user with this username and password does not exist", HttpStatus.NOT_FOUND);
+  }
+
+
+
   @RequestMapping(value = "/utilisateurs/{id}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<?> getUtilisateur(@PathVariable("id") long id) {
     System.out.println("Requête reçue pour l'ID: " + id); 
