@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 import Swal from 'sweetalert2';
 
+
 const route = useRoute();
 
 document.addEventListener("mousedown", (e) => {
@@ -23,15 +24,16 @@ document.addEventListener("mouseup", (e) => {
 })
 
 async function hidden_command(){
-  const response = await fetch('https://api.ipify.org?format=json');
-  const data = await response.json();
+  const data = "Ce projet a été réalisée par les étudiants Kyrian Balavoine et Lucas Rivoal";
   Swal.fire({
     icon: "info",
-    title: "Tu as trouvé l'adresse IP de la machine",
-    text: `Rentrer cette adresse IP (${data.ip}) à la place de localhost sur votre machine`,
+    title: "Projet PDL",
+    text: `${data}`,
+    footer: "Eh oui, ce projet a été fait par deux étudiants et pas trois",
     confirmButtonText: "OK"
   });
 }
+
 </script>
 
 <template id = "body">
