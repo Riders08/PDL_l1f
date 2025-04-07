@@ -1,5 +1,6 @@
 import axios, { type AxiosResponse } from 'axios';
 import type { ImageType } from './image';
+import type { UtilisateurType } from './utilisateur';
 
 const instance = axios.create({
   baseURL: "/",
@@ -16,6 +17,11 @@ const requests = {
 };
 
 export const api = {
+  getConnection: (username: string, password: string): Promise<Blob> => requests.get(`utilisateurs/${username}/${password}`, { responseType: "blob" }),
+  getUtilisateurs:(): Promise<UtilisateurType[]> => requests.get('utilisateurs', {}), 
+  getUtilisateur: (id: number): Promise<Blob> => requests.get(`utilisateurs/${id}`, { responseType: "blob" }),
+  createUtilisateur: (data: { username: string; password: string }): Promise<UtilisateurType> => {const params = new URLSearchParams(); params.append('username', data.username); params.append('password', data.password); return instance.post('utilisateurs', params, { headers: { 'Content-Type': 'application/x-www-form-urlencoded' },}).then(responseBody);},
+  deleteUtilisateur: (id: number): Promise<void> => requests.delete(`utilisateurs/${id}`),
   getImageList: (): Promise<ImageType[]> => requests.get('images', {}),
   getImage: (id: number): Promise<Blob> => requests.get(`images/${id}`, { responseType: "blob" }),
   createImage: (form: FormData): Promise<ImageType> => requests.post('images', form),

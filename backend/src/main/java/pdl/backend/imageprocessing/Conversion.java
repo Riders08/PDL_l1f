@@ -3,7 +3,6 @@ package pdl.backend.imageprocessing;
 import pdl.backend.Image;
 import java.io.ByteArrayInputStream;
 import boofcv.alg.color.ColorHsv;
-import boofcv.core.image.ConvertImage;
 import java.io.ByteArrayOutputStream;
 
 import boofcv.struct.image.GrayF32;
