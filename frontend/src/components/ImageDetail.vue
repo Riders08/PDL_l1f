@@ -499,7 +499,7 @@ const valueBackground = computed(() => {
   }
 
   button:hover {
-    background-color: #224dda;
+    background-color: #5c5e64;
   }
 
   .button-option.active {
