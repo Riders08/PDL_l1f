@@ -35,9 +35,9 @@ build/
 pdl.code-workspace
 
 ### images ###
-*.png
-*.jpg
-*.jpeg
+/images/*.png
+/images/*.jpg
+/images/*.jpeg
 
 ### vite generated files ###
 **/dist/
