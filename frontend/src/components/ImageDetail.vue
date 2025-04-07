@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
@@ -30,7 +30,7 @@ const numberParamsTeinte = ref<number>(0); // paramètres number teinte que l'on
 const numberParamsSaturation = ref<number>(0); // paramètres number saturation que l'on souhaite
 const numberParamsValeur = ref<number>(0); // paramètres number valeur que l'on souhaite
 
-const Option = ref<string[]>(["default","griser","extension","threshold","modif_lum","filter","rgb","hsv"])
+const Option = ref<string[]>(["default","griser","extension","filter","threshold","luminosité","rgb","hsv"])
 const selectedOption = ref<string>('default'); // type d'images que l'on veut
 
 api.getImage(imageId.value)
@@ -164,6 +164,7 @@ function showRGB(){
 }
 
 function applyDescriptor(){
+  
   switch(selectedOption.value){
     case "default":
       showImageOrigin();
@@ -173,21 +174,6 @@ function applyDescriptor(){
       break;
     case "extension":
       showExtension();
-      break;
-    case "threshold":
-      showThreshold();
-      break;
-    case "hsv":
-      showHSV();
-      break;
-    case "rgb":
-      showRGB();
-      break;
-    case "filter":
-      showFilter();
-      break;
-    case "modif_lum":
-      showModif_Lum();
       break;
     default:
       console.log("Effet non implémentée...");
@@ -296,7 +282,15 @@ function takeOption(option: string) {
   } else{
     isSelect.value = !selectedOption.value;
   }
+  applyDescriptor();
 }
+const saturationBackground = computed(() => {
+  return `linear-gradient(to right, hsl(${numberParamsTeinte.value}, 0%, 50%), hsl(${numberParamsTeinte.value}, 100%, 50%))`;
+});
+
+const valueBackground = computed(() => {
+  return `linear-gradient(to right, #000, hsl(${numberParamsTeinte.value}, ${numberParamsSaturation.value * 100}%, 50%))`;
+});
 
 </script>
 
@@ -313,43 +307,84 @@ function takeOption(option: string) {
       </div>
 
       <transition name="slide">
-        <div v-if="selectedOption === 'threshold'" class="sub-options">
-          <label>Valeur Threshold :</label>
-          <input type="number" v-model="numberParams" min="-255" max="255" />
-        </div>
-      </transition>
-      <transition name="slide">
         <div v-if="selectedOption === 'filter'" class="sub-options">
           <label>Valeur Filtrage :</label>
           <input type="number" v-model="numberParams" min="0" max="100" />
+          <button @click="showFilter" class="button-print" :class="{active: isSelect}">Afficher</button>
         </div>
       </transition>
       <transition name="slide">
-        <div v-if="selectedOption === 'modif_lum'" class="sub-options">
-          <label>Modification de la luminosité :</label>
-          <input type="number" v-model="numberParams" min="-255" max="255" />
+        <div v-if="selectedOption === 'threshold'" class="sub-options">
+          <label>Threshold : {{ numberParams }}</label>
+          <input type="range" v-model.number="numberParams" min="0" max="255" class="slider-bw">
+          <button @click="showThreshold" class="button-print" :class="{active: isSelect}">Afficher</button>
+        </div>
+      </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'luminosité'" class="sub-options">
+          <label>Luminosité : {{ numberParams }}</label>
+          <input type="range" v-model.number="numberParams"  min="-255" max="255" class="slider-bw">
+          <button @click="showModif_Lum" class="button-print" :class="{active: isSelect}">Afficher</button>
         </div>
       </transition>
       <transition name="slide">
         <div v-if="selectedOption === 'rgb'" class="sub-options">
-          <label>R :</label> <input type="number" v-model="numberParamsRed" min="0" max="255" />
-          <label>G :</label> <input type="number" v-model="numberParamsGreen" min="0" max="255" />
-          <label>B :</label> <input type="number" v-model="numberParamsBlue" min="0" max="255" />
+          <div class="slider">
+            <label>R: {{ numberParamsRed }}</label>
+            <input type="range" v-model.number="numberParamsRed" min="0" max="255" class="slider-red">
+            <label>G: {{ numberParamsGreen }}</label>
+            <input type="range" v-model.number="numberParamsGreen" min="0" max="255" class="slider-green">
+            <label>B: {{ numberParamsBlue }}</label>
+            <input type="range" v-model.number="numberParamsBlue" min="0" max="255" class="slider-blue">
+          </div>
+          <div class="sub-options-2">
+            <button @click="showRGB" class="button-print" :class="{active: isSelect}">Afficher</button>
+            <div class="color-block"
+              :style="{background: `rgb(${numberParamsRed}, ${numberParamsGreen}, ${numberParamsBlue})`}">
+            </div>
+          </div>
         </div>
       </transition>
       <transition name="slide">
         <div v-if="selectedOption === 'hsv'" class="sub-options">
-          <label>H :</label> <input type="number" v-model="numberParamsTeinte" min="0" max="360" />
-          <label>S :</label> <input type="number" v-model="numberParamsSaturation" step="0.01" min="0.0" max="1.0" />
-          <label>V :</label> <input type="number" v-model="numberParamsValeur" step="0.1" min="0.0" max="10.0" />
+          <div class="slider">
+          <label>H: {{ numberParamsTeinte }}</label>
+          <input type="range" v-model.number="numberParamsTeinte" min="0" max="360" class="slider-hue">
+
+          <label>S: {{ numberParamsSaturation }}</label>
+          <input 
+            type="range" 
+            v-model.number="numberParamsSaturation" 
+            step="0.01" 
+            min="0.0" 
+            max="1.0" 
+            class="slider-saturation"
+            :style="{ background: saturationBackground }">
+
+          <label>V: {{ numberParamsValeur }}</label>
+          <input 
+            type="range" 
+            v-model.number="numberParamsValeur" 
+            step="0.01" 
+            min="0.0" 
+            max="1.0" 
+            class="slider-value"
+            :style="{ background: valueBackground }">
         </div>
+        <div class="sub-options-2">
+          <button @click="showHSV" class="button-print" :class="{active: isSelect}">Afficher</button>
+          <div class="color-block"
+            :style="{background: `hsl(${numberParamsTeinte}, ${numberParamsSaturation * 100}%, ${numberParamsValeur * 50}%)`}">
+            
+          </div>
+        </div>
+      </div>
       </transition>
     </div>
   </div>
 
   <div class="button">
     <button @click="showOption" class="button-option" :class="{active: isOption}">Option</button>
-    <button v-if="isSelect" @click="applyDescriptor" class="button-print" :class="{active: isSelect}">Afficher</button>
     <button @click="showMetadonnees" class="button-metadata" :class="{active: isMetadata}">
       {{ getButtonText_metadata() }}
     </button>
@@ -530,10 +565,48 @@ function takeOption(option: string) {
     margin-right: 30px;
   }
 
-  select:hover {
-    background-color: #3144c1;
+  input[type="range"] {
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 5px;
+    /* background-color: red; */
   }
 
+  .slider {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slider-bw {
+    background: linear-gradient(to right, black, white);
+  }
+
+  .slider-red {
+    background: linear-gradient(to right, black, red);
+  }
+
+  .slider-green {
+    background: linear-gradient(to right, black, green);
+  }
+
+  .slider-blue {
+    background: linear-gradient(to right, black, blue);
+  }
+
+  .slider-hue {
+    background: linear-gradient(to right, red, yellow, green, cyan, blue, magenta, red);
+  }
+
+  .sub-options-2 {
+    display: flex;
+  }
+
+  .color-block {
+    width: 50%;
+    border: solid 5px black;
+  }
+  
 
 </style>
 

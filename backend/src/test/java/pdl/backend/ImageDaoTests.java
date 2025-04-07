@@ -64,7 +64,7 @@ public class ImageDaoTests {
 	public void retrievegoodID() {
 		Optional<Image> img = imageDao.retrieve(1);
 		assertTrue(img.isPresent(), "L'image doit exister.");
-		assertEquals("power.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page 404.");
+		assertEquals("mmmh.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page mmmh.");
 	}
 
 	@Test
@@ -91,9 +91,9 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG);
+			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG, 1);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
-			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType);
+			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType, 1);
 			imageDao.create(img);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount; 
@@ -124,9 +124,9 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(-1, "test_to_create_bad.txt", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM);
+			Image tempImage = new Image(-1, "test_to_create_bad.txt", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM,1);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
-			Image img = new Image(-1, "test_to_create_bad.txt", imageData, tempImage.getSize(), mediaType);
+			Image img = new Image(-1, "test_to_create_bad.txt", imageData, tempImage.getSize(), mediaType,1);
 			imageDao.create(img);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount;
