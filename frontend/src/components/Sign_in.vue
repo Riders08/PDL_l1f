@@ -77,40 +77,52 @@ function UsernameFindButPasswordIncorrect(username: string, password: string){
 </script>
 
 <template>
-  <div class="Sign_in">
-    <h3>Connection in your Account</h3>
-    <div>
-      <div class="connection_account">
-        <h4>Enter your Username</h4>
-        <input 
-        type="text" 
-        class="input"
-        v-model="username"
-        @input="">
-      </div>
-      <div class="password_create">
-        <h4>Enter your Password</h4>
-        <input 
+  <div class="all">
+    <div class="Sign-in">
+      <h3>Connection to your account</h3>
+      <div>
+        <div class="connection_account">
+          <input 
+          type="text" 
+          class="input"
+          v-model="username"
+          placeholder="username"
+          @input="">
+        </div>
+        <div class="password_create">
+          <input 
           type="password" 
           class="input"
           v-model="password"
-        @input="">
+          placeholder="password"
+          @input="">
+        </div>
+      </div>
+      <div>
+        <button @click="connectionAccount(username, password)" class="sign">Sign In</button>
       </div>
     </div>
-      <div>
-        <button @click="connectionAccount(username, password)">Sign In</button>
-      </div>
   </div>
 </template>
 
 <style scoped>
-  .Sign_in {
+
+.all {
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  .Sign-in {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 20px;
-    text-align: center;
+    text-align: center;      
+    background-color: rgba(176, 175, 175, 0.8);
+    width:auto;
+    height: fit-content;
+    border-radius: 25px;
+    padding: 20px;
   }
 
   h3 {
@@ -118,33 +130,19 @@ function UsernameFindButPasswordIncorrect(username: string, password: string){
     margin-bottom: 15px;
   }
 
-  select {
+  .sign {
+    appearance: none;
+    font-size: large;
+    color: white;
     background-color: #170169;
-    color: #fff;
-    border: 2px solid #fff;
-    width: 250px;
-    margin-top: 20px;
+    border: #170169 solid;
+    margin-top: 10px;
   }
 
-  select:hover {
-    background-color: #3144c1;
+  input {
+   margin: 10px;
+   /* margin-right: 0px; */
+   padding: 5px;
   }
 
-  .image-preview {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 20px;
-    max-width: 100%;
-    height: 300px;
-    overflow: hidden; 
-  }
-
-
-  .image-preview img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 8px;
-  }
 </style>

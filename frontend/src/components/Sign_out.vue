@@ -39,7 +39,7 @@ function give_more_details(){
 </script>
 
 <template>
-  <div class="home">
+  <div class="home background">
     <h3>Choose an image</h3>
     <div>
       <select v-model="selectedId" @change="showImage">
@@ -62,6 +62,8 @@ function give_more_details(){
     gap: 20px;
     text-align: center;
   }
+
+  
 
   h3 {
     font-size: 1.5em;

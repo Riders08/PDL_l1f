@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
+import { computed } from 'vue';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 import Swal from 'sweetalert2';
 
@@ -22,6 +23,13 @@ document.addEventListener("mouseup", (e) => {
     }
   }
 })
+
+const backgroundClass = computed(() => {
+  if (['/sign_up'].includes(route.path)) {
+    return 'background-signup';
+  }
+  return '';
+});
 
 async function hidden_command(){
   const data = "Ce projet a été réalisée par les étudiants Kyrian Balavoine et Lucas Rivoal";
@@ -70,7 +78,7 @@ async function hidden_command(){
       </nav>
       
       
-      <div class="main-content">
+      <div class="main-content" :class="backgroundClass">
         <h1 v-if="route.name !== '404'" class="title" @click="hidden_command">PDL - l1f</h1>
           <router-view />
         </div>
@@ -98,6 +106,13 @@ body, #app {
   color: #fff;
   justify-content: center;
   min-height: 100vh;
+}
+
+.background-signup {
+  background-image: url('/pointing.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 h1 {

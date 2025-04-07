@@ -124,84 +124,96 @@ function createNewAccount() {
 </script>
 
 <template>
-  <div class="Sign_up">
-    <h3>Create an account</h3>
-    <div>
-      <div class="username_create">
-        <h4>Create Username</h4>
-        <input 
-        type="text" 
-        class="input"
-        v-model="username"
-        @input="">
-        <button class="help-username" @click="helpUsername">Help</button>
-      </div>
-      <div class="password_create">
-        <h4>Create Password</h4>
-        <input 
+  <div class="all">
+    <div class="Sign-up">
+      <h3>Create an account</h3>
+      <div class="box">
+        <div class="username-create">
+          <input 
+          type="text" 
+          class="input"
+          placeholder="username"
+          v-model="username"
+          @input="">
+          <button class="help" @click="helpUsername"><i class="fas fa-question-circle"></i></button>
+        </div>
+        <div class="password-create">
+          <input 
           type="password" 
+          placeholder="password"
           class="input"
           v-model="password"
-        @input="">
-        <button class="help-password" @click="helpPassword">Help</button>
-      </div>
-      <div class="password_verified">
-        <h4>Repeat a second time your Password</h4>
-        <input 
+          @input="">
+          <button class="help" @click="helpPassword"><i class="fas fa-question-circle"></i></button>
+        </div>
+        <div class="password-verified">
+          <input 
           type="password" 
+          placeholder="confirm password"
           class="input"
           v-model="password_repeat"
-        @input="">
+          @input="">
+        </div>
+      </div>
+      <div>
+        <button @click="createNewAccount" class="sign">Sign Up</button>
       </div>
     </div>
-      <div>
-        <button @click="createNewAccount">Sign Up</button>
-      </div>
   </div>
 </template>
 
 <style scoped>
-  .Sign_up {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    text-align: center;
-  }
 
   h3 {
     font-size: 1.5em;
     margin-bottom: 15px;
   }
 
-  select {
-    background-color: #170169;
-    color: #fff;
-    border: 2px solid #fff;
-    width: 250px;
-    margin-top: 20px;
+  .all {
+    display: flex;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  .help {
+    background: none;
+    border: none;
+    scale: 1.5;
+  }
+
+  .Sign-up {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;      
+    background-color: rgba(176, 175, 175, 0.8);
+    width:auto;
+    height: fit-content;
+    margin-top: 13%;
+    border-radius: 25px;
+    padding: 20px;
   }
 
   select:hover {
     background-color: #3144c1;
   }
 
-  .image-preview {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 20px;
-    max-width: 100%;
-    height: 300px;
-    overflow: hidden; 
+  .password-verified {
+    width: 1px;
   }
 
+  .sign {
+    appearance: none;
+    font-size: large;
+    color: white;
+    background-color: #170169;
+    border: #170169 solid;
+    margin-top: 10px;
+  }
 
-  .image-preview img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 8px;
+  input {
+   margin: 10px;
+   /* margin-right: 0px; */
+   padding: 5px;
   }
 </style>
