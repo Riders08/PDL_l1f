@@ -30,7 +30,10 @@ const numberParamsTeinte = ref<number>(0); // paramètres number teinte que l'on
 const numberParamsSaturation = ref<number>(0); // paramètres number saturation que l'on souhaite
 const numberParamsValeur = ref<number>(0); // paramètres number valeur que l'on souhaite
 
-const Option = ref<string[]>(["default","griser","extension","filter","threshold","luminosité","rgb","hsv"])
+//Fonction miroir
+const sens = ref<string>('?');
+
+const Option = ref<string[]>(["default","griser","extension","ancien","negatif","miroir","filter","threshold","luminosité","rgb","hsv"])
 const selectedOption = ref<string>('default'); // type d'images que l'on veut
 
 api.getImage(imageId.value)
@@ -110,6 +113,39 @@ function showExtension(){
   }).catch(e => console.log(e.message));
 }
 
+function showNegatif(){
+  api.getNegatifImage(imageId.value)
+  .then((data: Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    };
+  }).catch(e => console.log(e.message));
+}
+
+function showAncien(){
+  api.getAncienImage(imageId.value)
+  .then((data: Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    };
+  }).catch(e => console.log(e.message));
+}
+
+function showMiroir(){
+  api.getMiroirImage(imageId.value, sens.value)
+  .then((data: Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    };
+  }).catch(e => console.log(e.message));
+}
+
 function showThreshold(){
   api.getImage_Threshold(imageId.value,numberParams.value)
   .then((data : Blob) => {
@@ -164,7 +200,6 @@ function showRGB(){
 }
 
 function applyDescriptor(){
-  
   switch(selectedOption.value){
     case "default":
       showImageOrigin();
@@ -174,6 +209,12 @@ function applyDescriptor(){
       break;
     case "extension":
       showExtension();
+      break;
+    case "ancien":
+      showAncien();
+      break;
+    case "negatif":
+      showNegatif();
       break;
     default:
       console.log("Effet non implémentée...");
@@ -318,6 +359,16 @@ const valueBackground = computed(() => {
           <label>Threshold : {{ numberParams }}</label>
           <input type="range" v-model.number="numberParams" min="0" max="255" class="slider-bw">
           <button @click="showThreshold" class="button-print" :class="{active: isSelect}">Afficher</button>
+        </div>
+      </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'miroir'" class="sub-options">
+          <label>Miroir : {{ sens }}</label>
+          <div>
+            <button @click="sens = 'horizontal'">Horizontal</button>
+            <button @click="sens = 'vertical'">Vertical</button>
+          </div>
+          <button @click="showMiroir" class="button-print" :class="{active: isSelect}">Afficher</button>
         </div>
       </transition>
       <transition name="slide">

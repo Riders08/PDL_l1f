@@ -15,10 +15,15 @@ const password = ref<string|"">("");
 
 (async () => {
   await getUtilisateursList();
+  for(let i = 0 ;i< utilisateursList.value.length;i++){
+    console.log("Utilisateurs => ");
+    console.log(utilisateursList.value[i].username);
+  }
   console.log("Tu es arrivé sur la page de création de compte,")
 })();
 
 function connectionAccount(username: string, password: string){
+  console.log(username + password);
   if (UsernameNotExist(username)) {
     Swal.fire({
       icon: "error",
@@ -33,18 +38,22 @@ function connectionAccount(username: string, password: string){
       title: "Password is incorrect",
       text: "Your password is incorrect, the password given is not assign with this username"
     });
-    return
+    return;
   }
-  api.getConnection(username,password)
-    .then(() => {
-      router.push(`utilisateurs/${username}/${password}`);
-    }).catch(e => {
-      Swal.fire({
-        icon: "error",
-        title: "Error Connection",
-        text: e
-      })
-    })
+  api.getConnection(username, password)
+  .then((user) => {
+    console.log(username);
+    console.log("Login réussi :", user);
+    localStorage.setItem("authToken",user.token);
+    router.push(`utilisateurs/${username}`);
+  })
+  .catch(e => {
+    Swal.fire({
+      icon: "error",
+      title: "Error Connection",
+      text: e.message
+    });
+  });
 }
 
 function getUtilisateursList() {

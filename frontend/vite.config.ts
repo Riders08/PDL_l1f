@@ -15,6 +15,11 @@ export default defineConfig({
         target: 'http://localhost:8181',
         changeOrigin: true,
         secure: false,
+      },
+      '^/login': {
+        target: 'http://localhost:8181',
+        changeOrigin: true,
+        secure: false,
       }
     },
     watch: {

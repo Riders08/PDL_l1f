@@ -14,8 +14,7 @@ import boofcv.struct.image.Planar;
 
 
 
- 
-public class Convolution {
+ public class Convolution {
 
   public static void meanFilter(GrayU8 input, GrayU8 output, int size) {
     int rayon = size / 2;

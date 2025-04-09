@@ -97,4 +97,35 @@ public class Conversion {
 		ImageIO.write(pngImage, "jpeg", jpegOutputStream);
 		return jpegOutputStream.toByteArray();
 	}
+	public static Planar<GrayU8> resizeImage(Planar<GrayU8> input, int new_width, int new_height) {
+		Planar<GrayU8> resized = new Planar<>(GrayU8.class, new_width, new_height, input.getNumBands());
+		for (int y = 0; y < new_height; y++) {
+			for (int x = 0; x < new_width; x++) {
+				int X = x * input.width / new_width;
+				int Y = y * input.height / new_height;
+				for (int band = 0; band < input.getNumBands(); band++) {
+					resized.getBand(band).set(x, y, input.getBand(band).get(X, Y));
+				}
+			}
+		}
+		return resized;
+	}
+
+	public static Planar<GrayU8> RecadrerImage(Planar<GrayU8> input, int x, int y, int width, int height) {
+		width = Math.min(width, input.width - x);
+		height = Math.min(height, input.height - y);
+		Planar<GrayU8> recadre = new Planar<>(GrayU8.class, width, height, input.getNumBands());
+	
+		for (int band = 0; band < input.getNumBands(); band++) {
+			GrayU8 inputBand = input.getBand(band);
+			GrayU8 outputBand = recadre.getBand(band);
+			for (int j = 0; j < height; j++) {
+				for (int i = 0; i < width; i++) {
+					outputBand.set(i, j, inputBand.get(x + i, y + j));
+				}
+			}
+		}
+		return recadre;
+	}
+	
 }

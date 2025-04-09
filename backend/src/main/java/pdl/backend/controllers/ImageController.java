@@ -10,8 +10,10 @@ import java.util.List;
 import java.util.Optional;
 
 import javax.imageio.ImageIO;
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.actuate.autoconfigure.observation.ObservationProperties.Http;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +38,7 @@ import boofcv.struct.image.GrayU8;
 import boofcv.struct.image.Planar;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
+import pdl.backend.Users;
 import pdl.backend.imageprocessing.Conversion;
 import pdl.backend.imageprocessing.Convolution;
 import pdl.backend.imageprocessing.GrayLevelProcessing;
@@ -107,7 +110,11 @@ public class ImageController {
   
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
-  public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
+  public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes, HttpSession session) {
+    Users actuelUser = (Users) session.getAttribute("actuelUser");
+    if (actuelUser == null){
+      return new ResponseEntity<>("Vous devez être connecté pour pouvoir upload une image", HttpStatus.UNAUTHORIZED);
+    }
     String contentType = file.getContentType();
     if (contentType != null){
       boolean isJpeg = contentType.equals(MediaType.IMAGE_JPEG.toString());
@@ -126,7 +133,7 @@ public class ImageController {
           // Image temporaire pour recuperer le type
           Image tempImage = new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), MediaType.APPLICATION_OCTET_STREAM,1);
           MediaType mediaType = tempImage.extractMediaType(file.getName());
-          imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), mediaType,1));
+          imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), mediaType,actuelUser.getId()));
         }
         Files.copy(file.getInputStream(), path_folder_img);
       } catch (IOException e) {
@@ -262,6 +269,121 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/griser
   
+  @RequestMapping(value = "/images/{id}/negatif", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getNegatifImage(@PathVariable("id") long id) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if(image.isPresent()){
+      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
+          int numBands = input_image_png.getNumBands();
+          if(numBands == 3){
+            GrayLevelProcessing.modification_negatif_color(input_image_png,output_image);
+          } else{
+            GrayLevelProcessing.modification_negatif(input_image_png.getBand(0),output_image.getBand(0));
+          }
+          byte[] data_img_negatif = Conversion.convertRGBEnJPEG(output_image);
+          return new ResponseEntity<>(data_img_negatif,HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+        int numBands = input_image.getNumBands();
+          if(numBands == 3){
+            GrayLevelProcessing.modification_negatif_color(input_image,output_image);
+          } else{
+            GrayLevelProcessing.modification_negatif(input_image.getBand(0),output_image.getBand(0));
+          }
+        byte[] data_img_negatif = Conversion.convertRGBEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_negatif,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/negatif
+
+  @RequestMapping(value = "/images/{id}/ancien", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getFilterAncienImage(@PathVariable("id") long id) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if(image.isPresent()){
+      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{          
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
+          GrayLevelProcessing.filter_ancien(input_image_png, output_image);;
+          byte[] data_img_ancien = Conversion.convertRGBEnJPEG(output_image);
+          return new ResponseEntity<>(data_img_ancien,HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+        GrayLevelProcessing.filter_ancien(input_image,output_image);
+        byte[] data_img_ancien = Conversion.convertRGBEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_ancien,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/ancien
+
+  @RequestMapping(value = "/images/{id}/miroir={sens}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getMiroirImage(@PathVariable("id") long id, @PathVariable("sens") String sens) {
+    boolean isHorizontal;
+    if(sens.equals("horizontal")){
+      isHorizontal = true;
+    }else if (sens.equals("vertical")){
+      isHorizontal = false;
+    }else{
+      return new ResponseEntity<>("L'argument sens donnée est incorrect, rappel => sens = horizontal || vertical", HttpStatus.BAD_REQUEST);
+    }
+    Optional<Image> image = imageDao.retrieve(id);
+    if(image.isPresent()){
+      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
+          int numBands = input_image_png.getNumBands();
+          if(numBands == 3){
+            GrayLevelProcessing.miroir_effect_color(input_image_png, output_image, isHorizontal);;
+          } else{
+            GrayLevelProcessing.miroir_effect(input_image_png.getBand(0), output_image.getBand(0), isHorizontal);;
+          }
+          byte[] data_img_miroir = Conversion.convertRGBEnJPEG(output_image);
+          return new ResponseEntity<>(data_img_miroir,HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, input_image.getNumBands());
+        int numBands = input_image.getNumBands();
+          if(numBands == 3){
+            GrayLevelProcessing.miroir_effect_color(input_image, output_image, isHorizontal);;
+          } else{
+            GrayLevelProcessing.miroir_effect(input_image.getBand(0), output_image.getBand(0), isHorizontal);;
+          }
+        byte[] data_img_negatif = Conversion.convertRGBEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_negatif,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/miroir={sens}
+
 
   @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getMeanFilterImage(@PathVariable("id") long id, @RequestParam("number") int N) {
@@ -302,7 +424,33 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/filter?number=30
 
-  
+  @RequestMapping(value = "/images/{id}/rotate", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getRotateImage(@PathVariable("id") long id, @RequestParam("degres") double degres) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()) {
+      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          Planar<GrayU8> output = GrayLevelProcessing.rotateImage(input_image_png, degres);
+          byte[] data_img_rotate = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(data_img_rotate, HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        Planar<GrayU8> output = GrayLevelProcessing.rotateImage(input_image,degres);
+        byte[] data_img_rotate = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(data_img_rotate, HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/rotate?number=90
+
   @RequestMapping(value = "/images/{id}/ext", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getExtensionImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
@@ -338,6 +486,34 @@ public class ImageController {
     }
     return new ResponseEntity<>("Image => " + id + " non trouvée", HttpStatus.NOT_FOUND);
   }// exemple d'appel = GET http://localhost:8181/images/{id}/ext
+
+  @RequestMapping(value = "/images/{id}/recadrer", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getRecadrerImage(@PathVariable("id") long id,@RequestParam("x") int x,@RequestParam("y") int y,@RequestParam("width") int width,@RequestParam("height") int height) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()) {
+      try {
+        Image original = image.get();
+        Planar<GrayU8> input_image;
+        String[] recup = original.getName().split("\\.");
+        String extension = recup[1];
+        if (extension.equals("png")) {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(original.getData());
+          Image converted = new Image(original.getId(), original.getName(), data_jpg, original.getSize(), original.getType(), original.getUser_id());
+          input_image = Conversion.ChargerImage(converted);
+        } else {
+          input_image = Conversion.ChargerImage(original);
+        }
+        Planar<GrayU8> RecadrerImage = Conversion.RecadrerImage(input_image, x, y, width, height);
+        byte[] data_img_crop = Conversion.convertRGBEnJPEG(RecadrerImage);
+        return new ResponseEntity<>(data_img_crop, HttpStatus.OK);
+
+      } catch (IOException e) {
+        return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+      }
+    }
+    return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
+  }
+
 
   @RequestMapping(value = "/images/{id}/modif_lum", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getModificationLuminosity(@PathVariable("id") long id, @RequestParam("number") int N) {

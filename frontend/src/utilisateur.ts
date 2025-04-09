@@ -7,4 +7,5 @@ export interface UtilisateurType{
     password: string;
     images: Array<ImageType>;
     images_like: Array<ImageType>;
+    token?: string;
 }

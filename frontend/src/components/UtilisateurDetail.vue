@@ -1,65 +1,70 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import router from '../router';
-//import Swal from 'sweetalert2';
+import { api } from '../http-api';
 import type { UtilisateurType } from '../utilisateur';
 import type { ImageType } from '../image';
-import Image from './Image.vue';
-//import router from '../router';
-import { api } from '../http-api';
+import router from '../router';
+import Swal from 'sweetalert2';
 
 const route = useRoute();
-const utilisateursList = ref<UtilisateurType[]>([]);
-const username = ref<string>(String(route.params.username))
+const utilisateur = ref<UtilisateurType | null>(null);
 const imageListUtilisateur = ref<ImageType[]>([]);
 
-function getUtilisateursList() {
-  api.getUtilisateurs().then((data) => {
-    utilisateursList.value = data
-  }).catch(e => {
-    console.log(e.message);
-  });
-}
-
-function getImageListUtilisateur(){
-  for(let i = 0; i < utilisateursList.value.length ;i++){
-    if (username.value === utilisateursList.value[i].username){
-      imageListUtilisateur.value = utilisateursList.value[i].images;
-      console.log("test");
+// Récupérer l'utilisateur à partir de l'API
+const getUtilisateurDetails = async () => {
+  const username = route.params.username as string;
+  try {
+    const data = await api.getUtilisateurs(); // Récupérer tous les utilisateurs
+    utilisateur.value = data.find(u => u.username === username) || null;
+    if (utilisateur.value) {
+      imageListUtilisateur.value = utilisateur.value.images;
     }
+  } catch (error) {
+    console.error("Erreur de récupération des utilisateurs:", error);
   }
+};
+
+
+function logout() {
+  api.getDeconnection()
+    .then(() => {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('connectedUsername');
+      Swal.fire({
+        icon: "success",
+        title: "You have been logged out successfully.",
+        confirmButtonText: "OK"
+      });
+      router.push('/');
+    })
+    .catch(e => {
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "There was an issue logging out."
+      });
+      console.log(e.message());
+    });
 }
 
-function give_more_details(id:number){
-  router.push(`image/${id}`);
-}
-
-(async () => {
-  for(let i = 0;i < utilisateursList.value.length;i++){
-    console.log(utilisateursList.value[i].username);
+onMounted(() => {
+  const token = localStorage.getItem("authToken");
+  if (!token) {
+    router.push("/sign_in");
+  } else {
+    getUtilisateurDetails();
   }
-  console.log("coucou");
-  await getUtilisateursList();
-  console.log("Recuperation users terminé");
-  await getImageListUtilisateur();
-  console.log("Recuperation users image terminé");
-
-  for(let i = 0;i< imageListUtilisateur.value.length;i++){
-    console.log("Ici");
-    console.log(imageListUtilisateur.value[i].name);
-  }
-})();
-
-
+});
 </script>
 
 <template>
   <div class="user">
     <h3>Welcome on your account</h3>
+    <button @click="logout">Deconnection</button>
     <div class="gallery_user">
       <div class="gallery-container">
-        <Image v-for="image in imageListUtilisateur" :id="image.id" :key="image.id" class="galleryImage" @click="give_more_details(image.id)"/>
+        <Image v-for="image in imageListUtilisateur" :id="image.id" :key="image.id" class="galleryImage" />
       </div>
     </div>
   </div>

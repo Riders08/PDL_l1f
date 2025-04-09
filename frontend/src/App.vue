@@ -1,11 +1,56 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { computed } from 'vue';
+import { ref } from 'vue';
+import { api } from './http-api';
+import type { ImageType } from './image';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 import Swal from 'sweetalert2';
-
+import type { UtilisateurType } from './utilisateur';
 
 const route = useRoute();
+
+const imageList = ref<ImageType[]>([]);
+const utilisateurList = ref<UtilisateurType[]>([]);
+const dynamicBackground = ref<string|null>(null);
+
+(async () => {
+  await api.getImageList()
+  .then((data) => {
+    imageList.value = data.sort((img1, img2) => img1.id - img2.id);
+  })
+  .catch((e) => {
+    console.log(e.message);
+  });
+  await api.getUtilisateurs()
+  .then((data) => {
+    console.log("epinpn");
+    utilisateurList.value = data;
+  })
+  .catch((e) => {
+    console.log(e.message);
+  });
+  for(let i = 0;i<utilisateurList.value.length;i++){
+    console.log(utilisateurList.value[i].username);
+  }
+  const id = ref<number|null>(null);
+  for(let i = 0;i<imageList.value.length;i++){
+    if(imageList.value[i].name === "pointing.jpg"){
+      id.value = imageList.value[i].id;
+    }
+    console.log(imageList.value[i].name);
+  }
+  if(id.value){
+    api.getImage(id.value)
+    .then((data: Blob) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(data);
+      reader.onload = () => {
+        dynamicBackground.value = reader.result as string;
+      };
+    }).catch(e => console.log(e.message));
+  }
+})();
+
 
 document.addEventListener("mousedown", (e) => {
   if (e.target){
@@ -24,12 +69,7 @@ document.addEventListener("mouseup", (e) => {
   }
 })
 
-const backgroundClass = computed(() => {
-  if (['/sign_up'].includes(route.path)) {
-    return 'background-signup';
-  }
-  return '';
-});
+
 
 async function hidden_command(){
   const data = "Ce projet a été réalisée par les étudiants Kyrian Balavoine et Lucas Rivoal";
@@ -78,7 +118,10 @@ async function hidden_command(){
       </nav>
       
       
-      <div class="main-content" :class="backgroundClass">
+      <div class="main-content">
+        <div v-if="route.path === '/sign_up'" :style="{ backgroundImage: dynamicBackground ? `url(${dynamicBackground})`: '', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }">
+          <router-view />
+        </div>
         <h1 v-if="route.name !== '404'" class="title" @click="hidden_command">PDL - l1f</h1>
           <router-view />
         </div>

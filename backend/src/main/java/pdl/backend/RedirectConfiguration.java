@@ -29,7 +29,7 @@ import java.util.regex.Pattern;
       private OncePerRequestFilter createRedirectFilter() {
           return new OncePerRequestFilter() {
               // Forwards all routes except '/index.html', '/200.html', '/favicon.ico', '/sw.js' '/images/', '/images/**'
-              private final String REGEX = "(?!/actuator|/images|/utilisateurs|/_nuxt|/static|/index\\.html|/200\\.html|/favicon\\.ico|/sw\\.js).*$";
+              private final String REGEX = "(?!/actuator|/images|/utilisateurs|/login|/logout|/status|/_nuxt|/static|/index\\.html|/200\\.html|/favicon\\.ico|/sw\\.js).*$";
               private Pattern pattern = Pattern.compile(REGEX);
               @Override
               protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws ServletException, IOException {

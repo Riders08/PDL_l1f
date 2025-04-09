@@ -21,8 +21,7 @@ public class UsersDao implements Dao<Users> {
 	@Autowired
   	private JdbcTemplate jdbcTemplate;
 	private static String TABLE_USERS = "users_repository";
-	private boolean isConnected = false;
-
+	private Users administrateurs;
 
 	@Autowired
 	@Lazy
@@ -31,16 +30,13 @@ public class UsersDao implements Dao<Users> {
 
 	}
 
-	public void setTestMode(boolean isConnected) {
-		this.isConnected = isConnected;
-	}
-	
 
 	public void init(){
 		//clearTable();
 
 		System.out.println("appel Initiliasation usersDao");
 		Optional<Users> admin = retrieve(1);
+		administrateurs = admin.get();
 		if (admin.isEmpty()){
 			createDefaultAdmin();
 		}
@@ -57,6 +53,10 @@ public class UsersDao implements Dao<Users> {
 		} catch (Exception e) {
 			System.err.println("Failed to clear table_users: " + e.getMessage());
 		}
+	}
+
+	public Users getAdmin(){
+		return administrateurs;
 	}
 
 	@Override
@@ -118,17 +118,6 @@ public class UsersDao implements Dao<Users> {
 			return new ArrayList<>();
 		}
 	}
-
-	/*private void createDefaultAdmin() {
-        try {
-            Users defaultAdmin = new Users(0, "admin", "Lucas&KyrianBOSS", true, null);
-            String sql = "INSERT INTO users_repository (username, password, isAdmin) VALUES (?, ?, ?)";
-            jdbcTemplate.update(sql, defaultAdmin.getUserName(), defaultAdmin.getPassword(), defaultAdmin.getRole());
-            System.out.println("Administrateur par défaut créé avec succès.");
-        } catch (Exception e) {
-            System.err.println("Erreur lors de la création de l'administrateur par défaut : " + e.getMessage());
-        }
-    }*/
 
 	private void createDefaultAdmin() {
 		try {
