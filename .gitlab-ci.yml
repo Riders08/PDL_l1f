@@ -45,6 +45,9 @@ test_job:
     - chmod 600 ~/.ssh/id_rsa
     - ssh -o StrictHostKeyChecking=no -N -L 5432:pgsql:5432 kbalavoine@ssh.emi.u-bordeaux.fr &
     - sleep 5
+  script:
+    - find . -name "*.class" -exec touch {} \+ 
+    #- mvn clean install a lancer quand on pourra créer correctement la connection de la base de données
   tags:
     - shell
     - CREMI
