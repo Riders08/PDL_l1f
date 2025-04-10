@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.Objects;
-
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,28 +22,29 @@ public class UsersDao implements Dao<Users> {
 	@Autowired
   	private JdbcTemplate jdbcTemplate;
 	private static String TABLE_USERS = "users_repository";
-	private Users administrateurs;
+	private ObjectMapper objectMapper = new ObjectMapper();
 
 	@Autowired
 	@Lazy
 	private ImageDao imageDao;
 	public UsersDao(){
-
 	}
 
 
 	public void init(){
 		//clearTable();
-
-		System.out.println("appel Initiliasation usersDao");
 		Optional<Users> admin = retrieve(1);
-		administrateurs = admin.get();
 		if (admin.isEmpty()){
 			createDefaultAdmin();
+			admin = retrieve(1);
 		}
-		syncUsers(admin.get());
-		for(Image image: admin.get().getOurImages()){
-			System.out.println(image.getName());
+		if(admin.isPresent()){
+			syncUsers(admin.get());
+			for(Image image: admin.get().getOurImages()){
+				System.out.println(image.getName());
+			}
+		} else{
+			System.err.println("Admin user ne peut pas être initialisée");
 		}
 	}
 
@@ -55,22 +57,17 @@ public class UsersDao implements Dao<Users> {
 		}
 	}
 
-	public Users getAdmin(){
-		return administrateurs;
-	}
-
 	@Override
 	public Optional<Users> retrieve(long id){
 		try{
 			System.out.println("appel retrieve");
-			String sql = "SELECT id, username, password, isAdmin, images_like FROM " + TABLE_USERS + " WHERE id = ?";
+			String sql = "SELECT id, username, password, isAdmin FROM " + TABLE_USERS + " WHERE id = ?";
 			Users user = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
 				new Users(
 				rs.getLong("id"),
 				rs.getString("username"),
 				rs.getString("password"),
-				rs.getBoolean("isAdmin"),
-				parseLikesImages(rs.getArray("images_like"))
+				rs.getBoolean("isAdmin")
 			), id);
 			syncUsers(user);
 			return Optional.of(user);
@@ -82,15 +79,13 @@ public class UsersDao implements Dao<Users> {
 
 	public Optional<Users> retrieve(String username, String password){
 		try{
-			System.out.println("appel retrieve, version connexion");
-			String sql = "SELECT id, username, password, isAdmin, images_like FROM " + TABLE_USERS + " WHERE username = ? AND password = ?";
+			String sql = "SELECT id, username, password, isAdmin FROM " + TABLE_USERS + " WHERE username = ? AND password = ?";
 			Users user = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
 				new Users(
 				rs.getLong("id"),
 				rs.getString("username"),
 				rs.getString("password"),
-				rs.getBoolean("isAdmin"),
-				parseLikesImages(rs.getArray("images_like"))
+				rs.getBoolean("isAdmin")
 			), username, password);
 			syncUsers(user);
 			return Optional.of(user);
@@ -102,14 +97,13 @@ public class UsersDao implements Dao<Users> {
 
 	public List<Users> retrieveAll(){
 		try{
-			String sql = "SELECT id, username, password, isAdmin, images_like FROM " + TABLE_USERS;
+			String sql = "SELECT id, username, password, isAdmin FROM " + TABLE_USERS;
 			List<Users> users = jdbcTemplate.query(sql, (rs, rowNum) ->
 				new Users(
 					rs.getLong("id"),
 					rs.getString("username"),
 					rs.getString("password"),
-					rs.getBoolean("isAdmin"),
-					parseLikesImages(rs.getArray("images_like"))
+					rs.getBoolean("isAdmin")
 				));
 				syncUsersAll(users);
 				return users;
@@ -121,8 +115,12 @@ public class UsersDao implements Dao<Users> {
 
 	private void createDefaultAdmin() {
 		try {
-			String sql = "INSERT INTO users_repository (username, password, isAdmin) VALUES (?, ?, ?) RETURNING id";
-			long adminId = jdbcTemplate.queryForObject(sql, Long.class, "admin", "Lucas&KyrianBOSS", true);
+			String defaultComments = "[]";
+			String sql = "INSERT INTO users_repository (username, password, isAdmin, images, images_like, our_comments) VALUES (?, ?, ?, ?, ?, ?) RETURNING id";
+			long adminId = jdbcTemplate.queryForObject(sql, Long.class, "admin", "Lucas&KyrianBOSS", true,
+							jdbcTemplate.getDataSource().getConnection().createArrayOf("BIGINT", new Long[]{}),
+							jdbcTemplate.getDataSource().getConnection().createArrayOf("BIGINT", new Long[]{}),
+							defaultComments);
 			System.out.println("Administrateur par défaut créé avec l'ID: " + adminId);
 		} catch (Exception e) {
 			System.err.println("Erreur lors de la création de l'administrateur par défaut : " + e.getMessage());
@@ -138,9 +136,12 @@ public class UsersDao implements Dao<Users> {
 			if (count > 0) {
 				System.err.println("UsersName already used in database");
 			} else {
-				//Pourquoi essayer de hacher le mdp plus tard
-				String sql = "INSERT INTO " + TABLE_USERS + " (username, password, isAdmin, images_like) VALUES (?, ?, ?, ?)";
-				jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getLikedImagesArray(user));
+				String commentsJson = "[]";
+				if (user.getOur_Comments() != null) {
+					commentsJson = objectMapper.writeValueAsString(user.getOur_Comments());
+				}
+				String sql = "INSERT INTO " + TABLE_USERS + " (username, password, isAdmin, images, images_like, our_comments) VALUES (?, ?, ?, ?, ?, ?)";
+				jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getImagesArray(user), getLikedImagesArray(user),commentsJson);
 			}
 		} catch (Exception e) {
 			System.err.println("Failed to insert user: " + e.getMessage());
@@ -150,9 +151,8 @@ public class UsersDao implements Dao<Users> {
 
 	@Override
 	public void update(Users user, String[] params) { // je n'utilise pas params, c'est pour le update image
-		String sql = "UPDATE " + TABLE_USERS + " SET username = ?, password = ?, isAdmin = ?, images_like = ? WHERE id = ?";
-		jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getLikedImagesArray(user), user.getId());
-
+		String sql = "UPDATE " + TABLE_USERS + " SET username = ?, password = ?, isAdmin = ?, images = ? ,images_like = ? WHERE id = ?";
+		jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getImagesArray(user),getLikedImagesArray(user), user.getId());
 	}
 	
 	@Override
@@ -179,25 +179,30 @@ public class UsersDao implements Dao<Users> {
 				rs.getBytes("data"),
 				rs.getString("size"),
 				MediaType.valueOf(rs.getString("type")),
-				rs.getLong("user_id")
+				rs.getLong("user_id"),
+				rs.getInt("likes")
 			), userId);
 	}
 	
-    public List<Image> getLikedImages(Users user) {
-		List<Image> likedImages = user.getImagesLikes();
-		if (likedImages == null) {
-			likedImages = new ArrayList<>();
+	private java.sql.Array getImagesArray(Users user) {
+		try {
+			List<Image> Images = user.getOurImages();
+			Long[] ImageIds = Images.stream()
+								.map(Image::getId)
+								.toArray(Long[]::new);
+			return jdbcTemplate.getDataSource().getConnection().createArrayOf("BIGINT", ImageIds);
+		} catch (Exception e) {
+			System.err.println("Erreur conversion likes_images: " + e.getMessage());
+			return null;
 		}
-		return likedImages;
 	}
-	
 	
 	private java.sql.Array getLikedImagesArray(Users user) {
 		try {
 			List<Image> likedImages = user.getImagesLikes();
 			Long[] likedImageIds = likedImages.stream()
-											  .map(Image::getId)
-											  .toArray(Long[]::new);
+										.map(Image::getId)
+										.toArray(Long[]::new);
 			return jdbcTemplate.getDataSource().getConnection().createArrayOf("BIGINT", likedImageIds);
 		} catch (Exception e) {
 			System.err.println("Erreur conversion likes_images: " + e.getMessage());

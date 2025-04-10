@@ -20,8 +20,9 @@ public class UsersRepository implements InitializingBean {
                 + "username VARCHAR(255) NOT NULL, "
                 + "password VARCHAR(255) NOT NULL, "
                 + "isAdmin BOOLEAN NOT NULL, "
-                + "images INTEGER[], "
-                + "images_like INTEGER[] "
+                + "images BIGINT[], "
+                + "images_like BIGINT[], "
+                + "our_comments TEXT DEFAULT '[]'"
                 + ")";
             jdbcTemplate.execute(createUsersTableSQL);
         } catch (Exception e) {

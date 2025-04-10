@@ -6,6 +6,8 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Optional;
 import javax.imageio.ImageIO;
 import java.sql.Array;
@@ -14,7 +16,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import jakarta.annotation.PostConstruct;
 import pdl.backend.imageprocessing.HistogramProcessing;
 //import pdl.backend.imageprocessing.HistogramMatching;
 
@@ -31,31 +32,24 @@ public class ImageDao implements Dao<Image> {
   @Autowired
   @Lazy
   private UsersDao userDao;
-  public ImageDao() {
-    
-  }
+  private ObjectMapper objectMapper = new ObjectMapper();
 
+  public ImageDao() {
+  }
 
   public void setTestMode(boolean testMode) {
     this.isTestMode = testMode;
   }
 
   public void init() {
-    System.out.println("appel Initiliasation imageDao");
     Optional<Users> user = userDao.retrieve(1);
-    System.out.println(user.isPresent() + "c'est bon!");
     if(user.isPresent()){
       Users Admin = user.get();
       if (Admin != null && Admin.getRole()) {
         File currentDir = new File("").getAbsoluteFile();
         File root = currentDir.getParentFile();
         File folder = new File(root, "images");
-        System.out.println(folder.getAbsolutePath());
-        System.out.println(folder.getAbsolutePath());
         //clearTable();
-        System.out.println("appel 2");
-        System.out.println(Admin.getRole());
-        System.out.println(Admin.getUserName());
         create_all(folder, Admin);
         syncTable(folder);
         /*String sql = "SELECT histogram_2d FROM " + TABLE_NAME + " WHERE name = ?";
@@ -64,19 +58,19 @@ public class ImageDao implements Dao<Image> {
         for (String match : best_match) {
           System.out.println(match);
           }*/
-        } else {
-          System.err.println("Cet utilisateur n'a pas les droits!");
-        }
-      }else{
-        System.err.println("Admin user not found");
+      } else {
+        System.err.println("Cet utilisateur n'a pas les droits!");
       }
+    }else{
+      System.err.println("Admin user not found");
+    }
   }
 
 
   @Override
   public Optional<Image> retrieve(final long id) {
     try {
-      String sql = "SELECT id, name, data, size, type, user_id FROM " + TABLE_NAME + " WHERE id = ?";
+      String sql = "SELECT id, name, data, size, type, user_id, likes FROM " + TABLE_NAME + " WHERE id = ?";
       Image img = jdbcTemplate.queryForObject(sql, (rs, rowNum) -> 
         new Image(
           rs.getLong("id"),
@@ -84,7 +78,8 @@ public class ImageDao implements Dao<Image> {
           rs.getBytes("data"),
           rs.getString("size"),
           MediaType.valueOf(rs.getString("type")),
-          rs.getLong("user_id")
+          rs.getLong("user_id"),
+          rs.getInt("likes")
         ), id);
       return Optional.of(img);
     } catch (Exception e) {
@@ -96,7 +91,7 @@ public class ImageDao implements Dao<Image> {
   @Override
   public List<Image> retrieveAll() {
     try {
-      String sql = "SELECT id, name, data, size, type, user_id FROM " + TABLE_NAME;
+      String sql = "SELECT id, name, data, size, type, user_id, likes FROM " + TABLE_NAME;
       return jdbcTemplate.query(sql, (rs, rowNum) ->
           new Image(
             rs.getLong("id"),
@@ -104,7 +99,8 @@ public class ImageDao implements Dao<Image> {
             rs.getBytes("data"),
             rs.getString("size"),
             MediaType.valueOf(rs.getString("type")),
-            rs.getLong("user_id")
+            rs.getLong("user_id"),
+            rs.getInt("likes")
           ));
     } catch (Exception e) {
       System.err.println("Failed to retrieve all images: " + e.getMessage());
@@ -129,13 +125,17 @@ public class ImageDao implements Dao<Image> {
           int count = jdbcTemplate.queryForObject(sql_count, Integer.class, img.getName());
           int[][] hist2d = HistogramProcessing.HueAndSaturationHistogram(img.getData(), img.getName());
           int[][][] hist3d = HistogramProcessing.RGBHistogram(img.getData());
+          String commentsJson = "[]";
+          if (img.getComments() != null) {
+            commentsJson = objectMapper.writeValueAsString(img.getComments());
+          }
           if (count > 0) {
-            String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, user_id = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
-            jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType().toString(), img.getUser_id(), hist2d, hist3d, img.getName());
+            String sql = "UPDATE " + TABLE_NAME + " SET data = ?, size = ?, type = ?, user_id = ?, likes = ?, comments = ?, histogram_2d = ?, histogram_3d = ? WHERE name = ?";
+            jdbcTemplate.update(sql, img.getData(), img.getSize(), img.getType().toString(), img.getUser_id(), img.getLikes(), commentsJson, hist2d, hist3d, img.getName());
             //System.err.println("Image already exists in database");
           } else {
-            String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, user_id, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?, ?)";
-            jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType().toString(), img.getUser_id(), hist2d, hist3d);
+            String sql = "INSERT INTO " + TABLE_NAME + " (name, data, size, type, user_id, likes, comments, histogram_2d, histogram_3d) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(sql, img.getName(), img.getData(), img.getSize(), img.getType().toString(), img.getUser_id(), img.getLikes(),commentsJson, hist2d, hist3d);
           }
         }
       }
@@ -157,9 +157,9 @@ public class ImageDao implements Dao<Image> {
           BufferedImage bImage = ImageIO.read(file);
           String size = bImage.getWidth()+"x"+bImage.getHeight();
           // Image temporaire pour recuperer le type
-          Image tempImage = new Image(-1, file.getName(), fileContent, size, MediaType.IMAGE_JPEG, user.getId());
+          Image tempImage = new Image(-1, file.getName(), fileContent, size, MediaType.IMAGE_JPEG, user.getId(),0);
           MediaType mediaType = tempImage.extractMediaType(file.getName());
-          Image img = new Image(-1, file.getName(), fileContent, size, mediaType, user.getId());
+          Image img = new Image(-1, file.getName(), fileContent, size, mediaType, user.getId(),0);
           create(img);
           } catch (final IOException e) {
             System.err.println("image not found at " + file.getName());

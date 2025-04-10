@@ -76,7 +76,7 @@ public class UtilisateursController {
       return new ResponseEntity<>("Username and Password are required", HttpStatus.BAD_REQUEST);
     }
     try{
-      Users user = new Users(-1,username, password, false, null);
+      Users user = new Users(-1,username, password, false);
       usersDao.create(user);
     } catch (Exception e) {
       System.err.println("Failed to insert user: " + e.getMessage());
@@ -87,6 +87,7 @@ public class UtilisateursController {
 
   @RequestMapping(value = "/utilisateurs/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteUtilisateur(@PathVariable("id") long id) {
+
     Optional<Users> user = usersDao.retrieve(id);
     if(user.isPresent() && (user.get().getRole() == false)){
       usersDao.delete(user.get());

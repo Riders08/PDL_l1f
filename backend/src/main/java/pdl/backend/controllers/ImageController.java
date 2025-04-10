@@ -81,27 +81,34 @@ public class ImageController {
   } // curl -X GET "http://localhost:8181/images/1" --output image.jpg
 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
-  public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
+  public ResponseEntity<?> deleteImage(@PathVariable("id") long id, HttpSession session) {
+    Users actuelUser = (Users) session.getAttribute("actuelUser");
+    if (actuelUser == null){
+      return new ResponseEntity<>("Vous devez être connecté pour pouvoir delete une image", HttpStatus.UNAUTHORIZED);
+    }
     Optional<Image> image = imageDao.retrieve(id);
     if (image.isPresent()) {
       Image imageToDelete= image.get();
-      imageDao.delete(image.get());
-      try {
-        //BufferedImage bImage = ImageIO.read(new ByteArrayInputStream(imageToDelete.getData()));
-        Path path_folder_img;
-        if (isTestMode) {
-            path_folder_img = Paths.get("src/main/resources/images").resolve(imageToDelete.getName());
-        } else {
-            path_folder_img = Paths.get("../images").resolve(imageToDelete.getName());
+      if (imageToDelete.getUser_id() == actuelUser.getId()){
+        imageDao.delete(image.get());
+        try {
+          Path path_folder_img;
+          if (isTestMode) {
+              path_folder_img = Paths.get("src/main/resources/images").resolve(imageToDelete.getName());
+          } else {
+              path_folder_img = Paths.get("../images").resolve(imageToDelete.getName());
+          }
+          if (Files.exists(path_folder_img)) {
+            Files.delete(path_folder_img);
+          }
+        } catch (IOException e) {
+          e.printStackTrace();
+          return new ResponseEntity<>("Error deleting file: " + e.getMessage(), HttpStatus.NOT_FOUND);
         }
-        if (Files.exists(path_folder_img)) {
-          Files.delete(path_folder_img);
-        }
-      } catch (IOException e) {
-        e.printStackTrace();
-        return new ResponseEntity<>("Error deleting file: " + e.getMessage(), HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
+      } else {
+        return new ResponseEntity<>("Vous ne pouvez pas supprimer une image que vous n'avez pas upload vous même", HttpStatus.NOT_ACCEPTABLE);
       }
-      return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
     }
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   }
@@ -131,9 +138,9 @@ public class ImageController {
         }else{
           path_folder_img = Paths.get("../images").resolve(file.getOriginalFilename());
           // Image temporaire pour recuperer le type
-          Image tempImage = new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), MediaType.APPLICATION_OCTET_STREAM,1);
+          Image tempImage = new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), MediaType.APPLICATION_OCTET_STREAM,1,0);
           MediaType mediaType = tempImage.extractMediaType(file.getName());
-          imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), mediaType,actuelUser.getId()));
+          imageDao.create(new Image(-1, file.getOriginalFilename(), file.getBytes(), bImage.getWidth()+"*"+bImage.getHeight(), mediaType,actuelUser.getId(),0));
         }
         Files.copy(file.getInputStream(), path_folder_img);
       } catch (IOException e) {
@@ -249,7 +256,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
 
           Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
@@ -279,7 +286,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
           int numBands = input_image_png.getNumBands();
@@ -318,7 +325,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{          
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
           GrayLevelProcessing.filter_ancien(input_image_png, output_image);;
@@ -355,7 +362,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
           int numBands = input_image_png.getNumBands();
@@ -395,7 +402,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
           int numBands = input_image_png.getNumBands();
@@ -434,7 +441,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           Planar<GrayU8> output = GrayLevelProcessing.rotateImage(input_image_png, degres);
           byte[] data_img_rotate = Conversion.convertRGBEnJPEG(output);
@@ -461,7 +468,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           if (input_image_png.getNumBands() == 3){
             GrayLevelProcessing.extension_image_color(input_image_png);
@@ -498,7 +505,7 @@ public class ImageController {
         String extension = recup[1];
         if (extension.equals("png")) {
           byte[] data_jpg = Conversion.convertPNGToJPEG(original.getData());
-          Image converted = new Image(original.getId(), original.getName(), data_jpg, original.getSize(), original.getType(), original.getUser_id());
+          Image converted = new Image(original.getId(), original.getName(), data_jpg, original.getSize(), original.getType(), original.getUser_id(), image.get().getLikes());
           input_image = Conversion.ChargerImage(converted);
         } else {
           input_image = Conversion.ChargerImage(original);
@@ -525,7 +532,7 @@ public class ImageController {
       if (extension.equals("png")){
         try{
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           if(input_image_png.getNumBands() == 3){
             GrayLevelProcessing.modification_luminosity_color(input_image_png, N);
@@ -561,7 +568,7 @@ public class ImageController {
         try {
           input = Conversion.convertHSV(image.get());
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayF32> input_image_png = Conversion.convertHSV(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           Planar<GrayF32> output = new Planar<>(GrayF32.class, input_image_png.width,input_image_png.height, numBands);
@@ -595,7 +602,7 @@ public class ImageController {
       if (extension.equals("png")) {
         try {
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
@@ -627,7 +634,7 @@ public class ImageController {
       if (extension.equals("png")) {
         try {
           byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
           Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
           int numBands = input_image_png.getNumBands();
           if (numBands == 3) {

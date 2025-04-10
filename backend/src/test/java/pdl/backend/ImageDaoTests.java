@@ -87,9 +87,9 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG, 1);
+			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG, 1,0);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
-			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType, 1);
+			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType, 1,0);
 			imageDao.create(img);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount; 
@@ -120,9 +120,9 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(-1, "test_to_create_bad.txt", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM,1);
+			Image tempImage = new Image(-1, "test_to_create_bad.txt", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM,1,0);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
-			Image img = new Image(-1, "test_to_create_bad.txt", imageData, tempImage.getSize(), mediaType,1);
+			Image img = new Image(-1, "test_to_create_bad.txt", imageData, tempImage.getSize(), mediaType,1,0);
 			imageDao.create(img);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount;
