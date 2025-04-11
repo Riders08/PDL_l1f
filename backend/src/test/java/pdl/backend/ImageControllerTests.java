@@ -339,6 +339,113 @@ public class ImageControllerTests {
 		}
 	}
 
+	@Test
+	@Order(39)
+	public void getImagePixelReturnSuccess() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/pixel?number=30"))
+			.andExpect(status().isOk());
+		}
+	}
+
+    @Test
+	@Order(40)
+	public void getImagePixelReturnFailure() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/pixel"))
+			.andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
+	@Order(41)
+	public void getImageModifContrasteReturnSuccess() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/contraste?alpha=1&beta=0"))
+			.andExpect(status().isOk());
+		}
+	}
+
+    @Test
+	@Order(42)
+	public void getImageModifContrasteReturnFailure() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/contraste?beta=0"))
+			.andExpect(status().isBadRequest());
+		}
+	}
+
+	@Test
+	@Order(43)
+	public void getImagePrewittReturnSuccess() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/prewitt"))
+			.andExpect(status().isOk());
+		}
+	}
+
+    @Test
+	@Order(44)
+	public void getImagePrewittReturnFailure() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/0/prewitt"))
+			.andExpect(status().isNotFound());
+		}
+	}
+	@Test
+	@Order(45)
+	public void getImageSobelReturnSuccess() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/sobel"))
+			.andExpect(status().isOk());
+		}
+	}
+
+    @Test
+	@Order(46)
+	public void getImageSobelReturnFailure() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/0/sobel"))
+			.andExpect(status().isNotFound());
+		}
+	}
+
+	@Test
+	@Order(47)
+	public void getImageSharpenReturnSuccess() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/sharpen"))
+			.andExpect(status().isOk());
+		}
+	}
+
+    @Test
+	@Order(48)
+	public void getImageSharpenReturnFailure() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/0/sharpen"))
+			.andExpect(status().isNotFound());
+		}
+	}
+
+	@Test
+	@Order(49)
+	public void getImageLaplacianReturnSuccess() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/1/laplacian"))
+			.andExpect(status().isOk());
+		}
+	}
+
+    @Test
+	@Order(50)
+	public void getImageLaplacianReturnFailure() throws Exception {
+		if (imageController.isTestMode()) {
+			this.mockMvc.perform(get("/images/0/laplacian"))
+			.andExpect(status().isNotFound());
+		}
+	}
+
 	@AfterEach
 	public void cleanUp() {
 		File testDir = new File("src/main/resources/images");

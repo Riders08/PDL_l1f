@@ -129,15 +129,13 @@ public class ImageController {
     Optional<Image> image = imageDao.retrieve(id);
     if(image.isPresent()){
       Image img = image.get(); 
-      List<Image> image_likes_user = actuelUser.getImagesLikes();
-      for(Image img_like : image_likes_user){
-        if (img_like.getId() == img.getId()){
+      boolean isLiked = actuelUser.getImagesLikes().stream().anyMatch(img_like -> img_like.getId() == img.getId());
+      if (isLiked){
           img.removeLikes();
           actuelUser.DeleteImagesLikes(img);
           imageDao.updateLikes(img);
           usersDao.updateLikesInDB(actuelUser);
           return new ResponseEntity<>("Dislikes upload\n",HttpStatus.OK);
-        }
       }
       img.addLikes();
       actuelUser.AddImagesLikes(img);
@@ -295,7 +293,7 @@ public class ImageController {
       return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
     }
   
-
+  // APPLICATION DIRECTE SUR L'IMAGE
   @RequestMapping(value = "/images/{id}/griser", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getGriserImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
@@ -394,6 +392,160 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/ancien
 
+  @RequestMapping(value = "/images/{id}/ext", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getExtensionImage(@PathVariable("id") long id) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          if (input_image_png.getNumBands() == 3){
+            GrayLevelProcessing.extension_image_color(input_image_png);
+          }else{
+            GrayLevelProcessing.extension_image_optimal(input_image_png.getBand(0));
+          }
+          byte[] data_image_extension = Conversion.convertRGBEnJPEG(input_image_png);
+          return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        if (input.getNumBands() == 3){
+          GrayLevelProcessing.extension_image_color(input);
+        }else{
+          GrayLevelProcessing.extension_image_optimal(input.getBand(0));
+        }
+
+        byte[] data_image_extension = Conversion.convertRGBEnJPEG(input);
+        return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("Image => " + id + " non trouvée", HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/ext
+
+  //APPLICATION A CHOIX SUR L'IMAGE
+  @RequestMapping(value = "/images/{id}/pixel", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage_Pixel(@PathVariable("id")long id, @RequestParam("number") int number){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
+          if (numBands == 3) {
+            Convolution.pixeliserImageColor(input_image_png, output, number);
+          } else {
+            Convolution.pixeliserImage(input_image_png.getBand(0), output.getBand(0), number);
+          }
+          byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(data_sobel, HttpStatus.OK);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayU8> output = new Planar<>(GrayU8.class, input.width,input.height, numBands);
+        if (numBands == 3) {
+          Convolution.pixeliserImageColor(input, output, number);
+        } else {
+          Convolution.pixeliserImage(input.getBand(0),output.getBand(0),number);
+        }
+        byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(data_sobel,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/pixel?number=30
+
+  @RequestMapping(value = "/images/{id}/contraste", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImageModifContraste(@PathVariable("id")long id, @RequestParam("alpha") int alpha, @RequestParam("beta") int beta){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
+          if (numBands == 3) {
+            Convolution.ContrasteColor(input_image_png, output, alpha, beta);
+          } else {
+            Convolution.Contraste(input_image_png.getBand(0), output.getBand(0), alpha, beta);
+          }
+          byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(data_sobel, HttpStatus.OK);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayU8> output = new Planar<>(GrayU8.class, input.width,input.height, numBands);
+        if (numBands == 3) {
+          Convolution.ContrasteColor(input, output, alpha, beta);
+        } else {
+          Convolution.Contraste(input.getBand(0),output.getBand(0),alpha,beta);
+        }
+        byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(data_sobel,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/contraste?alpha=1&beta=0  alpha reco = > 0 & beta reco = -50 à 50
+
+  @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getMeanFilterImage(@PathVariable("id") long id, @RequestParam("number") int N) {
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()) {
+      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")){
+        try{
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
+          int numBands = input_image_png.getNumBands();
+          if(numBands == 3){
+            Convolution.meanFilterColor(input_image_png, output_image, N);
+          } else{
+            Convolution.meanFilter(input_image_png.getBand(0),output_image.getBand(0),N);
+          }
+          byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
+          return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
+        } catch(IOException e){
+          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
+        }
+      }else{
+        int numBands = input_image.getNumBands();
+        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, numBands);
+        if(numBands == 3){
+          Convolution.meanFilterColor(input_image, output_image, N);
+        } else{
+          Convolution.meanFilter(input_image.getBand(0),output_image.getBand(0),N);
+        }
+        byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
+        return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/filter?number=30
+
   @RequestMapping(value = "/images/{id}/miroir={sens}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getMiroirImage(@PathVariable("id") long id, @PathVariable("sens") String sens) {
     boolean isHorizontal;
@@ -441,46 +593,6 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/miroir={sens}
 
-
-  @RequestMapping(value = "/images/{id}/filter", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
-  public ResponseEntity<?> getMeanFilterImage(@PathVariable("id") long id, @RequestParam("number") int N) {
-    Optional<Image> image = imageDao.retrieve(id);
-    if (image.isPresent()) {
-      Planar<GrayU8> input_image = Conversion.ChargerImage(image.get());
-      String[] recup = image.get().getName().split("\\.");
-      String extension = recup[1];
-      if (extension.equals("png")){
-        try{
-          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
-          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
-          Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image_png.width, input_image_png.height, input_image_png.getNumBands());
-          int numBands = input_image_png.getNumBands();
-          if(numBands == 3){
-            Convolution.meanFilterColor(input_image_png, output_image, N);
-          } else{
-            Convolution.meanFilter(input_image_png.getBand(0),output_image.getBand(0),N);
-          }
-          byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
-          return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
-        } catch(IOException e){
-          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
-        }
-      }else{
-        int numBands = input_image.getNumBands();
-        Planar<GrayU8> output_image = new Planar<>(GrayU8.class, input_image.width, input_image.height, numBands);
-        if(numBands == 3){
-          Convolution.meanFilterColor(input_image, output_image, N);
-        } else{
-          Convolution.meanFilter(input_image.getBand(0),output_image.getBand(0),N);
-        }
-        byte[] data_img_filter = Conversion.convertRGBEnJPEG(output_image);
-        return new ResponseEntity<>(data_img_filter, HttpStatus.OK);
-      }
-    }
-    return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
-  } // exemple d'appel = GET http://localhost:8181/images/{id}/filter?number=30
-
   @RequestMapping(value = "/images/{id}/rotate", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getRotateImage(@PathVariable("id") long id, @RequestParam("degres") double degres) {
     Optional<Image> image = imageDao.retrieve(id);
@@ -508,42 +620,6 @@ public class ImageController {
     return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/rotate?number=90
 
-  @RequestMapping(value = "/images/{id}/ext", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
-  public ResponseEntity<?> getExtensionImage(@PathVariable("id") long id) {
-    Optional<Image> image = imageDao.retrieve(id);
-    if (image.isPresent()){
-      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
-      String[] recup = image.get().getName().split("\\.");
-      String extension = recup[1];
-      if (extension.equals("png")){
-        try{
-          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
-          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
-          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
-          if (input_image_png.getNumBands() == 3){
-            GrayLevelProcessing.extension_image_color(input_image_png);
-          }else{
-            GrayLevelProcessing.extension_image_optimal(input_image_png.getBand(0));
-          }
-          byte[] data_image_extension = Conversion.convertRGBEnJPEG(input_image_png);
-          return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
-        } catch(IOException e){
-          return new ResponseEntity<>(e,HttpStatus.NOT_ACCEPTABLE);
-        }
-      }else{
-        if (input.getNumBands() == 3){
-          GrayLevelProcessing.extension_image_color(input);
-        }else{
-          GrayLevelProcessing.extension_image_optimal(input.getBand(0));
-        }
-
-        byte[] data_image_extension = Conversion.convertRGBEnJPEG(input);
-        return new ResponseEntity<>(data_image_extension,HttpStatus.OK);
-      }
-    }
-    return new ResponseEntity<>("Image => " + id + " non trouvée", HttpStatus.NOT_FOUND);
-  }// exemple d'appel = GET http://localhost:8181/images/{id}/ext
-
   @RequestMapping(value = "/images/{id}/recadrer", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getRecadrerImage(@PathVariable("id") long id,@RequestParam("x") int x,@RequestParam("y") int y,@RequestParam("width") int width,@RequestParam("height") int height) {
     Optional<Image> image = imageDao.retrieve(id);
@@ -570,7 +646,6 @@ public class ImageController {
     }
     return new ResponseEntity<>("Image id=" + id + " non trouvée.", HttpStatus.NOT_FOUND);
   }
-
 
   @RequestMapping(value = "/images/{id}/modif_lum", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getModificationLuminosity(@PathVariable("id") long id, @RequestParam("number") int N) {
@@ -673,7 +748,6 @@ public class ImageController {
     return new ResponseEntity<>("Image => " + id + " is not found !", HttpStatus.NOT_FOUND );
   } // exemple d'appel = GET http://localhost:8181/images/{id}/rgb?red=200&green=0&blue=0
 
-
   @RequestMapping(value = "/images/{id}/threshold", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImage_Threshold(@PathVariable("id")long id, @RequestParam("number") int N){
     Optional<Image> image = imageDao.retrieve(id);
@@ -705,13 +779,170 @@ public class ImageController {
         else{
           GrayLevelProcessing.threshold(input.getBand(0), N);
         }
-
         byte[] data_threshold = Conversion.convertRGBEnJPEG(input);
         return new ResponseEntity<>(data_threshold,HttpStatus.OK);
       }
     }
     return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
   } // exemple d'appel = GET http://localhost:8181/images/{id}/threshold?number=127
+  
+  // APPLICATION DES GRADIENTS && CONVOLUTION
+  @RequestMapping(value = "/images/{id}/prewitt", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage_Prewitt(@PathVariable("id")long id){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
+          if (numBands == 3) {
+            Convolution.gradientImagePrewittColor(input_image_png, output);
+          } else {
+            Convolution.gradientImagePrewitt(input_image_png.getBand(0), output.getBand(0));;
+          }
+          byte[] data_prewitt = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(data_prewitt, HttpStatus.OK);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayU8> output = new Planar<>(GrayU8.class, input.width,input.height, numBands);
+        if (numBands == 3) {
+          Convolution.gradientImagePrewittColor(input, output);
+        } else {
+          Convolution.gradientImagePrewitt(input.getBand(0), output.getBand(0));;
+        }
+        byte[] data_prewitt = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(data_prewitt,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/prewitt
+
+  @RequestMapping(value = "/images/{id}/sobel", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage_Sobel(@PathVariable("id")long id){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
+          if (numBands == 3) {
+            Convolution.gradientImageSobelColor(input_image_png, output);
+          } else {
+            Convolution.gradientImageSobel(input_image_png.getBand(0), output.getBand(0));;
+          }
+          byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(data_sobel, HttpStatus.OK);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayU8> output = new Planar<>(GrayU8.class, input.width,input.height, numBands);
+        if (numBands == 3) {
+          Convolution.gradientImageSobelColor(input, output);
+        } else {
+          Convolution.gradientImageSobel(input.getBand(0), output.getBand(0));;
+        }
+        byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(data_sobel,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/sobel
+
+  @RequestMapping(value = "/images/{id}/sharpen", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImage_Sharpen(@PathVariable("id")long id){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
+          if (numBands == 3) {
+            Convolution.gradientImageSharpenColor(input_image_png, output);
+          } else {
+            Convolution.gradientImageSharpen(input_image_png.getBand(0), output.getBand(0));
+          }
+          byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(data_sobel, HttpStatus.OK);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayU8> output = new Planar<>(GrayU8.class, input.width,input.height, numBands);
+        if (numBands == 3) {
+          Convolution.gradientImageSharpenColor(input, output);
+        } else {
+          Convolution.gradientImageSharpen(input.getBand(0), output.getBand(0));
+        }
+        byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(data_sobel,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/sharpen
+
+  @RequestMapping(value = "/images/{id}/laplacian", method=RequestMethod.GET , produces = MediaType.IMAGE_JPEG_VALUE)
+  public ResponseEntity<?> getImageLaplacian(@PathVariable("id")long id){
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      Planar<GrayU8> input = Conversion.ChargerImage(image.get());
+      String[] recup = image.get().getName().split("\\.");
+      String extension = recup[1];
+      if (extension.equals("png")) {
+        try {
+          byte[] data_jpg = Conversion.convertPNGToJPEG(image.get().getData());
+          Image image_png_to_jpg = new Image(image.get().getId(), image.get().getName(), data_jpg, image.get().getSize(), image.get().getType(), image.get().getUser_id(), image.get().getLikes());
+          Planar<GrayU8> input_image_png = Conversion.ChargerImage(image_png_to_jpg);
+          int numBands = input_image_png.getNumBands();
+          Planar<GrayU8> output = new Planar<>(GrayU8.class, input_image_png.width,input_image_png.height, numBands);
+          if (numBands == 3) {
+            Convolution.gradientImageLaplacianColor(input_image_png, output);
+          } else {
+            Convolution.gradientImageLaplacian(input_image_png.getBand(0), output.getBand(0));
+          }
+          byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+          return new ResponseEntity<>(data_sobel, HttpStatus.OK);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e, HttpStatus.NOT_FOUND);
+        }
+      }else{
+        int numBands = input.getNumBands();
+        Planar<GrayU8> output = new Planar<>(GrayU8.class, input.width,input.height, numBands);
+        if (numBands == 3) {
+          Convolution.gradientImageLaplacianColor(input, output);
+        } else {
+          Convolution.gradientImageLaplacian(input.getBand(0), output.getBand(0));
+        }
+        byte[] data_sobel = Conversion.convertRGBEnJPEG(output);
+        return new ResponseEntity<>(data_sobel,HttpStatus.OK);
+      }
+    }
+    return new ResponseEntity<>("L'image " + id + " n'as pas été trouvé!" ,HttpStatus.NOT_FOUND);
+  } // exemple d'appel = GET http://localhost:8181/images/{id}/laplacian
+
 }
 
 

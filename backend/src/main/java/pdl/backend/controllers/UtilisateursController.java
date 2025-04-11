@@ -1,20 +1,30 @@
 package pdl.backend.controllers;
 
-import pdl.backend.Users;
-import pdl.backend.UsersDao;
-import pdl.backend.Image;
-import jakarta.servlet.http.HttpSession;
 import java.util.List;
 import java.util.Optional;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 // J'ai décidé de raccourcir toutes ces importations d'annotation autant tous mettre
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import jakarta.servlet.http.HttpSession;
+import pdl.backend.Image;
+import pdl.backend.Users;
+import pdl.backend.UsersDao;
 
 
 
@@ -38,14 +48,15 @@ public class UtilisateursController {
       return ResponseEntity.ok().body(user);
     }
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Utilisateur ou mot de passe incorrect.\n");
-  }// curl -X GET "http://localhost:8181/utilisateurs/admin/Lucas&KyrianBOSS"
+  } // curl -X GET "http://localhost:8181/login/admin/Lucas&KyrianBOSS" -c cookies.txt
+
 
   @PostMapping("/logout")
   public ResponseEntity<?> logout(HttpSession session) {
     session.invalidate();
     System.out.println("Session invalidée.");
     return ResponseEntity.ok("Déconnexion réussie.\n");
-  }
+  } // curl -X POST "http://localhost:8181/logout" -b cookies.txt
 
   @GetMapping("/status")
   public ResponseEntity<?> checkConnection(HttpSession session) {
@@ -55,7 +66,7 @@ public class UtilisateursController {
     } else {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Aucun utilisateur connecté.\n");
     }
-  }
+  } // curl -X GET "http://localhost:8181/status" -b cookies.txt
 
 
 

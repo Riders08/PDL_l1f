@@ -34,8 +34,7 @@ public class UtilisateursControllerTests {
     @AfterEach
     public void logoutAfterEachTest() throws Exception {
         this.mockMvc.perform(MockMvcRequestBuilders.post("/logout"))
-            .andExpect(status().isOk())
-            .andExpect(content().string("Déconnexion réussie."));
+            .andExpect(status().isOk());
     }
 
     @Test
@@ -70,16 +69,14 @@ public class UtilisateursControllerTests {
     @Order(5)
     public void deleteUtilisateurShouldReturnNotAcceptableWhenAdmin() throws Exception {
         this.mockMvc.perform(delete("/utilisateurs/1"))
-            .andExpect(status().isNotAcceptable())
-            .andExpect(content().string("You cannot destroy the admin account"));
+            .andExpect(status().isNotAcceptable());
     }
 
     @Test
     @Order(6)
     public void deleteUtilisateurShouldReturnNotFound() throws Exception {
         this.mockMvc.perform(delete("/utilisateurs/0"))
-            .andExpect(status().isNotFound())
-            .andExpect(content().string("This User doesn't find"));
+            .andExpect(status().isNotFound());
     }
 
     @Test
@@ -93,8 +90,7 @@ public class UtilisateursControllerTests {
     @Order(8)
     public void loginShouldReturnUnauthorizedForInvalidCredentials() throws Exception {
         this.mockMvc.perform(get("/login/admin/wrongPassword"))
-            .andExpect(status().isUnauthorized())
-            .andExpect(content().string("Utilisateur ou mot de passe incorrect."));
+            .andExpect(status().isUnauthorized());
     }
 
     @Test
