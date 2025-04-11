@@ -37,6 +37,7 @@ public class UsersDao implements Dao<Users> {
 		if (admin.isEmpty()){
 			createDefaultAdmin();
 			admin = retrieve(1);
+			syncUsers(admin.get());
 		}
 		if(admin.isPresent()){
 			syncUsers(admin.get());
@@ -165,9 +166,24 @@ public class UsersDao implements Dao<Users> {
 		}
 	}
 
-	private void updateLikesInDB(Users user) {
+	public void updateImagesInDB(Users user) {
+		String sql = "UPDATE " + TABLE_USERS + " SET images = ? WHERE id = ?";
+		jdbcTemplate.update(sql, getImagesArray(user), user.getId());
+	}
+
+	public void updateLikesInDB(Users user) {
 		String sql = "UPDATE " + TABLE_USERS + " SET images_like = ? WHERE id = ?";
 		jdbcTemplate.update(sql, getLikedImagesArray(user), user.getId());
+	}
+
+	public void updateCommentsInDB(Users user) {
+		try {
+			String updatedCommentsJson = objectMapper.writeValueAsString(user.getOur_Comments());
+			String sql = "UPDATE " + TABLE_USERS + " SET our_comments = ? WHERE id = ?";
+			jdbcTemplate.update(sql, updatedCommentsJson, user.getId());
+		} catch (JsonProcessingException e) {
+			System.err.println("Erreur lors de la mise à jour des commentaires dans la base de données : " + e.getMessage());
+		}
 	}
 
 	public List<Image> getUserImages(long userId) {
@@ -234,6 +250,9 @@ public class UsersDao implements Dao<Users> {
 				user.getOurImages().add(img);
 			} 
 		  }
+		  updateImagesInDB(user);
+		  updateCommentsInDB(user);
+		  updateLikesInDB(user);
 		} catch (Exception e) {
 		  System.err.println("Failed to sync user: " + e.getMessage());
 		}
@@ -252,4 +271,6 @@ public class UsersDao implements Dao<Users> {
 			System.err.println("Failed to sync table users: " + e.getMessage());
 		}
 	}
+
+	
 }

@@ -37,23 +37,23 @@ public class UtilisateursController {
       session.setAttribute("actuelUser", user.get());
       return ResponseEntity.ok().body(user);
     }
-    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Utilisateur ou mot de passe incorrect.");
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Utilisateur ou mot de passe incorrect.\n");
   }// curl -X GET "http://localhost:8181/utilisateurs/admin/Lucas&KyrianBOSS"
 
   @PostMapping("/logout")
   public ResponseEntity<?> logout(HttpSession session) {
     session.invalidate();
     System.out.println("Session invalidée.");
-    return ResponseEntity.ok("Déconnexion réussie.");
+    return ResponseEntity.ok("Déconnexion réussie.\n");
   }
 
   @GetMapping("/status")
   public ResponseEntity<?> checkConnection(HttpSession session) {
     Users actuelUser = (Users) session.getAttribute("actuelUser");
     if (actuelUser != null) {
-        return ResponseEntity.ok("Il y a bien un utilisateur connecté => " + actuelUser.getUserName());
+        return ResponseEntity.ok("Il y a bien un utilisateur connecté => " + actuelUser.getUserName() + "\n");
     } else {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Aucun utilisateur connecté.");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Aucun utilisateur connecté.\n");
     }
   }
 
@@ -64,7 +64,7 @@ public class UtilisateursController {
     System.out.println("Requête reçue pour l'ID: " + id); 
     Optional<Users> user = usersDao.retrieve(id);
     System.out.println("Utilisateur trouvé: " + user);
-    if (user.isPresent()) {
+    if (user.isPresent()) { 
       return ResponseEntity.ok().body(user.get());
     }
     return new ResponseEntity<>("User id=" + id + " not found.", HttpStatus.NOT_FOUND);

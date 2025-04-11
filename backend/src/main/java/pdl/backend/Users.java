@@ -50,6 +50,10 @@ public class Users {
 		return this.our_comments;
 	}
 
+	public void setOur_Comments(String commentaire){
+		this.our_comments.add(commentaire);
+	}
+
 	public void setImages(List<Image> images){
 		this.images = images;
 	}
@@ -57,4 +61,17 @@ public class Users {
 	public void setImagesLikes(List<Image> likes_img){
 		this.images_like = likes_img;
 	}
+
+	public void AddImagesLikes(Image like_img){
+		this.images_like.add(like_img);
+	}
+
+	public void DeleteOur_Images(Image our_img){
+		this.getOurImages().removeIf(img -> img.getId() == our_img.getId());
+	}
+
+	public void DeleteImagesLikes(Image likes_img){
+		this.getImagesLikes().removeIf(img -> img.getId() == likes_img.getId());
+	}
+
 }

@@ -39,6 +39,7 @@ import boofcv.struct.image.Planar;
 import pdl.backend.Image;
 import pdl.backend.ImageDao;
 import pdl.backend.Users;
+import pdl.backend.UsersDao;
 import pdl.backend.imageprocessing.Conversion;
 import pdl.backend.imageprocessing.Convolution;
 import pdl.backend.imageprocessing.GrayLevelProcessing;
@@ -52,11 +53,13 @@ public class ImageController {
   @Autowired
   private ObjectMapper mapper;
   private final ImageDao imageDao;
+  private final UsersDao usersDao;
   private boolean isTestMode = false;
 
 
-  public ImageController(ImageDao imageDao) {
+  public ImageController(ImageDao imageDao, UsersDao usersDao) {
     this.imageDao = imageDao;
+    this.usersDao = usersDao;
   }
 
   public void setTestMode(boolean isTestMode){
@@ -91,6 +94,8 @@ public class ImageController {
       Image imageToDelete= image.get();
       if (imageToDelete.getUser_id() == actuelUser.getId()){
         imageDao.delete(image.get());
+        actuelUser.DeleteImagesLikes(imageToDelete);
+        actuelUser.DeleteOur_Images(imageToDelete);
         try {
           Path path_folder_img;
           if (isTestMode) {
@@ -115,6 +120,51 @@ public class ImageController {
    // curl -X DELETE "http://localhost:8181/images/1" 
 
   
+   @RequestMapping(value = "/images/{id}/like", method = RequestMethod.POST)
+   public ResponseEntity<?> Likes(@PathVariable("id") Long id, HttpSession session) {
+    Users actuelUser = (Users) session.getAttribute("actuelUser");
+    if (actuelUser == null){
+      return new ResponseEntity<>("Vous devez être connecté pour pouvoir likes une image\n", HttpStatus.UNAUTHORIZED);
+    }
+    Optional<Image> image = imageDao.retrieve(id);
+    if(image.isPresent()){
+      Image img = image.get(); 
+      List<Image> image_likes_user = actuelUser.getImagesLikes();
+      for(Image img_like : image_likes_user){
+        if (img_like.getId() == img.getId()){
+          img.removeLikes();
+          actuelUser.DeleteImagesLikes(img);
+          imageDao.updateLikes(img);
+          usersDao.updateLikesInDB(actuelUser);
+          return new ResponseEntity<>("Dislikes upload\n",HttpStatus.OK);
+        }
+      }
+      img.addLikes();
+      actuelUser.AddImagesLikes(img);
+      imageDao.updateLikes(img);;
+      usersDao.updateLikesInDB(actuelUser);
+      return new ResponseEntity<>("Likes upload\n",HttpStatus.OK);
+    }
+    return new ResponseEntity<>("Image introuvable\n",HttpStatus.NOT_FOUND);
+  } // curl -X POST http://localhost:8181/images/28/like -b cookies.txt
+
+  @RequestMapping(value = "/images/{id}/comments", method = RequestMethod.POST)
+   public ResponseEntity<?> Comments(@PathVariable("id") Long id,@RequestParam("comment")String comment, HttpSession session) {
+    Users actuelUser = (Users) session.getAttribute("actuelUser");
+    if (actuelUser == null){
+      return new ResponseEntity<>("Vous devez être connecté pour pouvoir laisser un commentaire\n", HttpStatus.UNAUTHORIZED);
+    }
+    Optional<Image> image = imageDao.retrieve(id);
+    if(image.isPresent()){
+      Image img = image.get(); 
+      img.addComment(comment);
+      actuelUser.setOur_Comments(comment);
+      imageDao.updateComments(img);
+      usersDao.updateCommentsInDB(actuelUser);
+      return new ResponseEntity<>("Comment upload\n",HttpStatus.OK);
+    }
+    return new ResponseEntity<>("Image introuvable\n",HttpStatus.NOT_FOUND);
+  }
 
   @RequestMapping(value = "/images", method = RequestMethod.POST)
   public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes, HttpSession session) {

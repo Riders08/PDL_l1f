@@ -176,6 +176,29 @@ public class ImageDao implements Dao<Image> {
     jdbcTemplate.update(sql, newName, img.getName());
   }
 
+  public void updateLikes(Image img) {
+    String sql = "UPDATE " + TABLE_NAME + " SET likes = ? WHERE id = ?";
+    jdbcTemplate.update(sql, img.getLikes(), img.getId());
+  }
+
+  public void updateComments(Image img) {
+    try {
+      String sql_select = "SELECT comments FROM " + TABLE_NAME + " WHERE id = ?";
+      String existingCommentsJson = jdbcTemplate.queryForObject(sql_select, String.class, img.getId());
+      ArrayList<String> existingComments = new ArrayList<>();
+      if (existingCommentsJson != null && !existingCommentsJson.equals("[]")) {
+        existingComments = objectMapper.readValue(existingCommentsJson, ArrayList.class);
+      }
+      existingComments.addAll(img.getComments());
+      String updatedCommentsJson = objectMapper.writeValueAsString(existingComments);
+      String sql_update = "UPDATE " + TABLE_NAME + " SET comments = ? WHERE id = ?";
+      jdbcTemplate.update(sql_update, updatedCommentsJson, img.getId());
+    } catch (JsonProcessingException e) {
+      System.err.println("Erreur lors de la mise à jour des commentaires : " + e.getMessage());
+    }
+  }
+
+
   @Override
   public void delete(final Image img) {
     try {
