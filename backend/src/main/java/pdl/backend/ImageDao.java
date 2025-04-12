@@ -234,13 +234,15 @@ public class ImageDao implements Dao<Image> {
       String[] closestImages = new String[n];
       if (PLACEHOLDER_FOR_HISTOGRAM_TYPE == 0) {
         String histogramString = arrayToString(img.getHisto3D());
-        String sql = "SELECT name FROM " + TABLE_NAME + " ORDER BY histogram_3d <-> " + histogramString + " LIMIT ?";
-        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("name"), n)
+        String sql = "SELECT name FROM " + TABLE_NAME + " WHERE id != ? ORDER BY histogram_3d <-> " + histogramString
+            + " LIMIT ?";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("name"), img.getId(), n)
             .toArray(closestImages);
       } else if (PLACEHOLDER_FOR_HISTOGRAM_TYPE == 1) {
         String histogramString = arrayToString(img.getHisto2D());
-        String sql = "SELECT name FROM " + TABLE_NAME + " ORDER BY histogram_2d <-> " + histogramString + " LIMIT ?";
-        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("name"), n)
+        String sql = "SELECT name FROM " + TABLE_NAME + " WHERE id != ? ORDER BY histogram_2d <-> " + histogramString
+            + " LIMIT ?";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("name"), img.getId(), n)
             .toArray(closestImages);
       } else {
         System.err.println("Invalid histogram type");
@@ -266,17 +268,18 @@ public class ImageDao implements Dao<Image> {
       System.err.println("Failed to sync table: " + e.getMessage());
     }
   }
-  
+
   private String arrayToString(int[] array) {
-      if (array == null || array.length == 0) {
-          return "'{}'";  // Empty array in PostgreSQL syntax
-      }
-      StringBuilder sb = new StringBuilder("'[");
-      for (int i = 0; i < array.length; i++) {
-          if (i > 0) sb.append(",");
-          sb.append(array[i]);
-      }
-      sb.append("]'");
-      return sb.toString();
+    if (array == null || array.length == 0) {
+      return "'{}'"; // Empty array in PostgreSQL syntax
+    }
+    StringBuilder sb = new StringBuilder("'[");
+    for (int i = 0; i < array.length; i++) {
+      if (i > 0)
+        sb.append(",");
+      sb.append(array[i]);
+    }
+    sb.append("]'");
+    return sb.toString();
   }
 }
