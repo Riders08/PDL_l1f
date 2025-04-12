@@ -23,6 +23,9 @@ public class UsersDao implements Dao<Users> {
   	private JdbcTemplate jdbcTemplate;
 	private static String TABLE_USERS = "users_repository";
 	private ObjectMapper objectMapper = new ObjectMapper();
+	private boolean isTestMode = false;
+	private static final long TEST_USER_ID = 99;
+
 
 	@Autowired
 	@Lazy
@@ -30,6 +33,9 @@ public class UsersDao implements Dao<Users> {
 	public UsersDao(){
 	}
 
+	public void setTestMode(boolean testMode) {
+		this.isTestMode = testMode;
+	}
 
 	public void init(){
 		//clearTable();
@@ -141,8 +147,17 @@ public class UsersDao implements Dao<Users> {
 				if (user.getOur_Comments() != null) {
 					commentsJson = objectMapper.writeValueAsString(user.getOur_Comments());
 				}
-				String sql = "INSERT INTO " + TABLE_USERS + " (username, password, isAdmin, images, images_like, our_comments) VALUES (?, ?, ?, ?, ?, ?)";
-				jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getImagesArray(user), getLikedImagesArray(user),commentsJson);
+				if(isTestMode) {
+					System.out.println(" create user into userDao");
+					System.out.println(isTestMode);
+					String sqlInsertWithId = "INSERT INTO " + TABLE_USERS + " (id, username, password, isAdmin, images, images_like, our_comments) VALUES (?, ?, ?, ?, ?, ?, ?)";
+					jdbcTemplate.update(sqlInsertWithId, TEST_USER_ID, user.getUserName(), user.getPassword(), user.getRole(), getImagesArray(user), getLikedImagesArray(user), commentsJson);
+					System.out.println("fin insertion user");
+				} else {
+					System.out.println(" create user into userDao MAIS QUE FAIS TU LA ");
+					String sql = "INSERT INTO " + TABLE_USERS + " (username, password, isAdmin, images, images_like, our_comments) VALUES (?, ?, ?, ?, ?, ?)";
+					jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getImagesArray(user), getLikedImagesArray(user), commentsJson);
+				}
 			}
 		} catch (Exception e) {
 			System.err.println("Failed to insert user: " + e.getMessage());
@@ -226,21 +241,6 @@ public class UsersDao implements Dao<Users> {
 		}
 	}
 	
-
-	private List<Image> parseLikesImages(java.sql.Array sqlArray) {
-		List<Image> likedImages = new ArrayList<>();
-		if (sqlArray != null) {
-			try {
-				Long[] imageIds = (Long[]) sqlArray.getArray();
-				for (Long imageId : imageIds) {
-					imageDao.retrieve(imageId).ifPresent(likedImages::add);
-				}
-			} catch (Exception e) {
-				System.err.println("Erreur lors de la conversion des likes_images: " + e.getMessage());
-			}
-		}
-		return likedImages;
-	}
 
 	private void syncUsers(Users user) {
 		try {
