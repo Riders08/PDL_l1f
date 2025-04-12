@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed} from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
@@ -13,8 +13,9 @@ const imageSrc = ref<string | null>(null); // Recupere les data de l'image en d�
 //Metadonnées
 const metadata = ref<any>(null); // Metadonnées
 //Similarité d'images
-const similarImages = ref<{ id: number; similarity: number; descriptor: string}[]>([]); // Liste des images similaires
+const similarImages = ref<ImageType[]>([]); // Liste des images similaires
 const descriptorParams = ref<string>('default'); // params descriptor que l'on souhaite
+const paramsDescriptor = ['default', '2D', '3D'];// Liste des params similaire possible
 const numberSimilarImage = ref<number>(0); // nb d'image similaire que l'on veut
 
 //Fonction qui requit un argument number(threshold,modification luminosité,filter)
@@ -53,11 +54,23 @@ api.getImageList()
     console.log(e.message);
   });
 
-api.getSimilarImage(imageId.value, numberSimilarImage.value, descriptorParams.value)
+function showSimilary(){
+  api.getSimilarImage(imageId.value, numberSimilarImage.value, descriptorParams.value)
   .then(data => {
-    similarImages.value = data;
+    console.log(imageId.value);
+    console.log(descriptorParams.value);
+    console.log(numberSimilarImage.value);
+    similarImages.value = data.sort((img1, img2) => img1.id - img2.id);
+    console.log("longueur d'image que j'ai recup " + similarImages.value.length);
+    for(let i = 0 ;i < similarImages.value.length;i++){
+      console.log(similarImages.value[i].name);
+    }
+    console.log("fin similary image");
   })
-  .catch(e => console.log(e.message));
+  .catch(e => {
+    console.log(e.message);
+  });
+}
 
 const isMetadata = ref<boolean>(false); // etat de l'affichage métadata
 function showMetadonnees(){
@@ -178,7 +191,6 @@ function showFilter(){
   }).catch(e => console.log(e.message));
 }
 function showHSV(){
-  console.log("HSV Params:", numberParamsTeinte.value, numberParamsSaturation.value, numberParamsValeur.value);
   api.getImageTeinteHSV(imageId.value,numberParamsTeinte.value,numberParamsSaturation.value,numberParamsValeur.value)
   .then((data : Blob) => {
     const reader = new FileReader();
@@ -220,41 +232,6 @@ function applyDescriptor(){
       console.log("Effet non implémentée...");
   }
 }
-/*
-function ApplicationWithNumber(params :string){
-  switch (params){
-    case "modif_lum":
-      return true;
-    case "rgb":
-      return true;
-    case "threshold":
-      return true;
-    case "hsv":
-      return true;
-    case "filter":
-      return true;
-    case "similar":
-      return true;
-    default:
-      return false;
-  }
-}*/
-
-/*function ApplicationWithDescriptor(params: string,descriptor :string){
-  if (ApplicationWithNumber(params) && params == "similar"){
-    switch (descriptor){
-      case "default":
-        return true;
-      case "2D":
-        return true;
-      case "3D":
-        return true;
-      default:
-        return false;
-    }
-  }
-}*/
-
 
 const isOption = ref<boolean>(false); // état de l'affichage de la barre d'option
 function showOption(){
@@ -297,9 +274,7 @@ function enregistrer(){
 }
 
 (async () => {
-  console.log(imageId.value);
   await api.getImageList();
-  console.log(imageList.value.length);
   for(let i = 0 ;i < imageList.value.length;i++){
     if(imageList.value[i].id === imageId.value){
       imageName.value = imageList.value[i].name;
@@ -346,7 +321,6 @@ const valueBackground = computed(() => {
       <div v-for="option in Option" :key="option" class="option-name" :class="{'active': selectedOption === option }" @click="takeOption(option)">
         {{ option }}
       </div>
-
       <transition name="slide">
         <div v-if="selectedOption === 'filter'" class="sub-options">
           <label>Valeur Filtrage :</label>
@@ -453,8 +427,15 @@ const valueBackground = computed(() => {
     </pre>
   </div>
 
-
   <div class="similar-images-list">
+    <h3>Similarity</h3>
+    <button @click="showSimilary">Afficher les images similaires</button>
+    <select v-model="descriptorParams">
+      <option value="" disabled selected>Choose a description</option>
+      <option v-for="desc in paramsDescriptor" :key="desc" :value="desc">{{ desc }}</option>
+    </select>    
+    <input v-model.number="numberSimilarImage" min="0" max="10">
+
     <div v-for="img in similarImages" :key="img.id" class="similar-image">
       <router-link :to="`/image/${img.id}`">
         <p>Image ID: {{ img.id }}</p>

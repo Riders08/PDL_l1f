@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 // J'ai décidé de raccourcir toutes ces importations d'annotation autant tous mettre
@@ -54,7 +55,7 @@ public class UtilisateursController {
     Optional<Users> user = usersDao.retrieve(username, password);
     if (user.isPresent()) {
       session.setAttribute("actuelUser", user.get());
-      return ResponseEntity.ok().body(user);
+      return ResponseEntity.status(HttpStatus.ACCEPTED).body(user);
     }
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Utilisateur ou mot de passe incorrect.\n");
   } // curl -X GET "http://localhost:8181/login/admin/Lucas&KyrianBOSS" -c cookies.txt
@@ -107,7 +108,6 @@ public class UtilisateursController {
 
   @RequestMapping(value = "/utilisateurs/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteUtilisateur(@PathVariable("id") long id) {
-
     Optional<Users> user = usersDao.retrieve(id);
     if (user.isPresent()) {
       System.out.println("User found: " + user.get().getUserName());

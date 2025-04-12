@@ -1,6 +1,6 @@
 export interface ImageType {
   id: number;
   name: string;
-  similarity: number;
+  similarity?: number;
   descriptor: string;
 }

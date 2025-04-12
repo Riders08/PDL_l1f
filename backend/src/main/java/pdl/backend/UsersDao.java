@@ -154,7 +154,6 @@ public class UsersDao implements Dao<Users> {
 					jdbcTemplate.update(sqlInsertWithId, TEST_USER_ID, user.getUserName(), user.getPassword(), user.getRole(), getImagesArray(user), getLikedImagesArray(user), commentsJson);
 					System.out.println("fin insertion user");
 				} else {
-					System.out.println(" create user into userDao MAIS QUE FAIS TU LA ");
 					String sql = "INSERT INTO " + TABLE_USERS + " (username, password, isAdmin, images, images_like, our_comments) VALUES (?, ?, ?, ?, ?, ?)";
 					jdbcTemplate.update(sql, user.getUserName(), user.getPassword(), user.getRole(), getImagesArray(user), getLikedImagesArray(user), commentsJson);
 				}
@@ -173,11 +172,20 @@ public class UsersDao implements Dao<Users> {
 	
 	@Override
  	public void delete(Users user) {
-		try {
-			String sql = "DELETE FROM " + TABLE_USERS + " WHERE id = ?";
-			jdbcTemplate.update(sql, user.getId());
-		} catch (Exception e) {
-			System.err.println("Failed to delete user: " + e.getMessage());
+		if(isTestMode) {
+			try{
+				String sql = "DELETE FROM " + TABLE_USERS + " WHERE id = ?";
+				jdbcTemplate.update(sql, TEST_USER_ID);
+			} catch (Exception e) {
+				System.err.println("Failed to delete user: " + e.getMessage());
+			}
+		} else {
+			try {
+				String sql = "DELETE FROM " + TABLE_USERS + " WHERE id = ?";
+				jdbcTemplate.update(sql, user.getId());
+			} catch (Exception e) {
+				System.err.println("Failed to delete user: " + e.getMessage());
+			}
 		}
 	}
 

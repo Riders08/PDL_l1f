@@ -265,7 +265,7 @@ public class ImageController {
           nodes.add(objectNode);
         }
       }
-    } 
+    }
     return new ResponseEntity<>(nodes, HttpStatus.OK);
   }
 
@@ -711,7 +711,7 @@ public class ImageController {
       }
     }
     return new ResponseEntity<>("Image => " + id + " is not found !", HttpStatus.NOT_FOUND );
-  } // exemple d'appel = GET http://localhost:8181/images/{id}/hsv?number=200
+  } // exemple d'appel = GET http://localhost:8181/images/1/hsv?teinte=0&saturation=1.0&valeur=1.0
 
   @RequestMapping(value = "/images/{id}/rgb", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
   public ResponseEntity<?> getImageTeinteRGB(@PathVariable("id") long id, @RequestParam("red") int red, @RequestParam("green") int green, @RequestParam("blue") int blue) {
