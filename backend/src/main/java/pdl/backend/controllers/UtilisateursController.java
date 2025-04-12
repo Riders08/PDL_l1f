@@ -34,7 +34,16 @@ public class UtilisateursController {
   @Autowired
   private ObjectMapper mapper;
   private final UsersDao usersDao;
+  private boolean isTestMode = false;
 
+  public void setTestMode(boolean isTestMode){
+    this.isTestMode = isTestMode;
+    this.usersDao.setTestMode(isTestMode);
+  }
+
+  public boolean isTestMode(){
+    return this.isTestMode;
+  }
 
   public UtilisateursController(UsersDao usersDao) {
     this.usersDao = usersDao;
@@ -83,7 +92,7 @@ public class UtilisateursController {
 
   @RequestMapping(value = "/utilisateurs", method = RequestMethod.POST)
   public ResponseEntity<?> addUtilisateur(@RequestParam("username") String username, @RequestParam("password") String password) {
-    if (username == null || password == null) {
+    if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
       return new ResponseEntity<>("Username and Password are required", HttpStatus.BAD_REQUEST);
     }
     try{
@@ -100,12 +109,17 @@ public class UtilisateursController {
   public ResponseEntity<?> deleteUtilisateur(@PathVariable("id") long id) {
 
     Optional<Users> user = usersDao.retrieve(id);
-    if(user.isPresent() && (user.get().getRole() == false)){
-      usersDao.delete(user.get());
-      return new ResponseEntity<>("This User was destruct",HttpStatus.OK);
+    if (user.isPresent()) {
+      System.out.println("User found: " + user.get().getUserName());
+    } else {
+      System.out.println("User with ID " + id + " not found");
     }
-    if(user.isPresent() && user.get().getRole()){
-      return new ResponseEntity<>("You cannot destroy the admin account",HttpStatus.NOT_ACCEPTABLE);
+    if(user.isPresent() && !user.get().getRole()) {
+      usersDao.delete(user.get());
+      return new ResponseEntity<>("This User was destruct", HttpStatus.OK);
+    }
+    if(user.isPresent() && user.get().getRole()) {
+      return new ResponseEntity<>("You cannot destroy the admin account", HttpStatus.NOT_ACCEPTABLE);
     }
     return new ResponseEntity<>("This User doesn't find", HttpStatus.NOT_FOUND);
   } // curl -X DELETE "http://localhost:8181/utilisateurs/3"
