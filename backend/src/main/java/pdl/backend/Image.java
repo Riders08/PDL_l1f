@@ -3,6 +3,8 @@ import java.util.ArrayList;
 
 import org.springframework.http.MediaType;
 
+import pdl.backend.imageprocessing.HistogramProcessing;
+
 public class Image {
   private Long id;
   private String name;
@@ -106,5 +108,12 @@ public class Image {
     this.comments.add(comment);
   }
 
+  public int[] getHisto2D() {
+    return HistogramProcessing.HueAndSaturationHistogram(this.data, this.name);
+  }
+
+  public int[] getHisto3D() {
+    return HistogramProcessing.RGBHistogram(this.data);
+  }
 
 }

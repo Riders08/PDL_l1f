@@ -24,8 +24,8 @@ public class ImageRepository implements InitializingBean {
                 + "user_id BIGINT NOT NULL, "
                 + "likes INTEGER NOT NULL,"
                 + "comments TEXT DEFAULT '[]',"
-                + "histogram_2d INTEGER[][], "
-                + "histogram_3d INTEGER[][][] "
+                + "histogram_2d vector, "
+                + "histogram_3d vector "
                 + ")";
             jdbcTemplate.execute(createTableSQL);
         } catch (Exception e) {
