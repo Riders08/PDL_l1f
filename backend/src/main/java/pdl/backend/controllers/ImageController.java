@@ -13,7 +13,6 @@ import javax.imageio.ImageIO;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.autoconfigure.observation.ObservationProperties.Http;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -43,7 +42,6 @@ import pdl.backend.UsersDao;
 import pdl.backend.imageprocessing.Conversion;
 import pdl.backend.imageprocessing.Convolution;
 import pdl.backend.imageprocessing.GrayLevelProcessing;
-import pdl.backend.imageprocessing.HistogramMatching;
 
 
 @RestController
@@ -246,52 +244,50 @@ public class ImageController {
       return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
     }
     if (DESCR.equals("3D")){
-      int[][][] sql = imageDao.getHisto3D(targetImage.getId());
-      resultHisto = HistogramMatching.Matching3dHistogram(sql,N);
-      } else if (DESCR.equals("2D")){
-        int[][] sql = imageDao.getHisto2D(targetImage.getId());
-        resultHisto = HistogramMatching.Matching2dHistogram(sql, N); 
-      } else {
-        return new ResponseEntity<>("Erreur descriptor, bad request", HttpStatus.BAD_REQUEST);
-      }
-      for(String name : resultHisto){
-        for(Image img : images){
-          if( img.getName().equals(name)){
-            ObjectNode objectNode = mapper.createObjectNode();
-            objectNode.put("id", img.getId());
-            objectNode.put("name", img.getName());
-            objectNode.put("type", img.getType().toString());
-            try {
-              objectNode.put("size", size_image(img));
-            } catch (IOException e) {
-              objectNode.put("size", "Error recuperation size");
-            }
-            nodes.add(objectNode);
+      resultHisto = imageDao.getNClosest(targetImage, N, 0);
+    } else if (DESCR.equals("2D")){
+      resultHisto = imageDao.getNClosest(targetImage, N, 1);
+    } else {
+      return new ResponseEntity<>("Erreur descriptor, bad request", HttpStatus.BAD_REQUEST);
+    }
+    for(String name : resultHisto){
+      for(Image img : images){
+        if( img.getName().equals(name)){
+          ObjectNode objectNode = mapper.createObjectNode();
+          objectNode.put("id", img.getId());
+          objectNode.put("name", img.getName());
+          objectNode.put("type", img.getType().toString());
+          try {
+            objectNode.put("size", size_image(img));
+          } catch (IOException e) {
+            objectNode.put("size", "Error recuperation size");
           }
+          nodes.add(objectNode);
         }
-      } 
-      return new ResponseEntity<>(nodes, HttpStatus.OK);
-    }
-
-    @RequestMapping(value = "/images/{id}/metadonnees", method = RequestMethod.GET, produces = "application/json")
-    public ResponseEntity<?> getMetadonnees(@PathVariable("id") long id) {
-      ArrayNode nodes = mapper.createArrayNode();
-      Optional<Image> image = imageDao.retrieve(id);
-      if (image.isPresent()){
-        ObjectNode objectNode = mapper.createObjectNode();
-        objectNode.put("id", image.get().getId());
-        objectNode.put("name", image.get().getName());
-        objectNode.put("type", image.get().getType().toString());
-        try {
-          objectNode.put("size", size_image(image.get()));
-        } catch (IOException e) {
-          objectNode.put("size", "Error recuperation size");
-        }
-        nodes.add(objectNode);
-        return new ResponseEntity<>(nodes,HttpStatus.OK);
       }
-      return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+    } 
+    return new ResponseEntity<>(nodes, HttpStatus.OK);
+  }
+
+  @RequestMapping(value = "/images/{id}/metadonnees", method = RequestMethod.GET, produces = "application/json")
+  public ResponseEntity<?> getMetadonnees(@PathVariable("id") long id) {
+    ArrayNode nodes = mapper.createArrayNode();
+    Optional<Image> image = imageDao.retrieve(id);
+    if (image.isPresent()){
+      ObjectNode objectNode = mapper.createObjectNode();
+      objectNode.put("id", image.get().getId());
+      objectNode.put("name", image.get().getName());
+      objectNode.put("type", image.get().getType().toString());
+      try {
+        objectNode.put("size", size_image(image.get()));
+      } catch (IOException e) {
+        objectNode.put("size", "Error recuperation size");
+      }
+      nodes.add(objectNode);
+      return new ResponseEntity<>(nodes,HttpStatus.OK);
     }
+    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+  }
   
   // APPLICATION DIRECTE SUR L'IMAGE
   @RequestMapping(value = "/images/{id}/griser", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
