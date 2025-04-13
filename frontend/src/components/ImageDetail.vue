@@ -19,8 +19,10 @@ const similarImages = ref<ImageType[]>([]); // Liste des images similaires
 const descriptorParams = ref<string>('default'); // params descriptor que l'on souhaite
 const paramsDescriptor = ['default', '2D', '3D'];// Liste des params similaire possible
 const numberSimilarImage = ref<number>(0); // nb d'image similaire que l'on veut
-
-//Fonction qui requit un argument number(threshold,modification luminosité,filter)
+//Fonction contraste 
+const alpha = ref<number>(0);//paramètres alpha
+const beta = ref<number>(0);//paramètres beta
+//Fonction qui requit un argument number(threshold,modification luminosité,filter,contraste)
 const numberParams = ref<number>(0); // paramètres number que l'on souhaite
 
 //Fonction RGB
@@ -36,7 +38,7 @@ const numberParamsValeur = ref<number>(0); // paramètres number valeur que l'on
 //Fonction miroir
 const sens = ref<string>('?');
 
-const Option = ref<string[]>(["default","griser","extension","ancien","negatif","miroir","filter","threshold","luminosité","rgb","hsv"])
+const Option = ref<string[]>(["default","griser","extension","ancien","negatif","miroir","filter","contraste","pixel","threshold","luminosité","rgb","hsv","prewitt","sobel","sharpen","laplacian"])
 const selectedOption = ref<string>('default'); // type d'images que l'on veut
 
 api.getImage(imageId.value)
@@ -172,8 +174,30 @@ function showThreshold(){
   }).catch(e => console.log(e.message));
 }
 
+function showPixel(){
+  api.getPixelImage(imageId.value,numberParams.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+
 function showModif_Lum(){
   api.getModificationLuminosity(imageId.value,numberParams.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+
+function showModif_Contraste(){
+  api.getModifContrasteImage(imageId.value,alpha.value,beta.value)
   .then((data : Blob) => {
     const reader = new FileReader();
     reader.readAsDataURL(data);
@@ -213,6 +237,48 @@ function showRGB(){
   }).catch(e => console.log(e.message));
 }
 
+function showPrewitt(){
+  api.getImagePrewitt(imageId.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+
+function showSobel(){
+  api.getImageSobel(imageId.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+function showSharpen(){
+  api.getImageSharpen(imageId.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+function showLaplacian(){
+  api.getImageLaplacian(imageId.value)
+  .then((data : Blob) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(data);
+    reader.onload = () => {
+      imageSrc.value = reader.result as string;
+    }
+  }).catch(e => console.log(e.message));
+}
+
 function applyDescriptor(){
   switch(selectedOption.value){
     case "default":
@@ -229,6 +295,18 @@ function applyDescriptor(){
       break;
     case "negatif":
       showNegatif();
+      break;
+    case "prewitt":
+      showPrewitt();
+      break;
+    case "sobel":
+      showSobel();
+      break;
+    case "sharpen":
+      showSharpen();
+      break;
+    case "laplacian":
+      showLaplacian();
       break;
     default:
       console.log("Effet non implémentée...");
@@ -334,15 +412,12 @@ function give_more_details(id: number) {
   router.push({ name: 'details', params: { id } });
 }
 
-// Surveillance du changement de l'ID dans l'URL
 watch(() => route.params.id, (newId) => {
-  imageId.value = Number(newId);  // Met à jour l'ID de l'image
-  
-  // Forcer un rechargement de la page pour cette route
+  imageId.value = Number(newId);
   router.replace({ name: 'imageDetail', params: { id: newId } })
     .then(() => {
-      fetchImageData();  // Recharge les données de l'image
-      similarImages.value = [];  // Réinitialise les images similaires
+      fetchImageData();
+      similarImages.value = [];
     });
   setTimeout(() => {
     location.reload();
@@ -358,7 +433,6 @@ fetchImageData();
     <div v-if="imageSrc" class="image-container">
       <img :src="imageSrc" alt="Selected Image"/>
     </div>
-
     <div v-if="isOption" class="option-container">
       <div v-for="option in Option" :key="option" class="option-name" :class="{'active': selectedOption === option }" @click="takeOption(option)">
         {{ option }}
@@ -371,10 +445,25 @@ fetchImageData();
         </div>
       </transition>
       <transition name="slide">
+        <div v-if="selectedOption === 'contraste'" class="sub-options">
+          <label>Valeur Contraste :</label>
+          <input type="number" v-model="alpha" min="0" max="3" />
+          <input type="number" v-model="beta" min="-50" max="50" />
+          <button @click="showModif_Contraste" class="button-print" :class="{active: isSelect}">Afficher</button>
+        </div>
+      </transition>
+      <transition name="slide">
         <div v-if="selectedOption === 'threshold'" class="sub-options">
           <label>Threshold : {{ numberParams }}</label>
           <input type="range" v-model.number="numberParams" min="0" max="255" class="slider-bw">
           <button @click="showThreshold" class="button-print" :class="{active: isSelect}">Afficher</button>
+        </div>
+      </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'pixel'" class="sub-options">
+          <label>Pixel : {{ numberParams }}</label>
+          <input type="range" v-model.number="numberParams" min="0" max="255" class="slider-bw">
+          <button @click="showPixel" class="button-print" :class="{active: isSelect}">Afficher</button>
         </div>
       </transition>
       <transition name="slide">
