@@ -20,6 +20,11 @@ export default defineConfig({
         target: 'http://localhost:8181',
         changeOrigin: true,
         secure: false,
+      },
+      '^/status': {
+        target: 'http://localhost:8181',
+        changeOrigin: true,
+        secure: false,
       }
     },
     watch: {

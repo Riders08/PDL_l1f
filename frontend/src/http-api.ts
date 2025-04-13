@@ -4,6 +4,7 @@ import type { UtilisateurType } from './utilisateur';
 
 const instance = axios.create({
   baseURL: "/",
+  withCredentials: true,
   timeout: 0,
 });
 
@@ -29,7 +30,23 @@ const requests = {
   delete: (url: string) => instance.delete(url).then(responseBody)
 };
 
+export const getStatus = async (): Promise<{ connected: boolean; user?: string }> => {
+  try {
+    const res = await instance.get<string>('/status');
+    return {
+      connected: true,
+      user: res.data,
+    };
+  } catch (err: any) {
+    if (err.response?.status === 401) {
+      return { connected: false };
+    }
+    throw err;
+  }
+};
+
 export const api = {
+  getStatus,
   getDeconnection: (): Promise<void> => { return requests.post('logout', {}).then(() => {localStorage.removeItem('authToken');localStorage.removeItem('connectedUsername');});},
   getConnection: (username: string, password: string) => requests.get(`login/${username}/${password}`,{}),  
   getUtilisateurs: (): Promise<UtilisateurType[]> => requests.get('utilisateurs', {}),

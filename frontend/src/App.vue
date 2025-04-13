@@ -7,6 +7,8 @@ import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 import Swal from 'sweetalert2';
 import type { UtilisateurType } from './utilisateur';
 
+const isConnected = ref<boolean>(false);
+
 const route = useRoute();
 
 const imageList = ref<ImageType[]>([]);
@@ -21,9 +23,19 @@ const dynamicBackground = ref<string|null>(null);
   .catch((e) => {
     console.log(e.message);
   });
+  
+  await api.getStatus()
+  .then((data) => {
+    isConnected.value = data.connected;
+    console.log("Connected:", data.connected, "User:", data.user);
+  })
+  .catch((e) => {
+    console.log("Erreur status:", e.message);
+    isConnected.value = false;
+  });
+
   await api.getUtilisateurs()
   .then((data) => {
-    console.log("epinpn");
     utilisateurList.value = data;
   })
   .catch((e) => {
@@ -104,28 +116,34 @@ async function hidden_command(){
             </li>
           </div>
           <div class="right_barre">
-            <li>
-              <router-link to="/sign_in" class="fas fa-sign-in-alt" > Sign in</router-link>
+            <li v-if="!isConnected">
+              <router-link to="/sign_in" class="fas fa-sign-in-alt"> Sign in</router-link>
             </li>
-            <li>
+            <li v-if="isConnected">
               <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
             </li>
-            <li>
+            <li v-if="isConnected" class="fas fa-user-secret"> Logo</li>
+            <li v-if="!isConnected">
               <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
             </li>
-          </div>          
+          </div>
         </ul>
       </nav>
       
       
-      <div class="main-content">
-        <div v-if="route.path === '/sign_up'" :style="{ backgroundImage: dynamicBackground ? `url(${dynamicBackground})`: '', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }">
+      <div class="main-content"
+          :style="{
+            backgroundImage: route.path === '/sign_up' && dynamicBackground
+              ? `url(${dynamicBackground})`
+              : '',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat'
+          }">
         <h1 v-if="route.name !== '404'" class="title" @click="hidden_command">PDL - l1f</h1>
-          <router-view />
-        </div>
-        </div>
+        <router-view />
       </div>
-      
+    </div>
       <div class="gallery">
         <Carroussel_Dynamique/>
       </div>
