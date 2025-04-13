@@ -10,7 +10,6 @@ import type { UtilisateurType } from './utilisateur';
 const isConnected = ref<boolean>(false);
 
 const route = useRoute();
-
 const imageList = ref<ImageType[]>([]);
 const utilisateurList = ref<UtilisateurType[]>([]);
 const dynamicBackground = ref<string|null>(null);

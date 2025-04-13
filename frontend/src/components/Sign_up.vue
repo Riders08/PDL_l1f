@@ -108,7 +108,8 @@ function createNewAccount() {
         icon: "success",
         title: "Account created!", 
         text: "Welcome aboard", 
-        confirmButtonText: "OK"
+        confirmButtonText: "OK",
+        footer: '<p>Vous pouvez vous connectez juste </p><a href="http://localhost:8181/sign_in">ici</a>'
       });
     })
     .catch(e => {
