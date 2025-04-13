@@ -120,10 +120,9 @@ async function hidden_command(){
       
       <div class="main-content">
         <div v-if="route.path === '/sign_up'" :style="{ backgroundImage: dynamicBackground ? `url(${dynamicBackground})`: '', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }">
-          <router-view />
-        </div>
         <h1 v-if="route.name !== '404'" class="title" @click="hidden_command">PDL - l1f</h1>
           <router-view />
+        </div>
         </div>
       </div>
       
