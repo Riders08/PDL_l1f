@@ -267,7 +267,7 @@ public class ImageController {
       }
     }
     return new ResponseEntity<>(nodes, HttpStatus.OK);
-  }
+  } //http://localhost:8181/images/22/similar?number=2&descriptor=3D
 
   @RequestMapping(value = "/images/{id}/metadonnees", method = RequestMethod.GET, produces = "application/json")
   public ResponseEntity<?> getMetadonnees(@PathVariable("id") long id) {

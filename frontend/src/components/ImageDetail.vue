@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, computed} from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../http-api';
+import router from '../router';
 import type { ImageType } from '../image';
+import Image from './Image.vue';
 import Swal from 'sweetalert2';
 
 const route = useRoute();
@@ -308,6 +310,46 @@ const valueBackground = computed(() => {
   return `linear-gradient(to right, #000, hsl(${numberParamsTeinte.value}, ${numberParamsSaturation.value * 100}%, 50%))`;
 });
 
+function fetchImageData() {
+  api.getImage(imageId.value)
+    .then((data: Blob) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(data);
+      reader.onload = () => {
+        imageSrc.value = reader.result as string;
+      };
+    }).catch(e => console.log(e.message));
+
+  api.getImageList()
+    .then((data) => {
+      imageList.value = data.sort((img1, img2) => img1.id - img2.id);
+    })
+    .catch((e) => {
+      console.log(e.message);
+    });
+}
+
+
+function give_more_details(id: number) {
+  router.push({ name: 'details', params: { id } });
+}
+
+// Surveillance du changement de l'ID dans l'URL
+watch(() => route.params.id, (newId) => {
+  imageId.value = Number(newId);  // Met à jour l'ID de l'image
+  
+  // Forcer un rechargement de la page pour cette route
+  router.replace({ name: 'imageDetail', params: { id: newId } })
+    .then(() => {
+      fetchImageData();  // Recharge les données de l'image
+      similarImages.value = [];  // Réinitialise les images similaires
+    });
+  setTimeout(() => {
+    location.reload();
+  }, 100);
+});
+
+fetchImageData();
 </script>
 
 <template>
@@ -435,12 +477,13 @@ const valueBackground = computed(() => {
       <option v-for="desc in paramsDescriptor" :key="desc" :value="desc">{{ desc }}</option>
     </select>    
     <input v-model.number="numberSimilarImage" min="0" max="10">
-
-    <div v-for="img in similarImages" :key="img.id" class="similar-image">
-      <router-link :to="`/image/${img.id}`">
-        <p>Image ID: {{ img.id }}</p>
-        <p>Similarity Score: {{ img.similarity }}</p>
-      </router-link>
+    <div class="imageSimilar">
+      <Image 
+        v-for="image in similarImages" 
+        :key="image.id + '_' + descriptorParams"
+        :id="image.id" 
+        @click="give_more_details(image.id)"
+      />
     </div>
   </div>
 </template>
@@ -641,31 +684,3 @@ const valueBackground = computed(() => {
   
 
 </style>
-
-    <!--<select class="option_img" v-model="selectedOption">
-      <option value="default">Default</option>
-      <option value="griser">Griser</option>
-      <option value="extension">Extension</option>
-      <option value="modif_lum">Modification luminosité</option>
-      <option value="hsv">HSV</option>
-      <option value="rgb">RGB</option>
-      <option value="filter">Filtrage</option>
-      <option value="threshold">Threshold</option>
-      <option value="similar">Similary Image</option>
-    </select>
-
-    <div v-if="ApplicationWithNumber(selectedOption)">
-      <label>Number of similar images:
-        <input type="number" v-model="numberParams" min="-255" max="360">
-      </label>
-    </div>
-
-    <div class="similar-images" v-if="ApplicationWithDescriptor(selectedOption,descriptorParams)">
-      <label>Descriptor:
-        <select v-model="descriptorParams" >
-          <option value="default">None</option>
-          <option value="2D">2D</option>
-          <option value="3D">3D</option>
-        </select>
-      </label>
-    </div>-->

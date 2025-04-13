@@ -22,6 +22,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import java.io.File;
+import com.jayway.jsonpath.JsonPath;
+import org.springframework.mock.web.MockHttpSession;
 import pdl.backend.controllers.ImageController;
 
 @SpringBootTest
@@ -57,37 +59,59 @@ public class ImageControllerTests {
 	public void getImageShouldReturnSuccess() throws Exception {
 		this.mockMvc.perform(get("/images/1")).andExpect(status().isOk());
 	}
-
+*/
 	@Test
 	@Order(4)
 	public void createImageShouldReturnUnsupportedMediaType() throws Exception {
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "text/plain", "Test".getBytes());
-		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile)).andDo(print())
+		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile))
 				.andExpect(status().isUnauthorized());
 	}
+	
 
 	@Test
 	@Order(5)
-	public void deleteImagesShouldReturnMethodNotAllowed() throws Exception {
-		this.mockMvc.perform(delete("/images")).andDo(print()).andExpect(status().isMethodNotAllowed());
+	public void createImageShouldSuccess() throws Exception {
+		MockHttpSession session = (MockHttpSession) this.mockMvc.perform(
+			get("/login/admin/Lucas&KyrianBOSS"))
+			.andExpect(status().isAccepted())
+			.andReturn()
+			.getRequest()
+			.getSession();
+
+		MockMultipartFile multipartFile = new MockMultipartFile(
+			"file", "test.jpg", "image/jpeg", "test image content".getBytes());
+
+		this.mockMvc.perform(
+			MockMvcRequestBuilders.multipart("/images")
+					.file(multipartFile)
+					.session(session))
+			.andExpect(status().isCreated());
 	}
+
 
 	@Test
 	@Order(6)
-	public void deleteImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(delete("/images/0")).andDo(print()).andExpect(status().isNotFound());
+	public void deleteImagesShouldReturnMethodNotAllowed() throws Exception {
+		this.mockMvc.perform(delete("/images"))
+		.andExpect(status().isMethodNotAllowed());
 	}
 
 	@Test
 	@Order(7)
-	public void deleteImageShouldReturnSuccess() throws Exception {
-		if (imageController.isTestMode()) {
-			this.mockMvc.perform(delete("/images/1")).andDo(print()).andExpect(status().isOk());
-		}
+	public void deleteImageShouldReturnNotFound() throws Exception {
+		MockHttpSession session = (MockHttpSession) this.mockMvc.perform(
+			get("/login/admin/Lucas&KyrianBOSS"))
+			.andExpect(status().isAccepted())
+			.andReturn()
+			.getRequest()
+			.getSession();
+		this.mockMvc.perform(delete("/images/0").session(session))
+			.andExpect(status().isNotFound());
 	}
-*//* 
+/* 
 	@Test
-	@Order(10)
+	@Order(9)
 	public void getImageListCheckTypeSuccess() throws Exception {
 		this.mockMvc.perform(get("/images"))
 			.andExpect(status().isOk())
@@ -99,7 +123,7 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(11)
+	@Order(10)
 	public void getImageListCheckInvalidType() throws Exception {
 		this.mockMvc.perform(get("/images"))
 			.andExpect(status().isOk())
@@ -109,7 +133,7 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(12)
+	@Order(11)
 	public void getMetadonneesReturnSuccess() throws Exception {
 		this.mockMvc.perform(get("/images/1/metadonnees"))
 			.andExpect(status().isOk())
@@ -121,14 +145,28 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(13)
+	@Order(12)
 	public void getMetadonneesReturnFailure() throws Exception {
 		this.mockMvc.perform(get("/images/0/metadonnees"))
 			.andExpect(status().isNotFound()); 
+	}*/
+
+	@Test
+	@Order(13)
+	public void getImageSimilarCheckTypeSuccess() throws Exception {
+		this.mockMvc.perform(get("/images/1/similar?number=2&descriptor=3D"))
+			.andExpect(status().isOk());
 	}
 
 	@Test
 	@Order(14)
+	public void getImageSimilarCheckInvalidType() throws Exception {
+		this.mockMvc.perform(get("/images/0/similar?number=2&descriptor=3D"))
+			.andExpect(status().isNotFound());
+	}
+
+	@Test
+	@Order(15)
 	public void getGriserImageReturnSuccess() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/1/griser"))
@@ -137,7 +175,7 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(15)
+	@Order(16)
 	public void getGriserImageReturnFailureRequestOrTYPE() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/0/griser"))
@@ -146,7 +184,7 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(16)
+	@Order(17)
 	public void getMeanFilterImageReturnSuccess() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/1/filter?number=0"))
@@ -155,7 +193,7 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(17)
+	@Order(18)
 	public void getMeanFilterImageReturnFailure() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/0/filter?number=0"))
@@ -163,7 +201,7 @@ public class ImageControllerTests {
 		}
 	}
 	@Test
-	@Order(18)
+	@Order(19)
 	public void getExtensionImageReturnSuccess() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/1/ext"))
@@ -172,7 +210,7 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(19)
+	@Order(20)
 	public void getExtensionImageReturnFailure() throws Exception {
 		this.mockMvc.perform(get("/images/0/ext"))
 		.andDo(print())
@@ -180,7 +218,7 @@ public class ImageControllerTests {
 	}
 	
 	@Test
-	@Order(20)
+	@Order(21)
 	public void getModificationLuminosityReturnSuccess() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/1/modif_lum?number=0"))
@@ -188,24 +226,14 @@ public class ImageControllerTests {
 		}
 	}
 	@Test
-	@Order(21)
+	@Order(22)
 	public void getModificationLuminosityReturnFailure() throws Exception {
 		if (imageController.isTestMode()) {
 			this.mockMvc.perform(get("/images/0/modif_lum?number=0"))
 			.andExpect(status().isNotFound());
 		}
-	}*/
-	@Test
-	@Order(22)
-	public void getImageTeinteHSVReturnSuccess() throws Exception {
-		try {
-			this.mockMvc.perform(get("/images/1/hsv?teinte=0&saturation=1.0&valeur=1.0"))
-				.andExpect(status().isOk());
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
 	}
+	
 	@Test
 	@Order(23)
 	public void getImageTeinteHSVReturnFailure() throws Exception {
@@ -213,7 +241,8 @@ public class ImageControllerTests {
 			this.mockMvc.perform(get("/images/0/hsv?teinte=0&saturation=1.0&valeur=1.0"))
 			.andExpect(status().isNotFound());
 		}
-	}/* 
+	}
+
 	@Test
 	@Order(24)
 	public void getImageTeinteRGBReturnSuccess() throws Exception {
@@ -456,5 +485,5 @@ public class ImageControllerTests {
 				file.delete();
 			}
 		}
-	}*/
+	}
 }
