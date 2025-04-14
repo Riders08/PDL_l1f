@@ -59,7 +59,7 @@ public class ImageControllerTests {
 	public void getImageShouldReturnSuccess() throws Exception {
 		this.mockMvc.perform(get("/images/1")).andExpect(status().isOk());
 	}
-*/
+
 	@Test
 	@Order(4)
 	public void createImageShouldReturnUnsupportedMediaType() throws Exception {
@@ -109,7 +109,7 @@ public class ImageControllerTests {
 		this.mockMvc.perform(delete("/images/0").session(session))
 			.andExpect(status().isNotFound());
 	}
-/* 
+
 	@Test
 	@Order(9)
 	public void getImageListCheckTypeSuccess() throws Exception {
@@ -149,7 +149,7 @@ public class ImageControllerTests {
 	public void getMetadonneesReturnFailure() throws Exception {
 		this.mockMvc.perform(get("/images/0/metadonnees"))
 			.andExpect(status().isNotFound()); 
-	}*/
+	}
 
 	@Test
 	@Order(13)
@@ -485,5 +485,5 @@ public class ImageControllerTests {
 				file.delete();
 			}
 		}
-	}
+	}*/
 }

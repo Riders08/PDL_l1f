@@ -82,7 +82,17 @@ Et pour nettoyer, on peut bien sûr :
 mvn clean
 ```
 
+Si pour certains raison vous n'avez pas certains importations nous vous invitons à utiliser la commande suivante :
+
+```bash
+mvn clean install
+```
+
+Même si, a priori vous n'en avez pas besoin pour lancer ce projet(tous est sensé s'installer lors de la compilation).
+
 Une fois le serveur lancé, il suffit de se rendre sur l'adresse suivante :
+
+##  http://localhost:8181
 
 #### Lancement du Frontend uniquement
 
@@ -92,19 +102,15 @@ Si vous voulez juste voir la partie frontend vous pouvez:
 cd frontend; npm run dev
 ```
 
-##  http://localhost:8181
+##  http://localhost:5173
 
 Mais attention en faisant de cette façon, vous n'aurez pas la base de données donc pas d'image. 
 
-De plus, il faudra se rendre à l'adresse suivante:
-
-##  http://localhost:5173
-
 ### Lancement du serveur avec Maj automatique
 
-Si l'on souhaite travailler sur le projet, il peut être énervant de re-compiler le projet à chaque fois, "C'EST IMMENSEMENT CHIANT", selon les dires du leader Kyrian Balavoine.
+Si l'on souhaite travailler sur le projet, il peut être énervant de re-compiler le projet à chaque fois:
 
-Donc, pour se faire on peut faire:
+Donc, pour remedier à cela, on peut faire:
 
 ```bash
 mvn clean compile
@@ -122,49 +128,57 @@ Puis en utilisant un deuxieme terminal, lancer un :
 cd frontend; npm run dev
 ```
 
-Cette façon est très utile pour avoir un gain de temps de travail, en revanche ça peut-être un petit lourd si vous le faite à distance du Cremi, car pour cela il faudra donc trois terminal d'ouvert à la fois.
+De cette façon , vous pourrez vous rendre sur l'adresse 8181 tout en ayant la maj automatique ainsi que sur l'adresse 5173 avec maj automatique plus les images. Mais attention si vous vous rendez sur l'adresse 8181 et que vous modifier des elements liée au frontend, la mise à jour ne pourra s'effectuer autrement que de par un rédemarrage du backend.
 
 ### Information Autres 
 
 ⚠️Attention, nous avons remarqué que de temps en temps lors de la compilation, le dossier statique situé dans le backend/src/main/ressources/public pouvait poser problème dans la compilation, pourtant il suffit tout simplement de relancer la compilation classique pour pouvoir avancer.
 A priori le problème est censé être réglé, mais nous préférons vous avertir dans tous les cas.
 
-## Ce que nous n'avons pas réussi à implémenter 
+## Ce que nous n'avons pas réussi à implémenter, ou que nous n'avons pas fini d'implémenter
 
-### BESOIN 4
+### Tests
 
-De par le fait que le besoin 4 n'a pas été implémenté correctement, le besoin 9 et 11 en sont automatiquement impactés, mais une version du code est tout de même proposée en conséquence.
+Dans l'ensemble, une grande majorité des tests ont été codée mais nous avons remarqué que lorsque nous lançons l'entiereté des tests alors certains pouvait planter de par un manque de temps liée à la connection à la database. Nous ignorons si cela est du au faite que la connection au Cremi est lente au moment ou l'on a testé cela ou si cela provient de nos tests qui sont trop long a effectué. 
 
-### Besoin 15 
+Donc sur le papier les tests passent mais si l'on essaye de lancer l'ensemble des tests alors cela va produire une erreur.
 
-L'intégration continue n'est pas entièrement implémentée 
+### Base de données
 
-Il arrive à gérer :
-- le versionnage,
-- la gestion des tickets,
-- la compilation de l’application
-
-Mais ne parvient pas à générer les tests, le problème étant que nous n'arrivons pas à générer la clé SSH.
-
+Nous avons bien défini les utilisateurs dans une nouvelle base de données ainsi que l'integration des commentaires et des likes mais en revanche nous avons remarqué un problème que nous n'avons pas encore reussi à résoudre. En effet, si vous vous amusez a vous connectez en tant qu'utilisateur et que vous likez ou commentez alors après une déconnexion et reconnexion cela ne sera pas sauvegardé, et ceux malgrès le faite que nous faisions plein d'update.
 
 ## Objectif Extension
 
 ### Générale
 
-- Mise en place Utilisateur/Administrateur
+Nous souhaitions faire en sorte que notre projet soit disponible de façon local. Cette tache à été effectué et vous pouvez des a present la testé
 
 ### Backend
 
+- Finalisation de l'histogramme
+- Ajout like dislike(a voir vu a changement), commentaire 
+
+### Communication
+
 - Finalisation de l'histogramme et de la similarité 
 - Ajout d'une fonction qui peux prendre une image en argument est renvoie le Griser de cette image
-- Ajout d'une méthode qui permet de modifier la luminosité de l'image(modification selectionable à l'utilisateur, concretement un bouton l'utilisateur selectionne lui-même la valeur de modification) 
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le HSV de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le RGB de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Filtrage de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Negatif de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Contraste de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Pixel de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Luminosité de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Prewitt de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Sobel de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Sharpen de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Laplacian de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Miroir de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Rotate de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Extension de cette image
+- Ajout d'une fonction qui peux prendre une image en argument est renvoie le Sepia de cette image
 
 ### Frontend
 
 - Reconstruction de la charte graphique
 - Mise en place fonte graphique pour tous type d'ajout de la partie extension
-
-### Autres
-
-- Création d'une connexion locale 
-- Ajout like dislike(a voir vu a changement), commentaire 
