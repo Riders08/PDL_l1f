@@ -26,49 +26,50 @@ carroussel?.addEventListener("click", (e) => {
 api.getImageList()
   .then((data) => {
     imageList.value = data.sort((img1, img2) => img1.id - img2.id);
+    setInterval(()=>{
+      setInterval(() => {
+        if (displayedImages.value.length < imagesInPage - 1) {
+          for (let i = 0; i < imagesInPage; i++) {
+            if (selectedImage.value === imageList.value.length - 1) {
+              selectedImage.value = 0;
+            } else {
+              selectedImage.value++;
+            }
+            if (imageList.value[selectedImage.value]) {
+              const currentImage = imageList.value[selectedImage.value];
+              displayedImages.value.push(currentImage);
+            }
+          }
+        } else {
+          windowWidth = window.innerWidth;
+          if (selectedImage.value === imageList.value.length - 1) {
+            selectedImage.value = 0;
+          } else {
+            selectedImage.value++;
+          }
+          if (imageList.value[selectedImage.value]) {
+            const currentImage = imageList.value[selectedImage.value];
+            displayedImages.value.push(currentImage);
+            if (displayedImages.value.length > imagesInPage) {
+              displayedImages.value.shift();
+            }
+          }
+        }
+        let car = document.querySelector(".carroussel");
+        if (car != null && car instanceof HTMLElement) {
+          if (document.location.pathname == "/") {
+            car.style.visibility = "hidden";
+          } else {
+            car.style.visibility = "visible";
+          }
+          
+        }
+      }, imageDynamicMovingSpeed * 1000);
+    })
   })
   .catch((e) => {
     console.log(e.message);
   });
-
-setInterval(() => {
-  if (displayedImages.value.length < imagesInPage - 1) {
-    for (let i = 0; i < imagesInPage; i++) {
-      if (selectedImage.value === imageList.value.length - 1) {
-        selectedImage.value = 0;
-      } else {
-        selectedImage.value++;
-      }
-      if (imageList.value[selectedImage.value]) {
-        const currentImage = imageList.value[selectedImage.value];
-        displayedImages.value.push(currentImage);
-      }
-    }
-  } else {
-    windowWidth = window.innerWidth;
-    if (selectedImage.value === imageList.value.length - 1) {
-      selectedImage.value = 0;
-    } else {
-      selectedImage.value++;
-    }
-    if (imageList.value[selectedImage.value]) {
-      const currentImage = imageList.value[selectedImage.value];
-      displayedImages.value.push(currentImage);
-      if (displayedImages.value.length > imagesInPage) {
-        displayedImages.value.shift();
-      }
-    }
-  }
-  let car = document.querySelector(".carroussel");
-  if (car != null && car instanceof HTMLElement) {
-    if (document.location.pathname == "/") {
-      car.style.visibility = "hidden";
-    } else {
-      car.style.visibility = "visible";
-    }
-    
-  }
-}, imageDynamicMovingSpeed * 1000);
 
 
 </script>
@@ -91,7 +92,7 @@ setInterval(() => {
 <style scoped>
 
   .carroussel {
-    position: fixed;
+    position:sticky;
     bottom: 30px;
   }
 

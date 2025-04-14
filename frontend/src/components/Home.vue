@@ -9,7 +9,6 @@ const imageList = ref<ImageType[]>([]);
 const searchQuery = ref('');
 
 function imageSearch(contains:string) {
-  console.log(contains);
   api.getImageList()
   .then((data) => {
     if (contains==="") {

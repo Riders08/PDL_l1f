@@ -15,52 +15,32 @@ const utilisateurList = ref<UtilisateurType[]>([]);
 const dynamicBackground = ref<string|null>(null);
 
 (async () => {
-  await api.getImageList()
-  .then((data) => {
-    imageList.value = data.sort((img1, img2) => img1.id - img2.id);
-  })
-  .catch((e) => {
-    console.log(e.message);
-  });
-  
-  await api.getStatus()
-  .then((data) => {
-    isConnected.value = data.connected;
-    console.log("Connected:", data.connected, "User:", data.user);
-  })
-  .catch((e) => {
-    console.log("Erreur status:", e.message);
-    isConnected.value = false;
-  });
+  try {
+    const [images, status, users] = await Promise.all([
+      api.getImageList(),
+      api.getStatus(),
+      api.getUtilisateurs()
+    ]);
 
-  await api.getUtilisateurs()
-  .then((data) => {
-    utilisateurList.value = data;
-  })
-  .catch((e) => {
-    console.log(e.message);
-  });
-  for(let i = 0;i<utilisateurList.value.length;i++){
-    console.log(utilisateurList.value[i].username);
-  }
-  const id = ref<number|null>(null);
-  for(let i = 0;i<imageList.value.length;i++){
-    if(imageList.value[i].name === "pointing.jpg"){
-      id.value = imageList.value[i].id;
-    }
-    console.log(imageList.value[i].name);
-  }
-  if(id.value){
-    api.getImage(id.value)
-    .then((data: Blob) => {
+    imageList.value = images.sort((img1, img2) => img1.id - img2.id);
+    isConnected.value = status.connected;
+    utilisateurList.value = users;
+
+    const pointingImg = imageList.value.find(img => img.name === "pointing.jpg");
+    if (pointingImg) {
+      const blob = await api.getImage(pointingImg.id);
       const reader = new FileReader();
-      reader.readAsDataURL(data);
+      reader.readAsDataURL(blob);
       reader.onload = () => {
         dynamicBackground.value = reader.result as string;
       };
-    }).catch(e => console.log(e.message));
+    }
+
+  } catch (e) {
+    console.error("Erreur dans le chargement initial :", e);
   }
 })();
+
 
 
 document.addEventListener("mousedown", (e) => {
@@ -155,12 +135,14 @@ async function hidden_command(){
 }
 .main-content {
   flex-grow: 1;
+  padding-bottom: 120px;
 }
 body, #app {
   margin-top: 200px;
   background-color: #474747;
   margin: 0;
   padding: 0;
+  position: relative;
   height: 100vh;
   color: #fff;
   justify-content: center;
