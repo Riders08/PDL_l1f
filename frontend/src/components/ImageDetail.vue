@@ -38,7 +38,8 @@ const numberParamsValeur = ref<number>(0); // paramètres number valeur que l'on
 //Fonction miroir
 const sens = ref<string>('?');
 
-const Option = ref<string[]>(["default","griser","extension","ancien","negatif","miroir","filter","contraste","pixel","threshold","luminosité","rgb","hsv","prewitt","sobel","sharpen","laplacian"])
+const Option = ref<string[]>(["default","filters","miroir","mean filter","contraste","pixel","threshold","luminosité","rgb","hsv"])
+const filterOption  = ref<string[]>(["griser","extension","ancien","negatif","pixel","prewitt","sobel","sharpen","laplacian"])
 const selectedOption = ref<string>('default'); // type d'images que l'on veut
 
 api.getImage(imageId.value)
@@ -206,7 +207,7 @@ function showModif_Contraste(){
     }
   }).catch(e => console.log(e.message));
 }
-function showFilter(){
+function showMeanFilter(){
   api.getMeanFilterImage(imageId.value,numberParams.value)
   .then((data : Blob) => {
     const reader = new FileReader();
@@ -438,12 +439,20 @@ fetchImageData();
         {{ option }}
       </div>
       <transition name="slide">
-        <div v-if="selectedOption === 'filter'" class="sub-options">
-          <label>Valeur Filtrage :</label>
-          <input type="number" v-model="numberParams" min="0" max="100" />
-          <button @click="showFilter" class="button-print" :class="{active: isSelect}">Afficher</button>
+        <div v-if="selectedOption === 'filters'" class="sub-options">
+          <div v-for="option in filterOption" :key="option" class="option-name" :class="{'active': selectedOption === option }" @click="takeOption(option)">
+            {{ option }}
+          </div>
         </div>
       </transition>
+      <transition name="slide">
+        <div v-if="selectedOption === 'mean filter'" class="sub-options">
+          <label>Valeur Filtrage :</label>
+          <input type="number" v-model="numberParams" min="0" max="100" />
+          <button @click="showMeanFilter" class="button-print" :class="{active: isSelect}">Afficher</button>
+        </div>
+      </transition>
+
       <transition name="slide">
         <div v-if="selectedOption === 'contraste'" class="sub-options">
           <label>Valeur Contraste :</label>
@@ -560,7 +569,7 @@ fetchImageData();
 
   <div class="similar-images-list">
     <h3>Similarity</h3>
-    <button @click="showSimilary">Afficher les images similaires</button>
+    <button class="button" @click="showSimilary">Afficher les images similaires</button>
     <select v-model="descriptorParams">
       <option value="" disabled selected>Choose a description</option>
       <option v-for="desc in paramsDescriptor" :key="desc" :value="desc">{{ desc }}</option>
@@ -703,9 +712,11 @@ fetchImageData();
   
   .similar-images-list {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    align-items: center;
+    align-content: center;
     justify-content: center;
+    justify-items: center;
+    gap: 10px;
   }
 
   .similar-image {
