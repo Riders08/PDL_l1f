@@ -40,18 +40,18 @@ public class ImageControllerTests {
     public void setUp() {
         imageController.setTestMode(true);
     }
-/* 
+
 	@Test
 	@Order(1)
 	public void getImageListShouldReturnSuccess() throws Exception {
-		this.mockMvc.perform(get("/images")).andDo(print()).andExpect(status().isOk())
+		this.mockMvc.perform(get("/images")).andExpect(status().isOk())
 				.andExpect(content().contentType(MediaType.APPLICATION_JSON));
 	}
 
 	@Test
 	@Order(2)
 	public void getImageShouldReturnNotFound() throws Exception {
-		this.mockMvc.perform(get("/images/0")).andDo(print()).andExpect(status().isNotFound());
+		this.mockMvc.perform(get("/images/0")).andExpect(status().isNotFound());
 	}
 	
 	@Test
@@ -66,28 +66,9 @@ public class ImageControllerTests {
 		MockMultipartFile multipartFile = new MockMultipartFile("file", "test.jpg", "text/plain", "Test".getBytes());
 		this.mockMvc.perform(MockMvcRequestBuilders.multipart("/images").file(multipartFile))
 				.andExpect(status().isUnauthorized());
+
 	}
-	
 
-	@Test
-	@Order(5)
-	public void createImageShouldSuccess() throws Exception {
-		MockHttpSession session = (MockHttpSession) this.mockMvc.perform(
-			get("/login/admin/Lucas&KyrianBOSS"))
-			.andExpect(status().isAccepted())
-			.andReturn()
-			.getRequest()
-			.getSession();
-
-		MockMultipartFile multipartFile = new MockMultipartFile(
-			"file", "test.jpg", "image/jpeg", "test image content".getBytes());
-
-		this.mockMvc.perform(
-			MockMvcRequestBuilders.multipart("/images")
-					.file(multipartFile)
-					.session(session))
-			.andExpect(status().isCreated());
-	}
 
 
 	@Test
@@ -96,22 +77,9 @@ public class ImageControllerTests {
 		this.mockMvc.perform(delete("/images"))
 		.andExpect(status().isMethodNotAllowed());
 	}
-
+	 
 	@Test
 	@Order(7)
-	public void deleteImageShouldReturnNotFound() throws Exception {
-		MockHttpSession session = (MockHttpSession) this.mockMvc.perform(
-			get("/login/admin/Lucas&KyrianBOSS"))
-			.andExpect(status().isAccepted())
-			.andReturn()
-			.getRequest()
-			.getSession();
-		this.mockMvc.perform(delete("/images/0").session(session))
-			.andExpect(status().isNotFound());
-	}
-
-	@Test
-	@Order(9)
 	public void getImageListCheckTypeSuccess() throws Exception {
 		this.mockMvc.perform(get("/images"))
 			.andExpect(status().isOk())
@@ -123,7 +91,7 @@ public class ImageControllerTests {
 	}
 
 	@Test
-	@Order(10)
+	@Order(8)
 	public void getImageListCheckInvalidType() throws Exception {
 		this.mockMvc.perform(get("/images"))
 			.andExpect(status().isOk())
@@ -485,5 +453,5 @@ public class ImageControllerTests {
 				file.delete();
 			}
 		}
-	}*/
+	}
 }
