@@ -5,6 +5,10 @@
 - Kyrian Balavoine 
 - Lucas Rivoal
 
+# Avant tous 
+
+Nous vous invitons à faire attention sous quel environnement vous travailler, car si vous travaillez au cremi ou à l'inverse sur machine à distance il faut rectifier le application.properties en conséquence. Vous aurez des informations complémentaires là-bas.
+
 ## Accéder à la base de données via phpPgAdmin 
 
 Aller sur le site ci-dessous:
@@ -139,28 +143,34 @@ A priori le problème est censé être réglé, mais nous préférons vous avert
 
 ### Tests
 
-Dans l'ensemble, une grande majorité des tests ont été codée mais nous avons remarqué que lorsque nous lançons l'entiereté des tests alors certains pouvait planter de par un manque de temps liée à la connection à la database. Nous ignorons si cela est du au faite que la connection au Cremi est lente au moment ou l'on a testé cela ou si cela provient de nos tests qui sont trop long a effectué. 
-
-Donc sur le papier les tests passent mais si l'on essaye de lancer l'ensemble des tests alors cela va produire une erreur.
+Dans l'ensemble, une grande majorité des tests ont été codés mais nous n'avons pas le temps de pouvoir réaliser l'ensemble de tous les tests de toutes les fonctions, typiquement celle de UserDao par exemple.
 
 ### Base de données
 
-Nous avons bien défini les utilisateurs dans une nouvelle base de données ainsi que l'integration des commentaires et des likes mais en revanche nous avons remarqué un problème que nous n'avons pas encore reussi à résoudre. En effet, si vous vous amusez a vous connectez en tant qu'utilisateur et que vous likez ou commentez alors après une déconnexion et reconnexion cela ne sera pas sauvegardé, et ceux malgrès le faite que nous faisions plein d'update.
+Nous avons bien défini les utilisateurs dans une nouvelle base de données ainsi que l'intégration des commentaires et des likes, mais en revanche nous avons remarqué un problème que nous n'avons pas encore réussi à résoudre. En effet, si vous vous amusez à vous connecter en tant qu'utilisateur et que vous likez ou commentez, alors après une déconnexion et reconnexion cela ne sera pas sauvegardé, et ce malgré le fait que nous faisions plein d'updates.
+Bien sûr, en raison de ce problème, les likes et commentaires présents dans le frontend en subissent les conséquences.
 
 ## Objectif Extension
 
 ### Générale
 
 Nous souhaitions faire en sorte que notre projet soit disponible de façon local. Cette tache à été effectué et vous pouvez des a present la testé
+Pour cela il faut avoir deux machines, l'une pour lancer le projet et la seconde qui doit se rendre sur l'adresse IPv4 de la machine qui lance le projet, 
+typiquement si la machine 0.0.0.0 lance le projet alors on peut si rendre à l'adresse suivante:
+
+http://0.0.0.0:8181/
+
+Dans le application.properties, vous retrouvez divers informations, comme comment avoir son adresse IPv4.
 
 ### Backend
 
 - Finalisation de l'histogramme
-- Ajout like dislike(a voir vu a changement), commentaire 
+- Ajout like dislike, commentaire
+- Creation d'un système compte Utilisateurs, avec client, administrateur
 
 ### Communication
 
-- Finalisation de l'histogramme et de la similarité 
+- Finalisation de l'histogramme et de la similarité
 - Ajout d'une fonction qui peux prendre une image en argument est renvoie le Griser de cette image
 - Ajout d'une fonction qui peux prendre une image en argument est renvoie le HSV de cette image
 - Ajout d'une fonction qui peux prendre une image en argument est renvoie le RGB de cette image
@@ -181,4 +191,5 @@ Nous souhaitions faire en sorte que notre projet soit disponible de façon local
 ### Frontend
 
 - Reconstruction de la charte graphique
+- Rajout de divers fonctionalités(icon, faire en sorte que certains elements ne soit pas present ou pas possible sous certaines conditions + ajout d'evenements)
 - Mise en place fonte graphique pour tous type d'ajout de la partie extension

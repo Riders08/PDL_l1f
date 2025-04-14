@@ -3,6 +3,8 @@ package pdl.backend.controllers;
 import java.util.List;
 import java.util.Optional;
 
+import javax.sql.DataSource;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -22,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+
 import jakarta.servlet.http.HttpSession;
 import pdl.backend.Image;
 import pdl.backend.Users;
@@ -34,6 +37,7 @@ public class UtilisateursController {
 
   @Autowired
   private ObjectMapper mapper;
+
   private final UsersDao usersDao;
   private boolean isTestMode = false;
 
@@ -155,5 +159,37 @@ public class UtilisateursController {
     }
     return nodes;
   } // curl -X GET "http://localhost:8181/images" --output images.json
+
+  @RequestMapping(value = "/utilisateur/{username}", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ResponseEntity<?> getUtilisateurByUsername(@PathVariable("username") String username) {
+    List<Users> allUsers = usersDao.retrieveAll();
+    for (Users user : allUsers) {
+      if (user.getUserName().equals(username)) {
+        ObjectNode objectNode = mapper.createObjectNode();
+        objectNode.put("id", user.getId());
+        objectNode.put("username", user.getUserName());
+        objectNode.put("password", user.getPassword());
+        objectNode.put("isAdmin", user.getRole());
+        ArrayNode user_images = mapper.createArrayNode();
+        for(Image img : user.getOurImages()){
+          ObjectNode objectNodeImg = mapper.createObjectNode();
+          objectNodeImg.put("id", img.getId());
+          objectNodeImg.put("name", img.getName());
+          user_images.add(objectNodeImg);
+        }
+        objectNode.set("images", user_images);
+        ArrayNode images_likes = mapper.createArrayNode();
+        for(Image img : user.getImagesLikes()){
+          ObjectNode objectNodeImgLikes = mapper.createObjectNode();
+          objectNodeImgLikes.put("id", img.getId());
+          objectNodeImgLikes.put("name", img.getName());
+          images_likes.add(objectNodeImgLikes);
+        }
+        objectNode.set("images_like", images_likes);
+        return ResponseEntity.ok(objectNode);
+      }
+    }
+    return new ResponseEntity<>("Utilisateur non trouvé", HttpStatus.NOT_FOUND);
+  } // curl -X GET http://localhost:8181/utilisateur/nomUtilisateur
 
 }

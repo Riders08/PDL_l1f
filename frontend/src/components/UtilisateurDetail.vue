@@ -11,11 +11,10 @@ const route = useRoute();
 const utilisateur = ref<UtilisateurType | null>(null);
 const imageListUtilisateur = ref<ImageType[]>([]);
 
-// Récupérer l'utilisateur à partir de l'API
 const getUtilisateurDetails = async () => {
   const username = route.params.username as string;
   try {
-    const data = await api.getUtilisateurs(); // Récupérer tous les utilisateurs
+    const data = await api.getUtilisateurs();
     utilisateur.value = data.find(u => u.username === username) || null;
     if (utilisateur.value) {
       api.getImageList()
