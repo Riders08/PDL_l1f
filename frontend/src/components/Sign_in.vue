@@ -45,7 +45,7 @@ function connectionAccount(username: string, password: string){
     console.log(username);
     console.log("Login réussi :", user);
     localStorage.setItem("authToken",user.token);
-    router.push(`utilisateurs/${username}`);
+    router.push(`user_detail/${username}`);
   })
   .catch(e => {
     Swal.fire({
