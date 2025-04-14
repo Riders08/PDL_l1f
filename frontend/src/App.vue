@@ -109,30 +109,35 @@ async function hidden_command(){
         </ul>
       </nav>
       
-      
-      <div class="main-content"
-          :style="{
-            backgroundImage: route.path === '/sign_up' && dynamicBackground
-              ? `url(${dynamicBackground})`
-              : '',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat'
-          }">
+      <div class="main-content-wrapper">
+        <div class="main-content"
+        :style="{
+          backgroundImage: route.path === '/sign_up' && dynamicBackground
+          ? `url(${dynamicBackground})`
+          : '',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        }">
         <h1 v-if="route.name !== '404'" class="title" @click="hidden_command">PDL - l1f</h1>
         <router-view />
       </div>
     </div>
-      <div class="gallery">
+    </div>
+      <div class="gallery-wrapper">
         <Carroussel_Dynamique/>
       </div>
 </template>
 
 <style>
-.gallery {
+.gallery-wrapper {
   width: 100%;
-  text-align: center;
 }
+
+.main-content-wrapper {
+  padding-bottom: 150px; /* Make space for carousel */
+}
+
 .main-content {
   flex-grow: 1;
   padding-bottom: 120px;

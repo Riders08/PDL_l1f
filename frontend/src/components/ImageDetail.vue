@@ -17,7 +17,7 @@ const metadata = ref<any>(null); // Metadonnées
 //Similarité d'images
 const similarImages = ref<ImageType[]>([]); // Liste des images similaires
 const descriptorParams = ref<string>('default'); // params descriptor que l'on souhaite
-const paramsDescriptor = ['default', '2D', '3D'];// Liste des params similaire possible
+const paramsDescriptor = ['-----', '2D', '3D'];// Liste des params similaire possible
 const numberSimilarImage = ref<number>(0); // nb d'image similaire que l'on veut
 //Fonction contraste 
 const alpha = ref<number>(0);//paramètres alpha
@@ -76,6 +76,8 @@ function showSimilary(){
     console.log(e.message);
   });
 }
+
+
 
 const isMetadata = ref<boolean>(false); // etat de l'affichage métadata
 function showMetadonnees(){
@@ -567,22 +569,23 @@ fetchImageData();
     </pre>
   </div>
 
-  <div class="similar-images-list">
-    <h3>Similarity</h3>
-    <button class="button" @click="showSimilary">Afficher les images similaires</button>
-    <select v-model="descriptorParams">
-      <option value="" disabled selected>Choose a description</option>
-      <option v-for="desc in paramsDescriptor" :key="desc" :value="desc">{{ desc }}</option>
-    </select>    
-    <input v-model.number="numberSimilarImage" min="0" max="10">
-    <div class="imageSimilar">
-      <Image 
+  <div class="similar-images">
+    <div class="similar-images-box">
+      <button class="button" @click="showSimilary">Afficher les images similaires</button>
+      <select v-model="descriptorParams">
+        <option value="" disabled selected>Choose a description</option>
+        <option v-for="desc in paramsDescriptor" :key="desc" :value="desc">{{ desc }}</option>
+      </select>    
+      <input v-model.number="numberSimilarImage" min="0" max="10">
+    </div>
+      <div class="gallery-container">
+        <Image 
         v-for="image in similarImages" 
         :key="image.id + '_' + descriptorParams"
         :id="image.id" 
         @click="give_more_details(image.id)"
-      />
-    </div>
+        />
+      </div>
   </div>
 </template>
 
@@ -604,6 +607,26 @@ fetchImageData();
     max-height: 400px;
     border-radius: 8px; 
   }
+
+  .gallery-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    background-color: rgb(123, 135, 145);
+    border: 5px solid rgb(79, 91, 92);
+  }
+
+  .gallery-container :deep(.image) {
+    margin: 8px;
+    border-radius: 8px;
+  }
+  .galleryImage {
+    margin: 5px;
+    margin-top: 20px;
+    border: 2px solid rgb(59, 59, 59);
+  }
+
 
   .option-container {
     display: flex;
@@ -648,7 +671,6 @@ fetchImageData();
   }
 
   .button {
-    margin-top: 20px;
     justify-content: center;
     display: flex;
     gap: 20px;
@@ -708,22 +730,23 @@ fetchImageData();
 
   .similar-images {
 	  margin-top: 20px;
-  }
-  
-  .similar-images-list {
     display: flex;
+    text-align: center;
     align-items: center;
     align-content: center;
     justify-content: center;
     justify-items: center;
-    gap: 10px;
+    flex-direction: column;
   }
 
-  .similar-image {
-    background-color: #444;
-    padding: 10px;
-    border-radius: 8px;
-    text-align: center;
+  .similar-images-list {
+    display: flex;
+    max-width: 100vh;
+  }
+  
+  .similar-images-box {
+    display: flex;
+    gap: 10px;
   }
 
   .similar-image a {
