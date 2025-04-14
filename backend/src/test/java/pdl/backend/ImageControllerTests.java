@@ -12,6 +12,9 @@ import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.Files;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,7 +71,6 @@ public class ImageControllerTests {
 				.andExpect(status().isUnauthorized());
 
 	}
-
 
 
 	@Test
