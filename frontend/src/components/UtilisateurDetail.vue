@@ -18,12 +18,24 @@ const getUtilisateurDetails = async () => {
     const data = await api.getUtilisateurs(); // Récupérer tous les utilisateurs
     utilisateur.value = data.find(u => u.username === username) || null;
     if (utilisateur.value) {
-      imageListUtilisateur.value = utilisateur.value.images;
+      api.getImageList()
+.then((data) => {
+    imageListUtilisateur.value = data.filter(image =>
+      image.user_id === utilisateur.value?.id)
+    console.log(imageListUtilisateur.value);
+    
+    })
+.catch(e => {
+  console.log(e.message);
+});
     }
   } catch (error) {
     console.error("Erreur de récupération des utilisateurs:", error);
   }
 };
+
+
+
 
 
 function logout() {
