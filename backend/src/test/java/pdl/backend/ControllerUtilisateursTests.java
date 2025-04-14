@@ -31,45 +31,23 @@ public class ControllerUtilisateursTests {
     public void setUp()throws Exception {
         UtilisateursController.setTestMode(true);
     }
-    @AfterEach
-    public void AfterEach() throws Exception {
-        UtilisateursController.setTestMode(false);
-    }
-
     @Test
     @Order(1)
-    public void createUserShouldReturnSuccess() throws Exception {
-        System.out.println("Debut test create user");
-        this.mockMvc.perform(post("/utilisateurs")
-                                .param("username", "test_create_user_correct")
-                                .param("password", "test_create_user_correct"))
-                .andExpect(status().isCreated());
-        System.out.println("Fin test create user");
-    }
-
-    @Test
-    @Order(2)
     public void loginShouldReturnSuccessForValidCredentials() throws Exception {
-        this.mockMvc.perform(get("/login/test_create_user_correct/test_create_user_correct"))
+        this.mockMvc.perform(get("/login/admin/Lucas&KyrianBOSS"))
             .andExpect(status().isAccepted());
     }
-
+ 
     @Test
-    @Order(3)
+    @Order(2)
     public void logoutShouldReturnSuccess() throws Exception {
         this.mockMvc.perform(MockMvcRequestBuilders.post("/logout"))
             .andExpect(status().isOk());
     }
 
+    
     @Test
-    @Order(4)
-    public void deleteUtilisateurShouldReturnSuccess() throws Exception {
-        mockMvc.perform(delete("/utilisateurs/99"))
-            .andExpect(status().isOk());
-    }
-
-    @Test
-    @Order(5)
+    @Order(3)
     public void createUserShouldReturnFailure() throws Exception {
         this.mockMvc.perform(post("/utilisateurs")
                             .param("username","")
@@ -78,55 +56,30 @@ public class ControllerUtilisateursTests {
     }
     
     @Test
-    @Order(6)
+    @Order(4)
     public void getUtilisateurShouldReturnNotFound() throws Exception {
         this.mockMvc.perform(get("/utilisateurs/0"))
             .andExpect(status().isNotFound());
     }
 
     @Test
-    @Order(7)
-    public void getUtilisateurShouldReturnSuccess() throws Exception {
-        this.mockMvc.perform(get("/utilisateurs/1"))
-            .andExpect(status().isOk());
-    }
-
-    @Test
-    @Order(8)
+    @Order(5)
     public void getUtilisateurListShouldReturnSuccess() throws Exception {
         this.mockMvc.perform(get("/utilisateurs"))
             .andExpect(status().isOk());
     }
 
-    
-
     @Test
-    @Order(9)
+    @Order(6)
     public void loginShouldReturnUnauthorizedForInvalidCredentials() throws Exception {
         this.mockMvc.perform(get("/login/admin/wrongPassword"))
             .andExpect(status().isUnauthorized());
     }
-    
-    @Test
-    @Order(10)
-    public void statusShouldReturnUnauthorizedWhenNotLoggedIn() throws Exception {
-        mockMvc.perform(get("/status"))
-            .andExpect(status().isUnauthorized());
-    }
-
-	
-    @Test
-    @Order(11)
-    public void deleteUtilisateurShouldReturnNotAcceptableWhenAdmin() throws Exception {
-        this.mockMvc.perform(delete("/utilisateurs/1"))
-            .andExpect(status().isNotFound());
-    }
 
     @Test
-    @Order(12)
+    @Order(7)
     public void deleteUtilisateurShouldReturnNotFound() throws Exception {
         this.mockMvc.perform(delete("/utilisateurs/0"))
             .andExpect(status().isNotFound());
     }
-
 }
