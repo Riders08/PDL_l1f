@@ -42,7 +42,7 @@ function logout() {
       Swal.fire({
         icon: "error",
         title: "Error",
-        text: "There was an issue logging out."
+        text: `There was an issue logging out :\n ${e}`
       });
       console.log(e.message());
     });

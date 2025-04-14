@@ -5,6 +5,7 @@ import { api } from './http-api';
 import type { ImageType } from './image';
 import Carroussel_Dynamique from './components/Carroussel_Dynamique.vue';
 import Swal from 'sweetalert2';
+import router from './router';
 import type { UtilisateurType } from './utilisateur';
 
 const isConnected = ref<boolean>(false);
@@ -60,6 +61,18 @@ document.addEventListener("mouseup", (e) => {
   }
 })
 
+function update() {
+  const username = "admin";
+  // Check if already on user_detail page and handle accordingly
+  if (route.path.includes('/user_detail')) {
+    // Replace current path instead of appending
+    router.replace(`/user_detail/${username}`);
+  } else {
+    // Normal navigation if coming from elsewhere
+    router.push(`/user_detail/${username}`);
+  }
+}
+
 
 
 async function hidden_command(){
@@ -95,16 +108,22 @@ async function hidden_command(){
             </li>
           </div>
           <div class="right_barre">
-            <li v-if="!isConnected">
-              <router-link to="/sign_in" class="fas fa-sign-in-alt"> Sign in</router-link>
-            </li>
-            <li v-if="isConnected">
-              <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
-            </li>
-            <li v-if="isConnected" class="fas fa-user-secret"> Logo</li>
-            <li v-if="!isConnected">
-              <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
-            </li>
+            <div v-if="!isConnected">
+              <li>  
+                <router-link to="/sign_in" class="fas fa-sign-in-alt"> Sign in</router-link>
+              </li>
+              <li>
+                <router-link to="/sign_up" class="fas fa-skull-crossbones"> Sign up</router-link>
+              </li>
+            </div>
+            <div v-if="isConnected">
+              <li>
+                <router-link to="/sign_out" class="fas fa-sign-out-alt"> Sign out</router-link>
+              </li>
+              <li>
+                <router-link @click="update" to="/user_detail/" class="fas fa-user-secret to-user"> Logo</router-link>
+              </li>
+            </div>
           </div>
         </ul>
       </nav>

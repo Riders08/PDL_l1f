@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { ref } from 'vue';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';

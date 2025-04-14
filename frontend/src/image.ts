@@ -3,4 +3,5 @@ export interface ImageType {
   name: string;
   similarity?: number;
   descriptor: string;
+  username: string;
 }
