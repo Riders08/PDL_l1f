@@ -1,15 +1,14 @@
 package pdl.backend.imageprocessing;
 
-import boofcv.alg.color.ColorHsv;
-import boofcv.io.image.ConvertBufferedImage;
+
 import boofcv.struct.image.Planar;
 import java.awt.image.BufferedImage;
 
-import boofcv.io.image.UtilImageIO;
 import boofcv.struct.image.GrayU8;
 //import boofcv.struct.image.Planar;
-
+import boofcv.io.image.ConvertBufferedImage;
 import boofcv.struct.image.GrayF32;
+import java.awt.Graphics2D;
 
 
 public class GrayLevelProcessing {
@@ -20,7 +19,7 @@ public class GrayLevelProcessing {
 				int gl = input.get(x, y);
 				if (gl < t) {
 					gl = 0;
-				} else {
+				} else { 
 					gl = 255;
 				}
 				input.set(x, y, gl);
@@ -39,6 +38,60 @@ public class GrayLevelProcessing {
 						gl = 255;
 					}
 					input.getBand(i).set(x, y,gl);
+				}
+			}
+		}
+	}
+
+	public static void modification_negatif(GrayU8 input,GrayU8 output) {
+		for (int y = 0; y < input.height; y++) {
+			for (int x = 0; x < input.width; x++) {
+				int pixel = input.get(x, y);
+				int new_pixel = 255 - pixel; 
+				output.set(x, y, new_pixel);
+			}
+		}
+	}
+
+	public static void modification_negatif_color(Planar<GrayU8> input, Planar<GrayU8> output) {
+		for (int i = 0; i < input.getNumBands(); ++i){
+			for (int x = 0; x < input.width; x++) {
+				for (int y = 0; y < input.height; y++) {
+					int pixel = input.getBand(i).get(x, y);	
+					int new_pixel = 255 - pixel;
+					output.getBand(i).set(x, y,new_pixel);
+				}
+			}
+		}
+	}
+
+	public static void miroir_effect(GrayU8 input,GrayU8 output, boolean sens) {
+		for (int y = 0; y < input.height; y++) {
+			for (int x = 0; x < input.width; x++) {
+				int pixel = input.get(x, y);
+				if (sens == true){
+					int miroirX = input.width - 1 - x; 
+					output.set(miroirX, y, pixel);
+				}else{
+					int miroirY = input.height - 1 - y; 
+					output.set(x, miroirY, pixel);
+				}
+			}
+		}
+	}
+
+	public static void miroir_effect_color(Planar<GrayU8> input, Planar<GrayU8> output, boolean sens) {
+		for (int i = 0; i < input.getNumBands(); ++i){
+			for (int x = 0; x < input.width; x++) {
+				for (int y = 0; y < input.height; y++) {
+					int pixel = input.getBand(i).get(x, y);	
+					if(sens == true){
+						int miroirX = input.width - 1 -x;
+						output.getBand(i).set(miroirX, y,pixel);
+					}else{
+						int miroirY = input.height - 1 - y;
+						output.getBand(i).set(x, miroirY,pixel);
+					}
 				}
 			}
 		}
@@ -81,28 +134,22 @@ public class GrayLevelProcessing {
 		}
 	}
 
-	public static void extension_image(GrayU8 image){
-		int min = image.get(0,0);
-		int max = image.get(0,0);
-		for (int i = 0; i < image.width; i++) {
-			for (int j = 0; j < image.height; j++) {
-					int pixel = image.get(i,j);
-					if(pixel < min){
-						min = image.get(i,j);
-					}
-					else if(pixel > max){
-						max = image.get(i,j);
-					}
-			}
-		}
-		for (int i = 0; i < image.width; i++) {
-			for (int j = 0; j < image.height; j++) {
-				int pixel = image.get(i,j);
-				int l_ = (255 * (pixel - min)) / (max - min);
-				image.set(i, j, l_);
-			}
-		}
+	public static Planar<GrayU8> rotateImage(Planar<GrayU8> input, double angleDegrees) {
+		BufferedImage inputBuffered = ConvertBufferedImage.convertTo_U8(input, null, true);
+		BufferedImage rotated = new BufferedImage(input.width, input.height, BufferedImage.TYPE_INT_RGB);
+		Graphics2D g2d = rotated.createGraphics();
+
+		g2d.translate(input.width / 2.0, input.height / 2.0);
+		g2d.rotate(Math.toRadians(angleDegrees));
+		g2d.translate(-input.width / 2.0, -input.height / 2.0);
+		g2d.drawImage(inputBuffered, 0, 0, null);
+		g2d.dispose();
+		
+		Planar<GrayU8> output = new Planar<>(GrayU8.class, rotated.getWidth(), rotated.getHeight(), input.getNumBands());
+		ConvertBufferedImage.convertFrom(rotated, output, true);
+		return output;
 	}
+
 		
 	public static void extension_image_optimal(GrayU8 image){
 		int min = image.get(0, 0);
@@ -209,21 +256,107 @@ public class GrayLevelProcessing {
 			}
 		}
 	}
+	
+	private static float conversionDegToRad(int degres){
+		float radian = (float) (degres * (Math.PI / 180));
+		return radian;
+	}
 
 	
-	public static void filter_teinter(Planar<GrayF32> input, Planar<GrayF32> output, int teinte){
-		if (teinte < 0 || teinte > 360){
-		  System.err.println("error value teinte");
+	public static void filter_HSV(Planar<GrayF32> input, Planar<GrayF32> output, int teinte, float saturation, float valeur) {
+		if ( teinte < 0 || teinte > 360){
+			System.err.println("Erreur teinte selectionnée, l'intervalle est entre 0 et 360");
+			return;
+		}
+		if ( saturation < 0.0 || saturation > 1.0 || valeur < 0.0 ){
+			System.err.println("Attention la saturation et la valeur est sensé être entre l'intervalle est entre 0 et 1(sauf pour valeur +1 possible et normal)");
+		}
+		float new_teinte = conversionDegToRad(teinte);
+		for (int x = 0; x < input.width; x++) {
+			for (int y = 0; y < input.height; y++) {
+				float s = input.getBand(1).get(x, y);
+				float v = input.getBand(2).get(x, y);
+				float fvaleur = v * valeur;
+				float fsaturation = s * saturation;
+				float fteinte = (new_teinte) % ((float) (2 * Math.PI));
+				if (fteinte < 0) {
+					fteinte += (float) (2 * Math.PI);
+				}
+				if (fsaturation > 1.0f) {
+					fsaturation = 1.0f;
+				}
+
+				output.getBand(0).set(x, y, fteinte);
+				output.getBand(1).set(x, y, fsaturation);
+				output.getBand(2).set(x, y, fvaleur);
+			}
+		}
+	}
+	
+	
+	
+	public static void filter_rgb(Planar<GrayU8> input, Planar<GrayU8> output, int red, int green, int blue){
+		if ( red < 0 || red > 255 || green < 0 || green > 255 || blue < 0 || blue > 255){
+		  System.err.println("error value RBG");
 		  return;
 		}
 		for(int x = 0;x<input.width;x++){
 		  for(int y = 0;y<input.height;y++){
-			float s = input.getBand(1).get(x,y) ;
-			float v = input.getBand(2).get(x,y) ;
-	
-			output.getBand(0).set(x,y,teinte);
-			output.getBand(1).set(x,y,s);
-			output.getBand(2).set(x,y,v);
+			int r = input.getBand(0).get(x, y);
+            int g = input.getBand(1).get(x, y);
+            int b = input.getBand(2).get(x, y);
+			int fred = r + red;
+			int fgreen = g + green;
+			int fblue = b + blue;
+            if(fred >255){
+				fred = 255;
+			} else if(fred < 0){
+				fred = 0;
+			}
+			if(fgreen >255){
+				fgreen = 255;
+			} else if(fgreen < 0){
+				fgreen = 0;
+			}
+			if(fblue >255){
+				fblue = 255;
+			}else if(fblue < 0){
+				fblue = 0;
+			}
+            output.getBand(0).set(x, y, fred);
+            output.getBand(1).set(x, y, fgreen);
+            output.getBand(2).set(x, y, fblue);
+		  }
+		}
+	}
+
+	public static void filter_ancien(Planar<GrayU8> input, Planar<GrayU8> output){
+		for(int x = 0;x<input.width;x++){
+		  for(int y = 0;y<input.height;y++){
+			int r = input.getBand(0).get(x, y);
+            int g = input.getBand(1).get(x, y);
+            int b = input.getBand(2).get(x, y);
+			int fred = (int)( r * 0.393) + (int)(g *0.769) + (int)(b * 0.189);
+			int fgreen = (int)(r * 0.349) + (int)(g * 0.686) + (int)(b * 0.168);
+			int fblue = (int)(r * 0.272) + (int)(g * 0.534) + (int)(b * 0.131);
+            if(fred >255){
+				fred = 255;
+			} else if(fred < 0){
+				fred = 0;
+			}
+			if(fgreen >255){
+				fgreen = 255;
+			} else if(fgreen < 0){
+				fgreen = 0;
+			}
+			if(fblue >255){
+				fblue = 255;
+			}else if(fblue < 0){
+				fblue = 0;
+			}
+            output.getBand(0).set(x, y, fred);
+            output.getBand(1).set(x, y, fgreen);
+            output.getBand(2).set(x, y, fblue);
 		  }
 		}
 	}
@@ -285,57 +418,4 @@ public class GrayLevelProcessing {
 		}
 	  }
     
-
-    public static void main( String[] args ) {
-    	// load image
-		if (args.length < 2) {
-			System.out.println("missing input or output image filename");
-			System.exit(-1);
-		}
-		final String inputPath = args[0];
-		GrayU8 input = UtilImageIO.loadImage(inputPath, GrayU8.class);
-		if(input == null) {
-			System.err.println("Cannot read input file '" + inputPath);
-			System.exit(-1);
-		}
-
-		// processing
-		//threshold(input, 128);
-        //modification_luminosity(input, 250);
-		//extension_image(input);
-		//extension_image_optimal(input);
-		//histogram_image(input);	
-
-		//COLOR
-		BufferedImage input_color = UtilImageIO.loadImage(inputPath);
-		Planar<GrayU8> image = ConvertBufferedImage.convertFromPlanar(input_color, null, true, GrayU8.class);
-		// thresholdColorTest(image);
-		// modification_luminosity_color(image,50);
-		// extension_image_color(image);
-		// histogram_image_color(image);
-		
-		Planar<GrayF32> image_hsv =  ConvertBufferedImage.convertFromPlanar(input_color, null, true,GrayF32.class);	
-		Planar<GrayF32> output_hsv = new Planar<>(GrayF32.class, image.width, image.height, 3);
-
-		ColorHsv.rgbToHsv(image_hsv, output_hsv);
-		//BufferedImage outputImage_conversion_RGB = ConvertBufferedImage.convertTo(image_hsv, null, true);
-	
-		Planar<GrayF32> output_teinte = new Planar<>(GrayF32.class, image.width, image.height, 3);
-		filter_teinter(output_hsv, output_teinte,270);
-		// BufferedImage outputImage = ConvertBufferedImage.convertTo(output_teinte, null, true);
-		// BufferedImage outputImage_conversion_RGB = ConvertBufferedImage.convertTo(image_hsv, null, true);
-		// histogramTeintes(image_hsv);
-		// histogram2DTeinteSaturation(image_hsv);
-		
-		
-		ColorHsv.hsvToRgb(output_teinte,output_teinte);
-		// save output image
-
-
-		final String outputPath = args[1];
-		UtilImageIO.saveImage(output_teinte, outputPath);
-		// UtilImageIO.saveImage(image, outputPath);
-		System.out.println("Image saved in: " + outputPath);
-	}
-
 }

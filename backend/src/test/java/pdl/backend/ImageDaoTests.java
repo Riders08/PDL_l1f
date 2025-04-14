@@ -1,6 +1,4 @@
 package pdl.backend;
-
-import pdl.backend.*;
 import pdl.backend.controllers.ImageController;
 
 import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
@@ -33,10 +31,8 @@ public class ImageDaoTests {
 	@Autowired
 	private ImageController imageController;
 
-
 	@BeforeEach
 	public void setUp() {
-		// Met le contrôleur en mode test avant chaque test
 		imageController.setTestMode(true);
 	}
 
@@ -64,7 +60,7 @@ public class ImageDaoTests {
 	public void retrievegoodID() {
 		Optional<Image> img = imageDao.retrieve(1);
 		assertTrue(img.isPresent(), "L'image doit exister.");
-		assertEquals("mmmh.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page 404.");
+		assertEquals("404.jpg", img.get().getName(), "L'image récupérée ne correspond pas à la page 404 erreur.");
 	}
 
 	@Test
@@ -91,12 +87,10 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG);
+			Image tempImage = new Image(-1, "test_to_create.jpg", imageData, "flemme", MediaType.IMAGE_JPEG, 1,0);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
-			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType);
-			System.out.print(fileslength.length);
+			Image img = new Image(-1, "test_to_create.jpg", imageData, tempImage.getSize(), mediaType, 1,0);
 			imageDao.create(img);
-			System.out.print(fileslength.length);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount; 
 			if (filesAfter != null) {
@@ -126,9 +120,9 @@ public class ImageDaoTests {
 				initialFileCount= 0;
 			}
 			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image tempImage = new Image(-1, "test_to_create_bad.gif", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM);
+			Image tempImage = new Image(-1, "test_to_create_bad.txt", imageData, "flemme", MediaType.APPLICATION_OCTET_STREAM,1,0);
 			MediaType mediaType = tempImage.extractMediaType(tempImage.getName());
-			Image img = new Image(-1, "test_to_create_bad.gif", imageData, tempImage.getSize(), mediaType);
+			Image img = new Image(-1, "test_to_create_bad.txt", imageData, tempImage.getSize(), mediaType,1,0);
 			imageDao.create(img);
 			File[] filesAfter = testDir.listFiles();
 			int newFileCount;
@@ -143,50 +137,15 @@ public class ImageDaoTests {
 		}
 	}
 
-	/*@Test
-	@Order(7)
-	public void deleteImage() {
-		try {
-
-			File testDir = new File("src/main/resources/images");
-			if (!testDir.exists()) {
-				testDir.mkdirs();
-			}
-			byte[] imageData = Files.readAllBytes(Paths.get(TEST_IMG_PATH));
-			Image img = new Image(-1, "test_to_delete.jpg", imageData, "flemme", MediaType.IMAGE_JPEG);
-			imageDao.create(img);
-			List<Image> imagesBefore = imageDao.retrieveAll();
-			Image imageToDelete = imagesBefore.get(imagesBefore.size() - 1);
-			File[] filesBefore = testDir.listFiles();
-			int initialFileCount;
-			if (filesBefore != null){
-				initialFileCount=filesBefore.length;
-			}else{
-				initialFileCount= 0;
-			}
-			imageDao.delete(imageToDelete);
-			File[] filesAfter = testDir.listFiles();
-			int newFileCount;
-			if (filesAfter != null) {
-				newFileCount = filesAfter.length;
-			} else{
-				newFileCount = 0;
-			}
-			assertEquals(initialFileCount - 1, newFileCount, "La taille de la liste des fichiers n'a pas diminué après suppression");
-		} catch (Exception e) {
-			fail("Erreur lors de l'exécution du test deleteImage : " + e.getMessage());
-		}
-	}*/
 	
-
 	@Test
-	@Order(8)
+	@Order(7)
 	void TestImagesWithBadExtensions() {
 		List<Image> images = imageDao.retrieveAll();
 		int expectedImageCount = 0;
 		System.out.println(images.size());
 		for (Image img : images) {
-			if (img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg") || img.getName().endsWith(".png")) {
+			if (img.getName().endsWith(".jpg") || img.getName().endsWith(".jpeg")|| img.getName().endsWith(".gif") || img.getName().endsWith(".png")) {
 				expectedImageCount++;
 			} else {
 				fail("Il y a une image avec une mauvaise extension dans la base de données");
@@ -194,7 +153,6 @@ public class ImageDaoTests {
 		}
 		assertEquals(expectedImageCount, images.size(), "Le nombre d'images dans le dossier ne correspond pas au nombre de fichiers correct dans le dossier");
 	}
-
 
 	@AfterEach
 	public void cleanUp() {

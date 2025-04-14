@@ -63,6 +63,9 @@
 								<argument>run</argument>
 								<argument>build</argument>
 							</arguments>
+							<configuration>
+                				<overwrite>true</overwrite>
+            				</configuration>
 						</configuration>
 					</execution>
           <!-- <execution>

@@ -35,13 +35,10 @@ build/
 pdl.code-workspace
 
 ### images ###
-*.png
-*.jpg
-*.jpeg
+/images/*.png
+/images/*.jpg
+/images/*.jpeg
 
 ### vite generated files ###
 **/dist/
-**/public/static/*.js
-**/public/static/*.css
-**/public/static/_*
-**/public/*.html
+backend/src/main/resources/public/
