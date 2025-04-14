@@ -13,6 +13,10 @@ function imageSearch(contains:string) {
   .then((data) => {
     if (contains==="") {
       imageList.value = data;
+      for (let i = 0; i < imageList.value.length; i++) {
+        console.log(imageList.value[i].user_id);
+        
+      }
     }
     else {
       imageList.value = data.filter(image =>

@@ -212,6 +212,7 @@ public class ImageController {
       } catch (IOException e){
         objectNode.put("size" , "Error recuperation size");
       }
+      objectNode.put("user_id", image.getUser_id());
       nodes.add(objectNode);
     }
     return nodes;
