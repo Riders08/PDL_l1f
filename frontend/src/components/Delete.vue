@@ -7,7 +7,7 @@ import { api } from '../http-api';
 const imagesList = ref<any[]>([]);//Listes des images du serveur
 const selectedImageId = ref<number | null>(null); // Recupere l'id de l'image à suppr
 const imageUrl = ref<string | null>(null); // Stocke l'URL de l'image choisi
-
+const isConnected = ref<boolean>(true);
 api.getImageList()
   .then((images) => {
     imagesList.value = images;
@@ -18,6 +18,14 @@ api.getImageList()
 
 
 function getImageToDelete(id: number) {
+  if (!isConnected.value) {
+    Swal.fire({
+      icon: "warning",
+      title: "Non connecté",
+      text: "Vous devez être connecté pour supprimer une image.",
+    });
+    return;
+  }
   const ImageToDelete = imagesList.value.find(img => img.id === id);
   if(ImageToDelete.name !== "404.jpg"){
     api.deleteImage(id)

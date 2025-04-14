@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../http-api';
 import router from '../router';
@@ -8,6 +8,12 @@ import Image from './Image.vue';
 import Swal from 'sweetalert2';
 
 const route = useRoute();
+
+const isLiked = ref(false);
+const isConnected = ref(false);
+const newComment = ref('');
+const comments = ref<string[]>([]);
+
 const imageList = ref<ImageType[]>([]); //Liste des images
 const imageId = ref<number>(Number(route.params.id)); // Recupere l'id de l'image en detail
 const imageName = ref<string | null>(null); // Stocke le nom de l'image en detail
@@ -41,6 +47,68 @@ const sens = ref<string>('?');
 const Option = ref<string[]>(["default","filters","miroir","mean filter","contraste","pixel","threshold","luminosité","rgb","hsv"])
 const filterOption  = ref<string[]>(["griser","extension","ancien","negatif","pixel","prewitt","sobel","sharpen","laplacian"])
 const selectedOption = ref<string>('default'); // type d'images que l'on veut
+
+
+api.getStatus().then(status => {
+  isConnected.value = status.connected;
+  if (status.connected && status.user) {
+    api.getUtilisateurByUsername(status.user).then(user => {
+      isLiked.value = user.images_like.some(img => img.id === imageId.value);
+    });
+  }
+});
+
+const toggleLike = async () => {
+  if (!isConnected.value) {
+    Swal.fire({
+      icon: "warning",
+      title: "Connexion requise",
+      text: "Vous devez être connecté pour liker une image",
+    });
+    return;
+  }
+
+  try {
+    await api.likeImage(imageId.value);
+    isLiked.value = !isLiked.value;
+  } catch (err: any) {
+    console.error("Erreur lors du like :", err.message);
+    Swal.fire({
+      icon: "error",
+      title: "Erreur",
+      text: "Impossible de mettre à jour le like, réessayez plus tard",
+    });
+  }
+};
+
+const fetchComments = async () => {
+  try {
+    comments.value = await api.getCommentsForImage(imageId.value);
+  } catch (err) {
+    console.error("Erreur lors du chargement des commentaires :", err);
+  }
+};
+
+onMounted(() => {
+  fetchComments();
+});
+
+const sendComment = async () => {
+  if (!isConnected.value) {
+    Swal.fire("Vous devez être connecté pour commenter !");
+    return;
+  }
+
+  try {
+    await api.addCommentToImage(imageId.value, newComment.value);
+    newComment.value = '';
+    fetchComments();
+  } catch (err) {
+    Swal.fire("Erreur lors de l'envoi du commentaire !");
+    console.error(err);
+  }
+};
+
 
 api.getImage(imageId.value)
   .then((data: Blob) => {
@@ -370,6 +438,13 @@ function enregistrer(){
   }
 })();
 
+onMounted(async () => {
+  const status = await api.getStatus();
+  if (status.connected && status.user) {
+    const user = await api.getUtilisateurByUsername(status.user);
+    isLiked.value = user.images_like.some(img => img.id === imageId.value);
+  }
+});
 
 const isSelect = ref<boolean>(false);
 function takeOption(option: string) {
@@ -555,7 +630,10 @@ fetchImageData();
     <button @click="showMetadonnees" class="button-metadata" :class="{active: isMetadata}">
       {{ getButtonText_metadata() }}
     </button>
-
+    <button @click="toggleLike">
+      <span v-if="isLiked">💔 Je n'aime plus</span>
+      <span v-else>❤️ J'aime</span>
+    </button>
     <button class="button-enregistrer" @click="enregistrer">Save</button>
   </div>
 
@@ -586,6 +664,19 @@ fetchImageData();
         @click="give_more_details(image.id)"
         />
       </div>
+  </div>
+  <div class="comment-section">
+    <h3>Commentaires</h3>
+    <div v-if="comments.length === 0">
+      <p>Aucun commentaire pour le moment.</p>
+    </div>
+    <ul>
+      <li v-for="(c, i) in comments" :key="i" class="comment">{{ c }}</li>
+    </ul>
+    <div v-if="isConnected" class="comment-form">
+      <input v-model="newComment" placeholder="Écris un commentaire..." />
+      <button @click="sendComment">Envoyer</button>
+    </div>
   </div>
 </template>
 
@@ -704,6 +795,50 @@ fetchImageData();
     background-color: #224dda;
   }
 
+  .like-btn {
+    padding: 0.5rem 1rem;
+    font-size: 1.2rem;
+    background-color: #9499be;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .button-metadata.active {
+    background-color: #224dda;
+  }
+
+  .like-btn.liked {
+    background-color: #ffaaaa;
+  }
+  .comment-section {
+    margin-top: 30px;
+    background-color: #2c2c2c;
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+  }
+
+  .comment {
+    background-color: #444;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 8px;
+  }
+
+  .comment-form input {
+    padding: 8px;
+    width: 60%;
+    margin-right: 10px;
+    border-radius: 5px;
+    border: none;
+  }
+
+  .comment-form button {
+    background-color: #224dda;
+    color: white;
+  }
+
 
   .metadata {
     background-color: #222;
@@ -804,6 +939,4 @@ fetchImageData();
     width: 50%;
     border: solid 5px black;
   }
-  
-
 </style>

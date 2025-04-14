@@ -4,8 +4,16 @@ import { api } from '../http-api';
 import Swal from 'sweetalert2';
 
 const target = ref<HTMLInputElement>();
-
+const isConnected = ref<boolean>(true)
 function submitFile() {
+  if (!isConnected.value) {
+    Swal.fire({
+      icon: "warning",
+      title: "Non connecté",
+      text: "Vous devez être connecté pour importer une image.",
+    });
+    return;
+  }
   if (target.value !== null && target.value !== undefined && target.value.files !== null) {
     const file = target.value.files[0];
     if (file === undefined){
